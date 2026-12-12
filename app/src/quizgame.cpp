@@ -32,6 +32,7 @@ QString decimal(double v)
 }
 
 constexpr int kSequenceCount = 20;
+constexpr int kHardSequenceCount = 15;
 constexpr int kProbabilityCount = 12;
 constexpr int kCountingCount = 15;
 } // namespace
@@ -53,7 +54,9 @@ void QuizGame::setKind(const QString& kind)
 
 int QuizGame::total() const
 {
-    return isProbability() ? kProbabilityCount : isCounting() ? kCountingCount : kSequenceCount;
+    return isProbability() ? kProbabilityCount : isCounting() ? kCountingCount
+           : isHardSequences()                    ? kHardSequenceCount
+                                                  : kSequenceCount;
 }
 
 QString QuizGame::question() const
@@ -113,13 +116,17 @@ void QuizGame::start()
             items_.push_back(it);
         }
     } else {
-        for (const qp::SequencePuzzle& p : qp::generateSequenceSet(rng_, kSequenceCount)) {
+        const auto set = isHardSequences() ? qp::generateHardSequenceSet(rng_, kHardSequenceCount)
+                                           : qp::generateSequenceSet(rng_, kSequenceCount);
+        for (const qp::SequencePuzzle& p : set) {
             Item it;
             QStringList terms;
             for (long long v : p.shown)
                 terms << number(v);
             it.text = terms.join(QStringLiteral(",  ")) + QStringLiteral(",  ?");
-            it.topic = p.difficulty > 1 ? QStringLiteral("Hard") : QStringLiteral("Medium");
+            it.topic = p.difficulty > 2 ? QStringLiteral("Harder")
+                       : p.difficulty > 1 ? QStringLiteral("Hard")
+                                          : QStringLiteral("Medium");
             it.answer = static_cast<double>(p.answer);
             it.answerText = number(p.answer);
             it.explanation = QString::fromStdString(p.rule);

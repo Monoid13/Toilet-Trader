@@ -167,6 +167,34 @@ Page {
             entries: [{ key: "matrix", name: "", color: Theme.orange }]
         }
         ScoreSection {
+            title: "Harder sequences"
+            entries: [{ key: "sequences-hard", name: "", color: Theme.danger }]
+        }
+        ScoreSection {
+            title: "Likelihood List"
+            entries: [{ key: "likelihood", name: "", color: Theme.blue }]
+        }
+        ScoreSection {
+            title: "Intervals"
+            entries: [{ key: "intervals", name: "", color: Theme.orange }]
+        }
+        ScoreSection {
+            title: "Tower"
+            entries: [{ key: "tower", name: "", color: Theme.accent }]
+        }
+        ScoreSection {
+            title: "Battery"
+            entries: [{ key: "battery", name: "", color: Theme.blue }]
+        }
+        ScoreSection {
+            title: "Arrow Game"
+            entries: [{ key: "arrows", name: "", color: Theme.danger }]
+        }
+        ScoreSection {
+            title: "Reaction Time (points)"
+            entries: [{ key: "reaction", name: "", color: Theme.accent }]
+        }
+        ScoreSection {
             title: "Split Focus"
             entries: [{ key: "multitask", name: "", color: Theme.blue }]
             format: (v) => (Math.round(v) < 0 ? "−" : "") + Math.abs(Math.round(v))

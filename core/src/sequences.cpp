@@ -265,6 +265,165 @@ SequencePuzzle make(Random& rng, int kind)
     }
 }
 
+
+// ---- Harder Sequences: rules that take two or three looks to see ----
+
+long long nonZeroDigitProduct(long long v)
+{
+    long long product = 1;
+    for (long long x = std::llabs(v); x > 0; x /= 10)
+        if (x % 10 != 0)
+            product *= x % 10;
+    return product;
+}
+
+constexpr int kHardKinds = 18;
+
+SequencePuzzle makeHard(Random& rng, int kind)
+{
+    const std::string times = "\xC3\x97 ";
+    switch (kind) {
+    case 0: { // differences are Fibonacci numbers
+        const long long a = rng.uniformInt(1, 30);
+        const int skip = rng.uniformInt(0, 3);
+        return fromTerms([=](int n) {
+            long long v = a, f0 = 1, f1 = 1;
+            for (int i = 0; i < skip; ++i) { const long long f2 = f0 + f1; f0 = f1; f1 = f2; }
+            for (int i = 0; i < n; ++i) { v += f0; const long long f2 = f0 + f1; f0 = f1; f1 = f2; }
+            return v;
+        }, 7, "The differences are Fibonacci numbers: each difference is the sum of the previous two.", 3);
+    }
+    case 1: { // three interleaved arithmetic sequences
+        const long long a = rng.uniformInt(1, 30), b = rng.uniformInt(1, 30), c = rng.uniformInt(1, 30);
+        const long long da = nonZero(rng, -6, 9), db = nonZero(rng, -6, 9), dc = nonZero(rng, -6, 9);
+        return fromTerms([=](int n) {
+            const long long k = n / 3;
+            return n % 3 == 0 ? a + da * k : n % 3 == 1 ? b + db * k : c + dc * k;
+        }, 9, "Three sequences take turns: every third term goes " + signedText(da) + ", " + signedText(db) + " and "
+                  + signedText(dc) + ".", 3);
+    }
+    case 2: { // a cycle of three operations
+        const long long a = rng.uniformInt(2, 9), add = rng.uniformInt(1, 6), mul = rng.uniformInt(2, 3),
+                        sub = rng.uniformInt(1, 7);
+        return fromRecurrence({a}, 8, [=](const auto& t) {
+            switch ((t.size() - 1) % 3) {
+            case 0: return t.back() + add;
+            case 1: return t.back() * mul;
+            default: return t.back() - sub;
+            }
+        }, "A cycle of three steps: +" + std::to_string(add) + ", " + times + std::to_string(mul) + ", \xE2\x88\x92"
+               + std::to_string(sub) + ".", 3);
+    }
+    case 3: { // three times the previous minus the one before
+        const long long a = rng.uniformInt(1, 4);
+        const long long b = a + rng.uniformInt(1, 5);
+        return fromRecurrence({a, b}, 7, [](const auto& t) { return 3 * t[t.size() - 1] - t[t.size() - 2]; },
+                              "Each term is three times the previous minus the one before it.", 3);
+    }
+    case 4: { // running totals of the primes
+        const int offset = rng.uniformInt(0, 4);
+        return fromTerms([=](int n) {
+            long long sum = 0;
+            for (int i = 0; i <= n; ++i)
+                sum += kPrimes[static_cast<std::size_t>(offset + i)];
+            return sum;
+        }, 7, "Running totals of the primes from " + std::to_string(kPrimes[static_cast<std::size_t>(offset)]) + ".", 3);
+    }
+    case 5: { // sums of squares
+        const long long c = rng.uniformInt(-5, 5);
+        return fromTerms([=](int n) {
+            long long sum = 0;
+            for (long long m = 1; m <= n + 1; ++m)
+                sum += m * m;
+            return sum + c;
+        }, 6, "Running totals of the squares 1, 4, 9, 16, ..." + (c != 0 ? " " + signedText(c) : std::string()) + ".", 3);
+    }
+    case 6: { // factorials, shifted
+        const long long c = nonZero(rng, -6, 6);
+        return fromTerms([=](int n) { long long f = 1; for (long long m = 2; m <= n + 1; ++m) f *= m; return f + c; }, 6,
+                         "Factorials 1!, 2!, 3!, ... " + signedText(c) + ".", 3);
+    }
+    case 7: { // squares of the primes, shifted
+        const int offset = rng.uniformInt(0, 3);
+        const long long c = rng.uniformInt(-4, 4);
+        return fromTerms([=](int n) { const long long p = kPrimes[static_cast<std::size_t>(offset + n)]; return p * p + c; }, 6,
+                         "Squares of the primes from " + std::to_string(kPrimes[static_cast<std::size_t>(offset)])
+                             + (c != 0 ? ", " + signedText(c) : std::string()) + ".", 3);
+    }
+    case 8: { // differences are cubes
+        const long long a = rng.uniformInt(1, 20), s = rng.uniformInt(1, 3);
+        return fromTerms([=](int n) { long long v = a; for (long long i = 0; i < n; ++i) v += (s + i) * (s + i) * (s + i); return v; }, 6,
+                         "The differences are the cubes " + std::to_string(s * s * s) + ", "
+                             + std::to_string((s + 1) * (s + 1) * (s + 1)) + ", ...", 3);
+    }
+    case 9: { // Fibonacci-like interleaved with doubling
+        const long long a = rng.uniformInt(1, 5), b = rng.uniformInt(1, 6), g = rng.uniformInt(1, 5);
+        return fromTerms([=](int n) {
+            if (n % 2 == 1) { long long v = g; for (int i = 0; i < n / 2; ++i) v *= 2; return v; }
+            long long x = a, y = b;
+            for (int i = 0; i < n / 2; ++i) { const long long z = x + y; x = y; y = z; }
+            return x;
+        }, 9, "Interleaved: odd places add the two before them (Fibonacci-style), even places double.", 3);
+    }
+    case 10: { // double and add the position
+        const long long a = rng.uniformInt(1, 6);
+        const bool add = rng.chance(0.6);
+        return fromRecurrence({a}, 6, [=](const auto& t) {
+            const long long n = static_cast<long long>(t.size()) + 1;
+            return add ? 2 * t.back() + n : 2 * t.back() - n;
+        }, std::string("Term n is twice the previous ") + (add ? "plus n" : "minus n") + " (n = 2, 3, 4, ...).", 3);
+    }
+    case 11: { // squares plus primes
+        const long long s = rng.uniformInt(1, 4);
+        return fromTerms([=](int n) { const long long m = s + n; return m * m + kPrimes[static_cast<std::size_t>(n)]; }, 6,
+                         "A square plus a prime: " + std::to_string(s) + "\xC2\xB2 + 2, " + std::to_string(s + 1)
+                             + "\xC2\xB2 + 3, " + std::to_string(s + 2) + "\xC2\xB2 + 5, ...", 3);
+    }
+    case 12: { // differences multiply by −2
+        const long long a = rng.uniformInt(-10, 30), d = nonZero(rng, -3, 3);
+        return fromTerms([=](int n) { long long v = a, step = d; for (int i = 0; i < n; ++i) { v += step; step *= -2; } return v; }, 7,
+                         "The differences multiply by \xE2\x88\x92" "2 each time (starting " + signedText(d) + ").", 3);
+    }
+    case 13: { // products of neighbouring primes
+        const int offset = rng.uniformInt(0, 4);
+        return fromTerms([=](int n) {
+            return kPrimes[static_cast<std::size_t>(offset + n)] * kPrimes[static_cast<std::size_t>(offset + n + 1)];
+        }, 6, "Products of neighbouring primes: " + std::to_string(kPrimes[static_cast<std::size_t>(offset)]) + " "
+                  + times + std::to_string(kPrimes[static_cast<std::size_t>(offset + 1)]) + ", "
+                  + std::to_string(kPrimes[static_cast<std::size_t>(offset + 1)]) + " " + times
+                  + std::to_string(kPrimes[static_cast<std::size_t>(offset + 2)]) + ", ...", 3);
+    }
+    case 14: { // squares and cubes interleaved
+        const long long s = rng.uniformInt(1, 3);
+        return fromTerms([=](int n) { const long long m = s + n / 2; return n % 2 == 0 ? m * m : m * m * m; }, 8,
+                         "Each number squared, then cubed: " + std::to_string(s) + "\xC2\xB2, " + std::to_string(s)
+                             + "\xC2\xB3, " + std::to_string(s + 1) + "\xC2\xB2, " + std::to_string(s + 1) + "\xC2\xB3, ...", 3);
+    }
+    case 15: { // second differences double
+        const long long a = rng.uniformInt(1, 20), d = rng.uniformInt(1, 6), s = rng.uniformInt(1, 3);
+        return fromTerms([=](int n) {
+            long long v = a, step = d, inc = s;
+            for (int i = 0; i < n; ++i) { v += step; step += inc; inc *= 2; }
+            return v;
+        }, 7, "The differences grow by " + std::to_string(s) + ", " + std::to_string(2 * s) + ", " + std::to_string(4 * s)
+                  + ", ...: the second differences double.", 3);
+    }
+    case 16: { // n² minus the previous term
+        const long long a = rng.uniformInt(1, 9), s = rng.uniformInt(2, 4);
+        return fromRecurrence({a}, 7, [=](const auto& t) {
+            const long long m = s + static_cast<long long>(t.size()) - 1;
+            return m * m - t.back();
+        }, "Each term is the next square minus the previous term: " + std::to_string(s) + "\xC2\xB2 \xE2\x88\x92 "
+               + std::to_string(a) + ", then " + std::to_string(s + 1) + "\xC2\xB2 \xE2\x88\x92 that, ...", 3);
+    }
+    default: { // add the product of the digits
+        const long long a = rng.uniformInt(11, 49);
+        return fromRecurrence({a}, 6, [](const auto& t) { return t.back() + nonZeroDigitProduct(t.back()); },
+                              "Each term is the previous plus the product of its digits (ignoring zeros).", 3);
+    }
+    }
+}
+
 constexpr int kKinds = 30;
 
 // Rejects puzzles with huge numbers or a flat start (such as 3, 3, 3, ...), which give the rule away
@@ -335,6 +494,48 @@ std::vector<SequencePuzzle> generateSequenceSet(Random& rng, int count)
     }
     while (static_cast<int>(set.size()) < count)
         set.push_back(generateSequence(rng));
+    return set;
+}
+
+int hardSequenceKindCount()
+{
+    return kHardKinds;
+}
+
+SequencePuzzle generateHardSequence(Random& rng, int kind)
+{
+    for (;;) {
+        SequencePuzzle p = makeHard(rng, kind);
+        if (usable(p)) {
+            p.kind = kHardKindBase + kind;
+            return p;
+        }
+    }
+}
+
+std::vector<SequencePuzzle> generateHardSequenceSet(Random& rng, int count)
+{
+    std::vector<int> kinds;
+    while (static_cast<int>(kinds.size()) < count) {
+        std::vector<int> round;
+        for (int k = 0; k < kHardKinds; ++k)
+            round.push_back(k);
+        rng.shuffle(round.begin(), round.end());
+        for (int k : round)
+            if (static_cast<int>(kinds.size()) < count)
+                kinds.push_back(k);
+    }
+    std::vector<SequencePuzzle> set;
+    std::set<std::vector<long long>> seen;
+    for (int kind : kinds) {
+        for (int attempt = 0;; ++attempt) {
+            SequencePuzzle p = generateHardSequence(rng, kind);
+            if (seen.insert(p.shown).second || attempt >= 50) {
+                set.push_back(p);
+                break;
+            }
+        }
+    }
     return set;
 }
 

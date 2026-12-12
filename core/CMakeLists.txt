@@ -26,6 +26,11 @@ add_library(quantcore STATIC
     include/quantcore/counting.hpp
     include/quantcore/position.hpp
     include/quantcore/chain.hpp
+    include/quantcore/tower.hpp
+    include/quantcore/likelihood.hpp
+    include/quantcore/intervals.hpp
+    include/quantcore/battery.hpp
+    include/quantcore/reflex.hpp
     src/rational.cpp
     src/arithmetic.cpp
     src/answer_check.cpp
@@ -52,6 +57,11 @@ add_library(quantcore STATIC
     src/counting.cpp
     src/position.cpp
     src/chain.cpp
+    src/tower.cpp
+    src/likelihood.cpp
+    src/intervals.cpp
+    src/battery.cpp
+    src/reflex.cpp
 )
 
 target_include_directories(quantcore PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)

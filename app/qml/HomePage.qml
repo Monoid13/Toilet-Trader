@@ -7,7 +7,7 @@ import QuantPrep
 // Touch and hold an icon for its description and best score.
 Page {
     id: page
-    title: "Toilet Trading"
+    title: "Toilet Trader"
     background: PageBackground {}
 
     readonly property real columnWidth: Math.min(width - Theme.gutter * 2, Theme.maxContentWidth)
@@ -143,6 +143,20 @@ Page {
                 parts.push("Digits best: " + StatsStore.best("memory-digits").toFixed(0))
             return parts.join("  ·  ")
         }
+        case "sequences-hard":
+            return StatsStore.hasScores("sequences-hard") ? "Best: " + StatsStore.best("sequences-hard").toFixed(0) + " / 15" : ""
+        case "likelihood":
+            return StatsStore.hasScores("likelihood") ? "Best: " + StatsStore.best("likelihood").toFixed(0) + " / 80" : ""
+        case "intervals":
+            return StatsStore.hasScores("intervals") ? "Best: " + StatsStore.best("intervals").toFixed(0) + " / 1800" : ""
+        case "tower":
+            return StatsStore.hasScores("tower") ? "Best: " + StatsStore.best("tower").toFixed(0) + " / 1500" : ""
+        case "battery":
+            return StatsStore.hasScores("battery") ? "Best: " + StatsStore.best("battery").toFixed(0) + " / 500" : ""
+        case "arrows":
+            return StatsStore.hasScores("arrows") ? "Best: " + StatsStore.best("arrows").toFixed(0) : ""
+        case "reaction":
+            return StatsStore.hasScores("reaction") ? "Best: " + StatsStore.best("reaction").toFixed(0) + " / 100" : ""
         case "matrix":
             return StatsStore.hasScores("matrix") ? "Best: " + StatsStore.best("matrix").toFixed(0) + " / 15" : ""
         case "multitask": {

@@ -85,7 +85,7 @@ bool Backup::canUndoImport() const
 
 QString Backup::suggestedFileName() const
 {
-    return QStringLiteral("ToiletTrading-backup-%1.json").arg(QDate::currentDate().toString(Qt::ISODate));
+    return QStringLiteral("ToiletTrader-backup-%1.json").arg(QDate::currentDate().toString(Qt::ISODate));
 }
 
 QByteArray Backup::build() const
@@ -124,16 +124,16 @@ bool Backup::parse(const QByteArray& bytes, QJsonObject* root, QString* error)
     QJsonParseError err;
     const QJsonDocument doc = QJsonDocument::fromJson(bytes, &err);
     if (err.error != QJsonParseError::NoError || !doc.isObject()) {
-        *error = QStringLiteral("That file is not a Toilet Trading backup (it is not valid JSON).");
+        *error = QStringLiteral("That file is not a Toilet Trader backup (it is not valid JSON).");
         return false;
     }
     *root = doc.object();
     if (root->value(QStringLiteral("format")).toString() != kFormat) {
-        *error = QStringLiteral("That file is not a Toilet Trading backup.");
+        *error = QStringLiteral("That file is not a Toilet Trader backup.");
         return false;
     }
     if (root->value(QStringLiteral("version")).toInt() > kVersion) {
-        *error = QStringLiteral("This backup was made by a newer version of Toilet Trading. Update the app first.");
+        *error = QStringLiteral("This backup was made by a newer version of Toilet Trader. Update the app first.");
         return false;
     }
     if (!root->value(QStringLiteral("files")).isObject()) {
