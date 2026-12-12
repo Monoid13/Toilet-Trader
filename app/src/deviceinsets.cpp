@@ -10,12 +10,16 @@ DeviceInsets::DeviceInsets(QObject* parent)
 {
 }
 
+// The form factor the whole UI follows: full-screen with insets, the on-screen keypads and zoom 1 on phones;
+// a sized, zoomable window driven from the keyboard on desktop. Android and iOS are always mobile. Elsewhere
+// QUANTPREP_FORM_FACTOR=mobile shows the phone layout on a desktop build (for testing phone layouts).
 bool DeviceInsets::mobile()
 {
 #if defined(Q_OS_ANDROID) || defined(Q_OS_IOS)
     return true;
 #else
-    return false;
+    static const bool forced = qEnvironmentVariable("QUANTPREP_FORM_FACTOR") == QLatin1String("mobile");
+    return forced;
 #endif
 }
 
@@ -58,7 +62,11 @@ void DeviceInsets::watchScreen(QScreen* screen)
 
 void DeviceInsets::refresh()
 {
-    if (!window_ || !mobile())
+#if !defined(Q_OS_ANDROID) && !defined(Q_OS_IOS)
+    // Desktop windows (including the forced phone layout) never sit under system bars.
+    return;
+#else
+    if (!window_)
         return;
 
     QMarginsF m;
@@ -88,6 +96,7 @@ void DeviceInsets::refresh()
     m.setLeft(std::clamp<qreal>(m.left(), 0, maxH));
     m.setRight(std::clamp<qreal>(m.right(), 0, maxH));
     setMargins(m);
+#endif
 }
 
 void DeviceInsets::setMargins(const QMarginsF& margins)

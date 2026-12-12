@@ -64,6 +64,14 @@ QtObject {
     readonly property int motionMedium: reduceMotion ? 0 : 180
     readonly property int motionCountUp: reduceMotion ? 0 : 200
 
+    // Form factor. Phones (DeviceInsets.mobile) tap on-screen keypads; on desktop answers are typed on the
+    // keyboard and the keypads are hidden, unless Settings › Display turns them on for a touchscreen.
+    // Pages ask only usesOnScreenKeypad, never the platform.
+    readonly property bool desktop: !DeviceInsets.mobile
+    readonly property bool usesOnScreenKeypad: DeviceInsets.mobile || DesktopWindow.keypad
+    // The scale the desktop window draws everything at (see Main.qml); always 1 on phones.
+    readonly property real zoom: DeviceInsets.mobile ? 1 : DesktopWindow.zoom
+
     readonly property int gutter: 16
     // Content stops growing past this width on tablets, foldables and desktop windows.
     readonly property int maxContentWidth: 640

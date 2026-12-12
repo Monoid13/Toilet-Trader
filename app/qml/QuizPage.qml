@@ -57,12 +57,18 @@ Page {
             game.pressKey(".")
         else if (t === "-" || t === "\u2212")
             game.pressKey("-")
+        else if (event.key === Qt.Key_Delete
+                 || (event.key === Qt.Key_Backspace && (event.modifiers & Qt.ControlModifier)))
+            game.pressKey("clear")
         else if (event.key === Qt.Key_Backspace)
             game.pressKey("back")
-        else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter)
-            game.submit()
-        else if (event.key === Qt.Key_Tab)
-            game.skip()
+        else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
+            if (!event.isAutoRepeat)
+                game.submit()
+        } else if (event.key === Qt.Key_Tab) {
+            if (!event.isAutoRepeat)
+                game.skip()
+        }
         else if (event.key === Qt.Key_Escape)
             game.stop()
         else
@@ -124,7 +130,7 @@ Page {
                 anchors.rightMargin: Theme.gutter
                 anchors.topMargin: 4
                 anchors.bottomMargin: Theme.gutter
-                columns: play.wide ? 2 : 1
+                columns: play.wide && Theme.usesOnScreenKeypad ? 2 : 1
                 columnSpacing: 24
                 rowSpacing: 10
 
@@ -187,13 +193,22 @@ Page {
                         color: Theme.surface
                         border.color: Theme.accent
                         border.width: 2
-                        Label {
+                        Row {
                             anchors.centerIn: parent
-                            text: game.input === "" ? (game.percent ? "Answer in %" : "Answer")
-                                                    : game.input + (game.percent ? " %" : "")
-                            color: game.input === "" ? Theme.textMuted : Theme.text
-                            font.pixelSize: Math.min(28, parent.height * 0.5)
-                            font.bold: game.input !== ""
+                            spacing: 3
+                            Label {
+                                id: answerText
+                                text: game.input === "" ? (game.percent ? "Answer in %" : (Theme.usesOnScreenKeypad ? "Answer" : "Type your answer"))
+                                                        : game.input + (game.percent ? " %" : "")
+                                color: game.input === "" ? Theme.textMuted : Theme.text
+                                font.pixelSize: Math.min(28, feedback.height * 0.5)
+                                font.bold: game.input !== ""
+                            }
+                            TypingCaret {
+                                anchors.verticalCenter: parent.verticalCenter
+                                active: game.input !== ""
+                                fontSize: answerText.font.pixelSize
+                            }
                         }
                         // A tinted overlay flashes the verdict, so the box keeps its own colour binding.
                         Rectangle {
@@ -209,9 +224,12 @@ Page {
                             NumberAnimation { target: feedbackFlash; property: "opacity"; to: 0; duration: 220 }
                         }
                     }
+
+                    KeyHints {}
                 }
 
                 AnswerKeypad {
+                    visible: Theme.usesOnScreenKeypad
                     Layout.fillWidth: true
                     Layout.fillHeight: play.wide
                     Layout.maximumWidth: play.wide ? play.width * 0.45 : 480

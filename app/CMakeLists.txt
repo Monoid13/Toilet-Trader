@@ -77,6 +77,8 @@ set(QUANTPREP_QML_FILES
     qml/StatsSprintPage.qml
     qml/MatrixPage.qml
     qml/MatrixFigure.qml
+    qml/KeyHints.qml
+    qml/TypingCaret.qml
 )
 if(Qt6Multimedia_FOUND)
     list(APPEND QUANTPREP_QML_FILES qml/CameraPage.qml)
@@ -133,6 +135,7 @@ qt_add_qml_module(QuantPrep
         src/reviewsession.h src/reviewsession.cpp
         src/dailyworkout.h src/dailyworkout.cpp
         src/appsettings.h src/appsettings.cpp
+        src/desktopwindow.h src/desktopwindow.cpp
 )
 
 if(Qt6Multimedia_FOUND)

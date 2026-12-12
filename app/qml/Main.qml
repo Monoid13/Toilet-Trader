@@ -8,15 +8,16 @@ ApplicationWindow {
     id: window
     readonly property bool mobile: DeviceInsets.mobile
 
-    // Phones and tablets always get the whole screen. On desktop (the Windows exe, macOS, Linux), open a
-    // phone-shaped window that fits on the monitor; it can be resized or maximised, and pages then keep
-    // their content in a centred column (Theme.maxContentWidth) while the backgrounds fill the window.
-    // Sizes are in device-independent pixels: Qt applies the monitor's display scaling itself.
-    width: mobile ? Screen.width : Math.min(440, Screen.desktopAvailableWidth)
-    height: mobile ? Screen.height : Math.max(560, Math.min(900, Screen.desktopAvailableHeight - 64))
-    minimumWidth: mobile ? 0 : 360
-    minimumHeight: mobile ? 0 : 560
-    visible: true
+    // Phones and tablets always get the whole screen. On desktop (the Windows exe, Linux) DesktopWindow sizes
+    // and places the window (as last time, or a phone-like portrait about 88% of the screen's height on the
+    // first run) and then shows it; it can be resized or maximised, and pages then keep their content in a
+    // centred column (Theme.maxContentWidth) while the backgrounds fill the window. Sizes are in
+    // device-independent pixels: Qt applies the monitor's display scaling itself, and Theme.zoom on top.
+    width: mobile ? Screen.width : 440
+    height: mobile ? Screen.height : 860
+    minimumWidth: mobile ? 0 : Math.round(360 * Theme.zoom)
+    minimumHeight: mobile ? 0 : Math.round(560 * Theme.zoom)
+    visible: mobile
     title: "Toilet Trading"
     color: Theme.background
     // The bundled font (see main.cpp) has every symbol the app draws; controls inherit it.
@@ -28,7 +29,11 @@ ApplicationWindow {
     Material.background: Theme.background
     Material.foreground: Theme.text
 
-    Component.onCompleted: DeviceInsets.attach(window)
+    Component.onCompleted: {
+        DeviceInsets.attach(window)
+        if (!mobile)
+            DesktopWindow.restore(window)
+    }
 
     // The tabs of the bottom navigation bar; each is the root page of the stack while it is selected
     // (Practice is the home page below).
@@ -88,60 +93,13 @@ ApplicationWindow {
             close.accepted = false
     }
 
-    header: ToolBar {
-        // The top of the page glow (see PageBackground) continues up behind the title.
-        Material.background: Theme.backgroundTop
-        Material.elevation: 0
-        // Keep the title clear of the status bar and any notch.
-        implicitHeight: 56 + DeviceInsets.top
-
-        // In a wide window the title and actions line up with the page's centred content column.
-        RowLayout {
-            anchors.top: parent.top
-            anchors.bottom: parent.bottom
-            anchors.topMargin: DeviceInsets.top
-            anchors.horizontalCenter: parent.horizontalCenter
-            anchors.horizontalCenterOffset: (DeviceInsets.left - DeviceInsets.right) / 2
-            width: Math.min(parent.width - 8 - DeviceInsets.left - DeviceInsets.right, Theme.maxContentWidth + 24)
-            spacing: 0
-
-            ToolButton {
-                visible: stack.depth > 1
-                text: "‹"
-                font.pixelSize: 32
-                onClicked: window.goBack()
-            }
-            Label {
-                Layout.fillWidth: true
-                leftPadding: stack.depth > 1 ? 0 : 12
-                text: stack.currentItem ? stack.currentItem.title : ""
-                font.pixelSize: Theme.fontAppBar
-                font.bold: true
-                font.letterSpacing: Theme.headingSpacing
-                elide: Text.ElideRight
-            }
-            // Pages can put actions here with `property Component headerActions`.
-            Loader {
-                sourceComponent: stack.currentItem && stack.currentItem.headerActions
-                                 ? stack.currentItem.headerActions : null
-            }
-            ToolButton {
-                visible: stack.depth === 1
-                text: "⚙"
-                font.pixelSize: 22
-                Accessible.name: "Settings"
-                onClicked: window.openPage("SettingsPage")
-            }
-        }
-    }
-
     // Asked before Back leaves a running game. The game carries on underneath while it is open.
     Dialog {
         id: quitDialog
         parent: Overlay.overlay
         anchors.centerIn: parent
         // A fixed width: sizing it from its own text loops the Material dialog's height.
-        readonly property real textWidth: Math.min(window.width - 48, 360) - 48
+        readonly property real textWidth: Math.min(chrome.width - 48, 360) - 48
         width: textWidth + leftPadding + rightPadding
         modal: true
         // Takes the keyboard while open, so Escape is Keep playing.
@@ -189,52 +147,214 @@ ApplicationWindow {
         }
     }
 
-    StackView {
-        id: stack
-        anchors.left: parent.left
-        anchors.right: parent.right
-        anchors.top: parent.top
-        anchors.bottom: navBar.visible ? navBar.top : parent.bottom
-        // Keep content above the navigation / gesture bar.
-        anchors.bottomMargin: navBar.visible ? 0 : DeviceInsets.bottom
-        anchors.leftMargin: DeviceInsets.left
-        anchors.rightMargin: DeviceInsets.right
-        initialItem: homePage
+    // Everything but the dialogs, drawn at Theme.zoom: the layouts run at the logical size (the window's size
+    // divided by the zoom), so a desktop window lays out exactly like a phone of that size, only bigger.
+    // On phones the zoom is 1 and this is simply the whole window. Popups (dialogs, menus, sheets) live in the
+    // window's overlay and stay at 100%.
+    Item {
+        id: chrome
+        width: window.width / Theme.zoom
+        height: window.height / Theme.zoom
+        scale: Theme.zoom
+        transformOrigin: Item.TopLeft
 
-        // A page opening glides in from the right and fades up over the one it covers; going back reverses it.
-        // Tabs switch instantly. Settings › Reduce motion makes these instant too (zero durations).
-        pushEnter: Transition {
-            NumberAnimation { property: "x"; from: stack.width * 0.08; to: 0; duration: Theme.motionMedium; easing.type: Easing.OutCubic }
-            NumberAnimation { property: "opacity"; from: 0; to: 1; duration: Theme.motionMedium; easing.type: Easing.OutCubic }
+        ToolBar {
+            id: appBar
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.top: parent.top
+            // The top of the page glow (see PageBackground) continues up behind the title.
+            Material.background: Theme.backgroundTop
+            Material.elevation: 0
+            // Keep the title clear of the status bar and any notch.
+            implicitHeight: 56 + DeviceInsets.top
+
+            // In a wide window the title and actions line up with the page's centred content column.
+            RowLayout {
+                anchors.top: parent.top
+                anchors.bottom: parent.bottom
+                anchors.topMargin: DeviceInsets.top
+                anchors.horizontalCenter: parent.horizontalCenter
+                anchors.horizontalCenterOffset: (DeviceInsets.left - DeviceInsets.right) / 2
+                width: Math.min(parent.width - 8 - DeviceInsets.left - DeviceInsets.right, Theme.maxContentWidth + 24)
+                spacing: 0
+
+                ToolButton {
+                    visible: stack.depth > 1
+                    text: "‹"
+                    font.pixelSize: 32
+                    focusPolicy: Qt.NoFocus
+                    onClicked: window.goBack()
+                }
+                Label {
+                    Layout.fillWidth: true
+                    leftPadding: stack.depth > 1 ? 0 : 12
+                    text: stack.currentItem ? stack.currentItem.title : ""
+                    font.pixelSize: Theme.fontAppBar
+                    font.bold: true
+                    font.letterSpacing: Theme.headingSpacing
+                    elide: Text.ElideRight
+                }
+                // Pages can put actions here with `property Component headerActions`.
+                Loader {
+                    sourceComponent: stack.currentItem && stack.currentItem.headerActions
+                                     ? stack.currentItem.headerActions : null
+                }
+                ToolButton {
+                    visible: stack.depth === 1
+                    text: "⚙"
+                    font.pixelSize: 22
+                    focusPolicy: Qt.NoFocus
+                    Accessible.name: "Settings"
+                    onClicked: window.openPage("SettingsPage")
+                }
+            }
         }
-        pushExit: Transition {
-            PauseAnimation { duration: Theme.motionMedium }
+
+        StackView {
+            id: stack
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.top: appBar.bottom
+            anchors.bottom: navBar.visible ? navBar.top : parent.bottom
+            // Keep content above the navigation / gesture bar.
+            anchors.bottomMargin: navBar.visible ? 0 : DeviceInsets.bottom
+            anchors.leftMargin: DeviceInsets.left
+            anchors.rightMargin: DeviceInsets.right
+            initialItem: homePage
+            Keys.onPressed: (event) => window.handleDesktopKey(event)
+
+            // A page opening glides in from the right and fades up over the one it covers; going back reverses it.
+            // Tabs switch instantly. Settings › Reduce motion makes these instant too (zero durations).
+            pushEnter: Transition {
+                NumberAnimation { property: "x"; from: stack.width * 0.08; to: 0; duration: Theme.motionMedium; easing.type: Easing.OutCubic }
+                NumberAnimation { property: "opacity"; from: 0; to: 1; duration: Theme.motionMedium; easing.type: Easing.OutCubic }
+            }
+            pushExit: Transition {
+                PauseAnimation { duration: Theme.motionMedium }
+            }
+            popEnter: Transition {
+                PauseAnimation { duration: Theme.motionMedium }
+            }
+            popExit: Transition {
+                NumberAnimation { property: "x"; from: 0; to: stack.width * 0.08; duration: Theme.motionMedium; easing.type: Easing.OutCubic }
+                NumberAnimation { property: "opacity"; from: 1; to: 0; duration: Theme.motionMedium; easing.type: Easing.OutCubic }
+            }
         }
-        popEnter: Transition {
-            PauseAnimation { duration: Theme.motionMedium }
+
+        // The stack owns pages made from a component, so switching tabs frees them.
+        Component {
+            id: homePage
+            HomePage {}
         }
-        popExit: Transition {
-            NumberAnimation { property: "x"; from: 0; to: stack.width * 0.08; duration: Theme.motionMedium; easing.type: Easing.OutCubic }
-            NumberAnimation { property: "opacity"; from: 1; to: 0; duration: Theme.motionMedium; easing.type: Easing.OutCubic }
+
+        // Shown on the three top-level pages only; pages opened from them get the whole height.
+        NavigationBar {
+            id: navBar
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.bottom: parent.bottom
+            visible: stack.depth === 1
+            barHeight: chrome.height < 520 ? 64 : 80
+            tabs: window.tabs
+            currentIndex: window.currentTab
+            onSelected: (index) => window.selectTab(index)
         }
     }
 
-    // The stack owns pages made from a component, so switching tabs frees them.
-    Component {
-        id: homePage
-        HomePage {}
+    // ---- Desktop keyboard ----
+    // A page that opens takes the keyboard straight away, so typed answers reach it without a click.
+    Connections {
+        target: stack
+        function onCurrentItemChanged() {
+            if (stack.currentItem)
+                stack.currentItem.forceActiveFocus()
+        }
     }
 
-    // Shown on the three top-level pages only; pages opened from them get the whole height.
-    NavigationBar {
-        id: navBar
-        anchors.left: parent.left
-        anchors.right: parent.right
-        anchors.bottom: parent.bottom
-        visible: stack.depth === 1
-        barHeight: window.height < 520 ? 64 : 80
-        tabs: window.tabs
-        currentIndex: window.currentTab
-        onSelected: (index) => window.selectTab(index)
+    // The visible, enabled main action of a page (ActionScaffold's Start or Play again), if it has one.
+    function findPrimaryAction(item) {
+        if (!item || !item.visible)
+            return null
+        if (item.objectName === "primaryAction" && item.enabled)
+            return item
+        const list = item.children
+        for (let i = 0; i < list.length; ++i) {
+            const found = findPrimaryAction(list[i])
+            if (found)
+                return found
+        }
+        return null
+    }
+
+    // Keys a page leaves unused: Enter presses its main action (Start on set-up, Play again on results) and
+    // Escape goes back. Pages take their in-game keys themselves, so these never reach here mid-round.
+    function handleDesktopKey(event) {
+        if (mobile || event.isAutoRepeat || quitDialog.visible)
+            return
+        if (event.modifiers & (Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier))
+            return
+        if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
+            const action = findPrimaryAction(stack.currentItem)
+            if (action) {
+                action.clicked()
+                event.accepted = true
+            }
+        } else if (event.key === Qt.Key_Escape) {
+            if (window.goBack())
+                event.accepted = true
+        }
+    }
+
+    readonly property bool outOfGame: !(stack.currentItem && stack.currentItem.inGame === true)
+
+    Shortcut {
+        sequences: [StandardKey.ZoomIn, "Ctrl+="]
+        enabled: !window.mobile
+        onActivated: DesktopWindow.zoomIn()
+    }
+    Shortcut {
+        sequences: [StandardKey.ZoomOut]
+        enabled: !window.mobile
+        onActivated: DesktopWindow.zoomOut()
+    }
+    Shortcut {
+        sequence: "Ctrl+0"
+        enabled: !window.mobile
+        onActivated: DesktopWindow.resetZoom()
+    }
+    Shortcut {
+        sequence: "Ctrl+1"
+        enabled: !window.mobile && window.outOfGame
+        onActivated: window.selectTab(0)
+    }
+    Shortcut {
+        sequence: "Ctrl+2"
+        enabled: !window.mobile && window.outOfGame
+        onActivated: window.selectTab(1)
+    }
+    Shortcut {
+        sequence: "Ctrl+3"
+        enabled: !window.mobile && window.outOfGame
+        onActivated: window.selectTab(2)
+    }
+    Shortcut {
+        sequence: "Ctrl+,"
+        enabled: !window.mobile && window.outOfGame
+        onActivated: {
+            if (!stack.currentItem || stack.currentItem.title !== "Settings")
+                window.openPage("SettingsPage")
+        }
+    }
+    // Not StandardKey.Back: on Windows that includes Backspace, which games need for deleting a digit.
+    Shortcut {
+        sequence: "Alt+Left"
+        enabled: !window.mobile
+        onActivated: window.goBack()
+    }
+    Shortcut {
+        sequence: "F11"
+        enabled: !window.mobile
+        onActivated: window.visibility = window.visibility === Window.FullScreen ? Window.Windowed : Window.FullScreen
     }
 }

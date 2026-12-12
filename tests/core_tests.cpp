@@ -20,6 +20,7 @@
 #include "quantcore/leitner.hpp"
 #include "quantcore/rational.hpp"
 #include "quantcore/workout.hpp"
+#include "quantcore/window_layout.hpp"
 
 #include <algorithm>
 #include <array>
@@ -2858,6 +2859,45 @@ void testMatrix()
     check(std::string(qp::matrixShapeName(3)) == "diamond", "matrix shape names");
 }
 
+void testWindowLayout()
+{
+    // 1920 × 1080 at 100% with a 48-pixel taskbar.
+    const qp::WindowRect fullHd{0, 0, 1920, 1032};
+    const qp::WindowRect r = qp::defaultWindowRect(fullHd);
+    check(r.height == 908 && r.width == 581, "default window on 1080p is 581 × 908");
+    check(r.x == (1920 - 581) / 2 && r.y == (1032 - 908) / 2, "default window is centred");
+    // A short screen: the whole available height, at least 400 wide.
+    const qp::WindowRect small = qp::defaultWindowRect({0, 0, 1366, 560});
+    check(small.height == 560 && small.width == 400, "short screens get the full height");
+    const qp::WindowRect offset = qp::defaultWindowRect({1920, 0, 2560, 1392});
+    check(offset.x >= 1920 && offset.x + offset.width <= 1920 + 2560, "default window stays on its screen");
+
+    check(std::abs(qp::autoZoom(1032) - 1.05) < 1e-9, "auto zoom 1.05 at 1080p");
+    check(std::abs(qp::autoZoom(1392) - 1.40) < 1e-9, "auto zoom 1.40 at 1440p");
+    check(std::abs(qp::autoZoom(728) - 1.0) < 1e-9, "auto zoom 1.0 at 768p");
+    check(std::abs(qp::autoZoom(688) - 1.0) < 1e-9, "auto zoom 1.0 at 1080p with 150% scaling");
+    check(std::abs(qp::autoZoom(3000) - 1.5) < 1e-9, "auto zoom stops at 1.5");
+
+    check(std::abs(qp::clampZoom(0.5, 1032) - 0.8) < 1e-9, "zoom at least 0.8");
+    check(std::abs(qp::clampZoom(2.0, 1392) - 1.5) < 1e-9, "zoom at most 1.5");
+    check(std::abs(qp::clampZoom(1.5, 688) - 688 / 560.0) < 1e-9, "zoom keeps 560 logical pixels on short screens");
+
+    check(std::abs(qp::stepZoom(1.0, 1) - 1.1) < 1e-9, "step up from 1.0");
+    check(std::abs(qp::stepZoom(1.05, 1) - 1.1) < 1e-9, "step up from 1.05");
+    check(std::abs(qp::stepZoom(1.05, -1) - 1.0) < 1e-9, "step down from 1.05");
+    check(std::abs(qp::stepZoom(1.1, -1) - 1.0) < 1e-9, "step down from 1.1");
+    check(std::abs(qp::stepZoom(1.5, 1) - 1.5) < 1e-9, "no step above 1.5");
+    check(std::abs(qp::stepZoom(0.8, -1) - 0.8) < 1e-9, "no step below 0.8");
+
+    const std::vector<qp::WindowRect> screens{{0, 0, 1920, 1032}, {1920, 0, 1280, 1024}};
+    check(qp::titleBarVisible({100, 100, 500, 800}, screens), "window on screen");
+    check(qp::titleBarVisible({3000, 10, 500, 800}, screens), "window on the second screen");
+    check(!qp::titleBarVisible({-5000, -5000, 500, 800}, screens), "window far off screen");
+    check(!qp::titleBarVisible({100, -20, 500, 800}, screens), "title bar above the screen");
+    check(!qp::titleBarVisible({1820, 1020, 500, 800}, screens), "title bar barely on screen");
+    check(qp::titleBarVisible({-380, 10, 500, 800}, screens), "120 pixels of title bar is enough");
+}
+
 } // namespace
 
 int main()
@@ -2894,6 +2934,7 @@ int main()
     testLeitner();
     testDrill();
     testWorkout();
+    testWindowLayout();
     std::cout << checks - failures << "/" << checks << " checks passed\n";
     return failures == 0 ? 0 : 1;
 }

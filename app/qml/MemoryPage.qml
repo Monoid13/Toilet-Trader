@@ -184,6 +184,9 @@ Page {
             return
         if (event.key >= Qt.Key_0 && event.key <= Qt.Key_9)
             page.typeKey(String(event.key - Qt.Key_0))
+        else if (event.key === Qt.Key_Delete
+                 || (event.key === Qt.Key_Backspace && (event.modifiers & Qt.ControlModifier)))
+            page.typeKey("clear")
         else if (event.key === Qt.Key_Backspace)
             page.typeKey("back")
         else
@@ -424,7 +427,12 @@ Page {
                             }
                         }
                     }
+                    KeyHints {
+                        keys: [["0–9", "type the digits"], ["Backspace", "delete"], ["Del", "clear"]]
+                        opacity: page.phase === "recall" ? 1 : 0.4
+                    }
                     NumericKeypad {
+                        visible: Theme.usesOnScreenKeypad
                         Layout.fillWidth: true
                         Layout.maximumWidth: 480
                         Layout.preferredHeight: Math.max(200, Math.min(300, play.height * 0.42))

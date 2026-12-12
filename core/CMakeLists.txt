@@ -22,6 +22,7 @@ add_library(quantcore STATIC
     include/quantcore/drill.hpp
     include/quantcore/leitner.hpp
     include/quantcore/workout.hpp
+    include/quantcore/window_layout.hpp
     src/rational.cpp
     src/arithmetic.cpp
     src/answer_check.cpp
@@ -44,6 +45,7 @@ add_library(quantcore STATIC
     src/drill.cpp
     src/leitner.cpp
     src/workout.cpp
+    src/window_layout.cpp
 )
 
 target_include_directories(quantcore PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)

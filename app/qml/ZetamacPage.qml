@@ -39,6 +39,10 @@ Page {
         if (event.key >= Qt.Key_0 && event.key <= Qt.Key_9) {
             game.pressKey(String(event.key - Qt.Key_0))
             event.accepted = true
+        } else if (event.key === Qt.Key_Delete
+                   || (event.key === Qt.Key_Backspace && (event.modifiers & Qt.ControlModifier))) {
+            game.pressKey("clear")
+            event.accepted = true
         } else if (event.key === Qt.Key_Backspace) {
             game.pressKey("back")
             event.accepted = true
@@ -145,6 +149,7 @@ Page {
         // ---- Playing ----
         // Portrait: problem above a keypad that takes ~40% of the height.
         // Landscape (phones on their side, tablets): problem on the left, keypad on the right.
+        // Desktop: no keypad (answers are typed), just a line of key hints under the problem.
         Item {
             id: play
             readonly property bool wide: width > height * 1.2
@@ -155,7 +160,7 @@ Page {
                 anchors.rightMargin: Theme.gutter
                 anchors.topMargin: 4
                 anchors.bottomMargin: Theme.gutter
-                columns: play.wide ? 2 : 1
+                columns: play.wide && Theme.usesOnScreenKeypad ? 2 : 1
                 columnSpacing: 24
                 rowSpacing: 12
 
@@ -200,23 +205,38 @@ Page {
                     }
 
                     Rectangle {
+                        id: answerBox
                         Layout.fillWidth: true
                         implicitHeight: Math.max(48, Math.min(64, play.height * 0.09))
                         radius: 12
                         color: Theme.surface
                         border.color: Theme.accent
                         border.width: 2
-                        Label {
+                        Row {
                             anchors.centerIn: parent
-                            text: game.input === "" ? "Answer" : game.input
-                            color: game.input === "" ? Theme.textMuted : Theme.text
-                            font.pixelSize: Math.min(30, parent.height * 0.5)
-                            font.bold: game.input !== ""
+                            spacing: 3
+                            Label {
+                                id: answerText
+                                text: game.input === "" ? (Theme.usesOnScreenKeypad ? "Answer" : "Type your answer") : game.input
+                                color: game.input === "" ? Theme.textMuted : Theme.text
+                                font.pixelSize: Math.min(30, answerBox.height * 0.5)
+                                font.bold: game.input !== ""
+                            }
+                            TypingCaret {
+                                anchors.verticalCenter: parent.verticalCenter
+                                active: game.input !== ""
+                                fontSize: answerText.font.pixelSize
+                            }
                         }
+                    }
+
+                    KeyHints {
+                        keys: [["0–9", "type"], ["Backspace", "delete"], ["Del", "clear"], ["Esc", "end"]]
                     }
                 }
 
                 NumericKeypad {
+                    visible: Theme.usesOnScreenKeypad
                     Layout.fillWidth: true
                     Layout.fillHeight: play.wide
                     Layout.maximumWidth: play.wide ? play.width * 0.45 : 480
