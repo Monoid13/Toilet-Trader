@@ -3,7 +3,7 @@
 (Formerly Toilet Prep and QuantPrep; existing installs keep their data.)
 
 A C++ / Qt Quick mobile app for preparing for quant trading interviews and online assessments.
-It runs on Android and iOS, and on desktop for development.
+It runs on Android and on Windows.
 
 ## Features
 
@@ -164,7 +164,7 @@ questions on the device, import them as JSON, or bundle them in `app/data/questi
 
 - **Highlighting.** Long-press a word and drag to select, then pick a colour (or Copy). Tap a highlight to recolour or
   remove it. Tap ✎ for the highlighter pen: drag straight across the text to paint, or choose Erase. Works with touch
-  on Android and iOS and with the mouse on desktop.
+  on Android and with the mouse on desktop.
 - **Notes and stars.** Keep your working for each question, and star questions to find them later.
 - **Photos.** Take a photo of your working or the answer with the camera, or add one from your photo library.
   Photos are stored on the device with the question; tap one to view it full screen and zoom.
@@ -203,7 +203,7 @@ also resets the streak), backups, resetting all statistics, and the app version.
 notes, highlights, solved and review marks, photos, game scores, daily workouts, the mistake deck, poker history and
 settings. Import backup restores
 it on a reinstalled app or a new phone, replacing what is there; a safety copy of the current data is kept first, so
-the import can be undone. On iPhone the backup is saved to Files › On My iPhone › Toilet Trading.
+the import can be undone.
 
 ## Screen sizes
 
@@ -282,23 +282,12 @@ cmake --build build-android --target apk
 
 The APK is written under `build-android/app/android-build/`.
 
-### iOS
-
-```bash
-/path/to/Qt/6.x/ios/bin/qt-cmake -S . -B build-ios -G Xcode
-```
-
-Open `build-ios/QuantPrep.xcodeproj` in Xcode, choose your signing team and run on a device or simulator.
-
 ### Ready-made builds (GitHub Actions)
 
 `.github/workflows/release.yml` builds the apps on GitHub. Every push to a branch other than `main` produces
 them under **Actions > the run > Artifacts**, and pushing a `v*` tag attaches them to a release.
 
 - **Android:** `ToiletTrading-<version>-android-arm64.apk`. Open it on the phone to install.
-- **iPhone:** `ToiletTrading-<version>-ios.zip`, holding an unsigned `.ipa` and `HOW-TO-INSTALL.txt`. Apple only runs
-  signed apps, so install the `.ipa` with a sideloading tool such as [Sideloadly](https://sideloadly.io) or AltStore,
-  which signs it with your Apple ID. With a free Apple ID the app has to be reinstalled every 7 days.
 - **Windows:** `ToiletTrading-<version>-windows-x64.zip` (Actions artifact `ToiletTrading-windows`, or the Releases
   page for tagged versions). Unzip it anywhere and run `ToiletTrading.exe`; no installer is needed. Windows may show
   a SmartScreen warning because the exe is unsigned: choose **More info > Run anyway**.

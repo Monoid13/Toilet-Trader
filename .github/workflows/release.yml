@@ -1,6 +1,6 @@
 name: Release builds
 
-# Push a tag such as v1.0.0 to build the Android APK, the iOS zip and the Windows zip and publish them on the Releases page.
+# Push a tag such as v1.0.0 to build the Android APK and the Windows zip and publish them on the Releases page.
 # Pushes to other branches just build them and keep them as workflow artifacts (Actions > run > Artifacts).
 on:
   push:
@@ -142,7 +142,7 @@ jobs:
 
             **Android:** download `ToiletTrading-*-android-arm64.apk` on your phone, open it, and allow installing from this source when Android asks. Needs Android 9 or later on a 64-bit phone.
 
-            **iPhone / iPad:** download the `.ipa` (or the `-ios.zip`, which also has instructions) and install it with [Sideloadly](https://sideloadly.io) or AltStore using your Apple ID. Apple only runs signed apps, so it can't be opened directly. Needs iOS 16 or later. With a free Apple ID, reinstall every 7 days.
+            **Windows:** download `ToiletTrading-*-windows-x64.zip`, unzip it anywhere and run `ToiletTrading.exe`. If SmartScreen warns, choose More info > Run anyway.
 
   # Windows desktop build: a zip with ToiletTrading.exe and the Qt files it needs. Unzip anywhere and run the exe.
   windows:
@@ -197,81 +197,3 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           files: ToiletTrading-*-windows-x64.zip
-
-  # Unsigned iPhone build. Apple requires every app to be signed before it runs on a device, so the zip holds an
-  # unsigned .ipa for a sideloading tool (Sideloadly, AltStore) that signs it with your own Apple ID.
-  ios:
-    runs-on: macos-latest
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: Install Qt
-        run: |
-          pip3 install --break-system-packages "aqtinstall==3.2.*" || pip3 install "aqtinstall==3.2.*"
-          python3 -m aqt install-qt mac desktop "$QT_VERSION" clang_64 -O "$HOME/Qt"
-          python3 -m aqt install-qt mac ios "$QT_VERSION" ios -O "$HOME/Qt" -m qtmultimedia
-          echo "QT_HOST=$HOME/Qt/$QT_VERSION/macos" >> "$GITHUB_ENV"
-          echo "QT_IOS=$HOME/Qt/$QT_VERSION/ios" >> "$GITHUB_ENV"
-
-      - name: Version
-        run: |
-          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
-            echo "APP_VERSION=${GITHUB_REF_NAME#v}" >> "$GITHUB_ENV"
-          else
-            echo "APP_VERSION=0.0.0-${GITHUB_SHA::7}" >> "$GITHUB_ENV"
-          fi
-
-      - name: Build
-        run: |
-          "$QT_IOS/bin/qt-cmake" -S . -B build-ios -G Xcode \
-            -DQT_HOST_PATH="$QT_HOST" \
-            -DCMAKE_BUILD_TYPE=Release
-          # Without pipefail, `| tail` hid a failed xcodebuild and an app with no executable was packaged.
-          set -o pipefail
-          xcodebuild -project build-ios/QuantPrep.xcodeproj -target QuantPrep -configuration Release \
-            -sdk iphoneos CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build > xcodebuild.log 2>&1 \
-            || { grep -E "error:|Undefined symbols|BUILD FAILED" -A3 xcodebuild.log | head -n 80; tail -n 40 xcodebuild.log; exit 1; }
-          tail -n 20 xcodebuild.log
-          APP=$(find build-ios -type d -name 'QuantPrep.app' -path '*Release-iphoneos*' | head -n1)
-          test -n "$APP"
-          test -f "$APP/QuantPrep" || { echo "The app bundle has no QuantPrep executable"; ls -la "$APP"; exit 1; }
-          echo "APP_PATH=$APP" >> "$GITHUB_ENV"
-
-      - name: Package
-        run: |
-          # Name under the icon on the iPhone home screen (the app's internal name stays QuantPrep).
-          PL="$APP_PATH/Info.plist"
-          /usr/libexec/PlistBuddy -c "Set :CFBundleDisplayName Toilet Trading" "$PL" 2>/dev/null \
-            || /usr/libexec/PlistBuddy -c "Add :CFBundleDisplayName string Toilet Trading" "$PL"
-          /usr/libexec/PlistBuddy -c "Print :CFBundleDisplayName" "$PL"
-          mkdir -p pkg/Payload
-          cp -R "$APP_PATH" pkg/Payload/
-          (cd pkg && zip -qry "ToiletTrading-${APP_VERSION}-unsigned.ipa" Payload)
-          cat > pkg/HOW-TO-INSTALL.txt <<'TXT'
-          Toilet Trading for iPhone (unsigned)
-
-          Apple only runs apps signed with an Apple account, so this .ipa must be signed when you install it.
-          The simplest way, on a Windows PC or a Mac:
-
-          1. Install Sideloadly (https://sideloadly.io) and iTunes (Windows) or nothing extra (Mac).
-          2. Connect your iPhone with a cable and trust the computer.
-          3. Drag the .ipa into Sideloadly, enter your Apple ID and press Start.
-          4. On the iPhone: Settings > General > VPN & Device Management > trust your Apple ID.
-             On iOS 16 and later, also turn on Settings > Privacy & Security > Developer Mode.
-
-          With a free Apple ID the app stops opening after 7 days; install it again the same way.
-          A paid Apple Developer account (or AltStore's auto-refresh) avoids that.
-          TXT
-          (cd pkg && zip -q "../ToiletTrading-${APP_VERSION}-ios.zip" "ToiletTrading-${APP_VERSION}-unsigned.ipa" HOW-TO-INSTALL.txt)
-          ls -l ToiletTrading-*-ios.zip
-
-      - uses: actions/upload-artifact@v4
-        with:
-          name: ToiletTrading-ios
-          path: ToiletTrading-*-ios.zip
-
-      - name: Publish release
-        if: startsWith(github.ref, 'refs/tags/v')
-        uses: softprops/action-gh-release@v2
-        with:
-          files: ToiletTrading-*-ios.zip
