@@ -80,6 +80,7 @@ set(QUANTPREP_QML_FILES
     qml/KeyHints.qml
     qml/TypingCaret.qml
     qml/PositionPage.qml
+    qml/ChainPage.qml
 )
 if(Qt6Multimedia_FOUND)
     list(APPEND QUANTPREP_QML_FILES qml/CameraPage.qml)
@@ -138,6 +139,7 @@ qt_add_qml_module(QuantPrep
         src/appsettings.h src/appsettings.cpp
         src/desktopwindow.h src/desktopwindow.cpp
         src/positiongame.h src/positiongame.cpp
+        src/chaingame.h src/chaingame.cpp
 )
 
 if(Qt6Multimedia_FOUND)

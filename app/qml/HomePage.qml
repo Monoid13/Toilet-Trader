@@ -96,6 +96,8 @@ Page {
                    ? "Best: " + scoreText(StatsStore.best("estimates")) + "  ·  Avg (last 10): "
                      + StatsStore.average("estimates", 10).toFixed(1)
                    : ""
+        case "chain":
+            return StatsStore.hasScores("chain") ? "Best: " + StatsStore.best("chain").toFixed(0) + " / 12" : ""
         case "probability":
             return StatsStore.hasScores("probability") ? "Best: " + StatsStore.best("probability").toFixed(0) + " / 24" : ""
         case "stats":

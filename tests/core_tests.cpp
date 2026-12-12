@@ -2,6 +2,7 @@
 #include "quantcore/balloon.hpp"
 #include "quantcore/betting.hpp"
 #include "quantcore/calendar.hpp"
+#include "quantcore/chain.hpp"
 #include "quantcore/counting.hpp"
 #include "quantcore/drill.hpp"
 #include "quantcore/eighty.hpp"
@@ -3198,6 +3199,79 @@ void testPosition()
     check(same, "position game is deterministic");
 }
 
+void testChain()
+{
+    qp::Random rng(31);
+    for (int tier = 1; tier <= 3; ++tier) {
+        bool answers = true, ranges = true, exact = true, ops = true, repeats = true, texts = true;
+        bool sawMul = false, sawDiv = false, sawBig = false;
+        for (int i = 0; i < 400; ++i) {
+            const int length = 4 + 2 * (tier - 1);
+            const qp::ChainPuzzle c = qp::generateChain(rng, length, tier);
+            answers = answers && static_cast<int>(c.steps.size()) == length && c.tier == tier;
+            int value = c.start;
+            ranges = ranges && value >= 1 && value <= 999;
+            for (std::size_t j = 0; j < c.steps.size(); ++j) {
+                const qp::ChainStep& s = c.steps[j];
+                if (s.op == '+') {
+                    value += s.operand;
+                    ops = ops && s.operand >= 10 && (s.operand <= 99 || tier == 3);
+                    sawBig = sawBig || s.operand >= 100;
+                    texts = texts && s.text == "+ " + std::to_string(s.operand);
+                } else if (s.op == '-') {
+                    value -= s.operand;
+                    ops = ops && s.operand >= 10 && (s.operand <= 99 || tier == 3);
+                    sawBig = sawBig || s.operand >= 100;
+                    texts = texts && s.text == "\xE2\x88\x92 " + std::to_string(s.operand);
+                } else if (s.op == '*') {
+                    value *= s.operand;
+                    ops = ops && tier >= 2 && s.operand >= 2 && (s.operand <= 5 || tier == 3) && s.operand <= 9;
+                    sawMul = true;
+                    texts = texts && s.text == "\xC3\x97 " + std::to_string(s.operand);
+                } else if (s.op == '/') {
+                    exact = exact && value % s.operand == 0;
+                    value /= s.operand;
+                    ops = ops && tier >= 2 && s.operand >= 2 && (s.operand <= 5 || tier == 3) && s.operand <= 9;
+                    sawDiv = true;
+                    texts = texts && s.text == "\xC3\xB7 " + std::to_string(s.operand);
+                } else {
+                    ops = false;
+                }
+                answers = answers && s.value == value;
+                ranges = ranges && value >= 1 && value <= 999;
+                if (j > 0)
+                    repeats = repeats && !(s.op == c.steps[j - 1].op && s.operand == c.steps[j - 1].operand);
+            }
+            answers = answers && c.answer == value;
+        }
+        const std::string t = " (tier " + std::to_string(tier) + ")";
+        check(answers, "chain answers follow the steps" + t);
+        check(ranges, "chain totals stay within 1..999" + t);
+        check(exact, "chain divisions are exact" + t);
+        check(ops, "chain operations suit the tier" + t);
+        check(repeats, "chain steps never repeat back to back" + t);
+        check(texts, "chain step texts" + t);
+        check(tier == 1 ? !sawMul && !sawDiv : sawMul && sawDiv, "× and ÷ from tier 2" + t);
+        check(tier == 3 ? sawBig : !sawBig, "three-digit steps at tier 3 only" + t);
+    }
+    const auto game = qp::generateChainGame(rng);
+    bool shape = game.size() == 12;
+    for (std::size_t i = 0; shape && i < game.size(); ++i)
+        shape = game[i].steps.size() == (i < 4 ? 4u : i < 8 ? 6u : 8u) && game[i].tier == static_cast<int>(i / 4) + 1;
+    check(shape, "chain game: 4, 6 and 8 steps");
+
+    qp::Random a(11), b(11);
+    const auto ga = qp::generateChainGame(a);
+    const auto gb = qp::generateChainGame(b);
+    bool same = ga.size() == gb.size();
+    for (std::size_t i = 0; same && i < ga.size(); ++i) {
+        same = ga[i].start == gb[i].start && ga[i].answer == gb[i].answer && ga[i].steps.size() == gb[i].steps.size();
+        for (std::size_t j = 0; same && j < ga[i].steps.size(); ++j)
+            same = ga[i].steps[j].text == gb[i].steps[j].text;
+    }
+    check(same, "chain game is deterministic");
+}
+
 } // namespace
 
 int main()
@@ -3234,6 +3308,7 @@ int main()
     testLeitner();
     testDrill();
     testWorkout();
+    testChain();
     testPosition();
     testCounting();
     testWindowLayout();

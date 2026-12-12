@@ -104,6 +104,10 @@ Page {
             formatAverage: (v) => v.toFixed(1)
         }
         ScoreSection {
+            title: "Chain arithmetic"
+            entries: [{ key: "chain", name: "", color: Theme.accent }]
+        }
+        ScoreSection {
             title: "Probability & EV"
             entries: [{ key: "probability", name: "", color: Theme.accent }]
         }

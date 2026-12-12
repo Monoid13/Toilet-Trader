@@ -32,6 +32,11 @@ QtObject {
           statsKeys: ["estimates"],
           subtitle: "Three minutes of rough maths: products, quotients, percentages, roots and growth. "
                     + "Within 5% scores a point." },
+        { key: "chain", name: "Chain Arithmetic", glyph: "∑", tint: Theme.accent, section: "MENTAL MATHS",
+          tag: "WORKING MEMORY", page: "ChainPage", keywords: "running total flash mental arithmetic memory",
+          statsKeys: ["chain"],
+          subtitle: "A start number, then one operation at a time flashing past. Keep the running total and type "
+                    + "where it ends up." },
         { key: "probability", name: "Probability & EV", glyph: "%", tint: Theme.warning,
           section: "PROBABILITY & RISK", tag: "ESTIMATE", page: "QuizPage", props: { kind: "probability" },
           keywords: "expected value odds",
