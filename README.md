@@ -1,6 +1,6 @@
-# Toilet Trading
+# Toilet Trader
 
-(Formerly Toilet Prep and QuantPrep; existing installs keep their data.)
+(Formerly Toilet Trading, Toilet Prep and QuantPrep; existing installs keep their data.)
 
 A C++ / Qt Quick mobile app for preparing for quant trading interviews and online assessments.
 It runs on Android and on Windows.
@@ -46,7 +46,7 @@ the classic Zetamac ones, unchanged.)
 **80 in 8.** A mental-maths paper in the style of trading-firm numerical tests: 80 multiple-choice questions in
 8 minutes, no calculator, no going back. Every attempt is a new random paper with ten questions from each topic:
 multiplication, decimal products, division, adding and subtracting decimals, percentages, fractions, multi-step
-sums and squares, drawn from 51 question templates (cubes and square roots, near-100 products, percentage
+sums and squares, drawn from 59 question templates (cubes and square roots, near-100 products, percentage
 changes, fractions as decimals and more) that take turns so no paper repeats itself. Each question offers five answers whose wrong ones are near misses (one off in the last digit, a
 slipped decimal point, swapped digits, the wrong sign), so it pays to work it out. With negative marking on (the
 default) a wrong answer costs a point, so skip what you can't do quickly. Results break the paper down by topic and
@@ -54,8 +54,16 @@ list every wrong or skipped question with its answer.
 
 **Number Sequences.** 20 next-term puzzles in 10 minutes, randomly generated: second differences, interleaved
 sequences, Fibonacci-style recurrences, alternating operations, shifted squares and cubes, differences that are
-primes or double each time, geometric and halving sequences, primes, digit sums, Collatz and more: 25 rules, each at
+primes or double each time, geometric and halving sequences, primes, digit sums, Collatz and more: 30 rules, each at
 most once a paper. Results show each rule.
+
+**Harder Sequences.** 15 tougher next-term puzzles in 10 minutes, from a separate set of 18 rules that each take
+a second look: differences that are Fibonacci numbers, cubes or multiply by −2, second differences that double,
+three sequences taking turns, a cycle of three operations (+a, ×b, −c), three times the previous minus the one
+before, running totals of the primes and of the squares, factorials and squares of primes under a small shift,
+products of neighbouring primes, a square plus a prime, squares and cubes interleaved, Fibonacci-style terms
+interleaved with doubling, the next square minus the previous term, and adding the product of the digits. Each
+rule at most once a paper; wrong answers go to Review Mistakes.
 
 **Quick Estimates.** Three minutes of rough mental maths: type an estimate and press OK. Within 5% of the exact answer
 scores a point, within 15% half a point, and every answer (or skip) moves straight on. Thirteen kinds of problem in
@@ -113,7 +121,7 @@ again with the running position and cash, and the working.
 **Fermi Markets.** "Make me a market": ten unknown quantities, each with a unit, and for each a bid (your low) and an
 ask (your high) that should hold the truth about 80% of the time. Six are worked out from first principles and get
 harder as the game goes on (seconds in 17 days, 2³⁷, 14!, C(52, 5), cube roots, compound interest, daily volatility
-from annual, expected coin tosses until a run of heads); four come from a fixed bank of 36 facts (the distance to the
+from annual, expected coin tosses until a run of heads); four come from a fixed bank of 44 facts (the distance to the
 Moon, the height of Everest, the US population). Quotes are scored in log space: the width of the market in factors
 of 10, plus 10 times each factor of 10 by which the truth falls outside it; a total of 3 factors of 10 or
 more scores 0, and up to 100 points a question. An honest market scores well: a hit 2 wide scores 90, 10 wide 67, and
@@ -164,6 +172,44 @@ columns: the same along each row or column, one of each in every row and column,
 90° at a time, or the third being the sum of the first two. Five puzzles at each level, and a solver makes sure
 each has exactly one answer. Results show the score by level and every miss with the answer filled in and its
 rules. These puzzles don't go to Review Mistakes.
+
+**Tower.** A planning puzzle in the style of the Tower of London task: three towers of lettered, coloured floors,
+at most four on a tower, and a target to copy. Tap a tower to pick up its top floor and another to put it down.
+Ten levels from 2 moves to 9 (3 floors at first, 6 at the end), each built fresh with its fewest moves found by a
+search, and each on its own clock (15 seconds plus 5 a move). A level solved in the fewest moves scores 100, each
+move over costs 20 (down to 20 for any solve), and up to 50 more comes from the share of the clock left; running
+out of time scores 0. The results show your moves against the fewest and how long you looked before your first
+move.
+
+**Battery.** Five short, unrelated games back to back, each scored out of 100, about nine minutes in all: Target
+(make a number from four with + − × ÷, every step a whole number; 2 minutes), Code Match (pick the exact copy of a
+code among look-alikes such as S/5 and O/0, or swapped neighbours; 75 seconds), Hidden Figure (deduce a figure's
+shape, colour and fill from how many of the three each guess shares; 2 minutes), Balloon (eight balloons that burst
+at a random pump from 1 to 32; 90 seconds) and Window (tap inside a window that shrinks with every hit; 45
+seconds). Each game opens with its rules and its clock starts on Go; the results break the score down by game.
+
+**Arrow Game.** 60 seconds of five-arrow rows: answer the way the centre arrow points and ignore the arrows either
+side; when the row is red, answer the opposite way. +1 for a right answer, −1 for a wrong one. The results show
+accuracy and speed when the outer arrows agree, when they disagree, and on red rows.
+
+**Reaction Time.** The panel turns green after an unpredictable wait of 1.5 to 5 seconds: tap (or press Space) as
+fast as you can. Five rounds, averaged; tapping before green restarts the round. Scored from the average: 100 at
+200 ms or faster, 0 at 500 ms.
+
+**Likelihood List.** Eight rounds of five events (dice totals, at least one six, coin-flip counts, one or two
+cards, urns, three dice, birthdays, five-card poker hands, random numbers from 1 to 100, waiting for a head):
+tap them in order from most likely to least likely, then Lock in to see every chance with its working. Each pair
+of events in the right order scores a point, 10 a round and 80 in all, so swapping two neighbours costs just 1.
+The chances differ by at least a factor of 1.6 from one to the next in rounds 1-3, 1.3 in rounds 4-6 and 1.15 in
+rounds 7-8. Six minutes; the clock stops while a round's answer is shown. (Every chance is checked against brute
+force in the unit tests, the poker hands by counting all 2,598,960 hands.)
+
+**Intervals.** Eighteen questions, 30 seconds each, no going back and no calculator: chances as percentages,
+expected values (collecting a full set, the highest or lowest of several dice, waiting for a run of heads, empty
+boxes), arithmetic too long to finish exactly (big products and quotients, square roots, percentages, compound
+growth), dots to count by eye and a grid of 48 numbers to average. Type a lower and an upper bound (k, M, B and T
+allowed). If the truth is between them the question scores 100 × lower ÷ upper; if it is not, it scores nothing.
+When the clock runs out, whatever is typed is submitted. The results show every true value with how to reach it.
 
 **Balloon Risk.** A risk-taking game like the ones in trading-firm assessments. Pump ten balloons for points and
 bank before they pop: a popped balloon loses everything in it. A balloon starts at size 0 and every pump adds 1
@@ -330,9 +376,9 @@ The APK is written under `build-android/app/android-build/`.
 `.github/workflows/release.yml` builds the apps on GitHub. Every push to a branch other than `main` produces
 them under **Actions > the run > Artifacts**, and pushing a `v*` tag attaches them to a release.
 
-- **Android:** `ToiletTrading-<version>-android-arm64.apk`. Open it on the phone to install.
-- **Windows:** `ToiletTrading-<version>-windows-x64.zip` (Actions artifact `ToiletTrading-windows`, or the Releases
-  page for tagged versions). Unzip it anywhere and run `ToiletTrading.exe`; no installer is needed. Windows may show
+- **Android:** `ToiletTrader-<version>-android-arm64.apk`. Open it on the phone to install.
+- **Windows:** `ToiletTrader-<version>-windows-x64.zip` (Actions artifact `ToiletTrader-windows`, or the Releases
+  page for tagged versions). Unzip it anywhere and run `ToiletTrader.exe`; no installer is needed. Windows may show
   a SmartScreen warning because the exe is unsigned: choose **More info > Run anyway**.
 
 ## Adding questions

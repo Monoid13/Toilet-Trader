@@ -24,6 +24,11 @@
 #include "quantcore/rational.hpp"
 #include "quantcore/workout.hpp"
 #include "quantcore/window_layout.hpp"
+#include "quantcore/tower.hpp"
+#include "quantcore/likelihood.hpp"
+#include "quantcore/intervals.hpp"
+#include "quantcore/battery.hpp"
+#include "quantcore/reflex.hpp"
 
 #include <algorithm>
 #include <array>
@@ -33,6 +38,7 @@
 #include <cstdint>
 #include <cstdio>
 #include <cstdlib>
+#include <cstring>
 #include <functional>
 #include <iostream>
 #include <optional>
@@ -3300,6 +3306,996 @@ void testChain()
     check(same, "chain game is deterministic");
 }
 
+// ---- Harder Sequences ----
+
+bool isPrimeTest(long long v)
+{
+    if (v < 2)
+        return false;
+    for (long long d = 2; d * d <= v; ++d)
+        if (v % d == 0)
+            return false;
+    return true;
+}
+
+long long nextPrimeTest(long long v)
+{
+    for (long long x = v + 1;; ++x)
+        if (isPrimeTest(x))
+            return x;
+}
+
+bool isSquareTest(long long v, long long* root = nullptr)
+{
+    if (v < 0)
+        return false;
+    long long r = static_cast<long long>(std::llround(std::sqrt(static_cast<double>(v))));
+    while (r * r > v)
+        --r;
+    while ((r + 1) * (r + 1) <= v)
+        ++r;
+    if (root)
+        *root = r;
+    return r * r == v;
+}
+
+void testHardSequences()
+{
+    qp::Random rng(3131);
+    check(qp::hardSequenceKindCount() == 18, "18 harder sequence rules");
+    for (int kind = 0; kind < qp::hardSequenceKindCount(); ++kind) {
+        bool ok = true;
+        for (int i = 0; i < 300; ++i) {
+            const qp::SequencePuzzle p = qp::generateHardSequence(rng, kind);
+            std::vector<long long> s = p.shown;
+            const std::size_t n = s.size();
+            bool good = p.kind == qp::kHardKindBase + kind && p.difficulty == 3 && n >= 6 && !p.rule.empty()
+                        && std::llabs(p.answer) < 100000;
+            for (std::size_t k = 1; k < n; ++k)
+                good = good && s[k] != s[k - 1];
+            std::vector<long long> all = s;
+            all.push_back(p.answer);
+            const std::size_t m = all.size();
+            std::vector<long long> d;
+            for (std::size_t k = 0; k + 1 < m; ++k)
+                d.push_back(all[k + 1] - all[k]);
+            switch (kind) {
+            case 0:
+                for (std::size_t k = 2; k < d.size(); ++k)
+                    good = good && d[k] == d[k - 1] + d[k - 2];
+                good = good && d[0] >= 1 && d[1] >= d[0];
+                break;
+            case 1:
+                for (std::size_t k = 6; k < m; ++k)
+                    good = good && all[k] - all[k - 3] == all[k - 3] - all[k - 6];
+                break;
+            case 2: {
+                const long long add = all[1] - all[0];
+                good = good && all[1] != 0 && all[2] % all[1] == 0;
+                const long long mul = all[1] != 0 ? all[2] / all[1] : 0;
+                const long long sub = all[2] - all[3];
+                good = good && add > 0 && sub > 0 && mul >= 2;
+                for (std::size_t k = 1; k < m; ++k) {
+                    const std::size_t op = (k - 1) % 3;
+                    good = good && all[k] == (op == 0 ? all[k - 1] + add : op == 1 ? all[k - 1] * mul : all[k - 1] - sub);
+                }
+                break;
+            }
+            case 3:
+                for (std::size_t k = 2; k < m; ++k)
+                    good = good && all[k] == 3 * all[k - 1] - all[k - 2];
+                break;
+            case 4:
+                good = good && isPrimeTest(all[0]);
+                for (std::size_t k = 0; k < d.size(); ++k)
+                    good = good && isPrimeTest(d[k]) && d[k] == nextPrimeTest(k == 0 ? all[0] : d[k - 1]);
+                break;
+            case 5:
+                for (std::size_t k = 0; k < d.size(); ++k)
+                    good = good && d[k] == static_cast<long long>((k + 2) * (k + 2));
+                break;
+            case 6: {
+                const long long c = all[0] - 1;
+                long long f = 1;
+                for (std::size_t k = 0; k < m; ++k) {
+                    f *= static_cast<long long>(k + 1);
+                    good = good && all[k] - c == f;
+                }
+                good = good && c != 0;
+                break;
+            }
+            case 7: {
+                bool found = false;
+                for (long long c = -4; c <= 4 && !found; ++c) {
+                    bool fits = true;
+                    long long prev = 0;
+                    for (std::size_t k = 0; k < m && fits; ++k) {
+                        long long r = 0;
+                        fits = isSquareTest(all[k] - c, &r) && isPrimeTest(r) && (k == 0 || r == nextPrimeTest(prev));
+                        prev = r;
+                    }
+                    found = fits;
+                }
+                good = good && found;
+                break;
+            }
+            case 8: {
+                long long r = 0;
+                bool cube = false;
+                for (r = 1; r < 50 && !cube; ++r)
+                    cube = r * r * r == d[0];
+                --r;
+                good = good && cube;
+                for (std::size_t k = 0; k < d.size(); ++k) {
+                    const long long c = r + static_cast<long long>(k);
+                    good = good && d[k] == c * c * c;
+                }
+                break;
+            }
+            case 9:
+                for (std::size_t k = 3; k < m; k += 2)
+                    good = good && all[k] == 2 * all[k - 2];
+                for (std::size_t k = 4; k < m; k += 2)
+                    good = good && all[k] == all[k - 2] + all[k - 4];
+                break;
+            case 10: {
+                const bool plus = all[1] == 2 * all[0] + 2;
+                good = good && (plus || all[1] == 2 * all[0] - 2);
+                for (std::size_t k = 1; k < m; ++k)
+                    good = good && all[k] == 2 * all[k - 1] + (plus ? 1 : -1) * static_cast<long long>(k + 1);
+                break;
+            }
+            case 11: {
+                long long p = 2, r0 = 0;
+                good = good && isSquareTest(all[0] - 2, &r0);
+                for (std::size_t k = 0; k < m; ++k) {
+                    long long r = 0;
+                    good = good && isSquareTest(all[k] - p, &r) && r == r0 + static_cast<long long>(k);
+                    p = nextPrimeTest(p);
+                }
+                break;
+            }
+            case 12:
+                for (std::size_t k = 1; k < d.size(); ++k)
+                    good = good && d[k] == -2 * d[k - 1];
+                break;
+            case 13: {
+                long long p = 2;
+                while (all[0] % p != 0)
+                    p = nextPrimeTest(p);
+                for (std::size_t k = 0; k < m; ++k) {
+                    const long long q = nextPrimeTest(p);
+                    good = good && all[k] == p * q;
+                    p = q;
+                }
+                break;
+            }
+            case 14: {
+                long long r = 0;
+                good = good && isSquareTest(all[0], &r);
+                for (std::size_t k = 0; k < m; ++k) {
+                    const long long v = r + static_cast<long long>(k / 2);
+                    good = good && all[k] == (k % 2 == 0 ? v * v : v * v * v);
+                }
+                break;
+            }
+            case 15: {
+                std::vector<long long> d2;
+                for (std::size_t k = 0; k + 1 < d.size(); ++k)
+                    d2.push_back(d[k + 1] - d[k]);
+                for (std::size_t k = 1; k < d2.size(); ++k)
+                    good = good && d2[k] == 2 * d2[k - 1];
+                good = good && !d2.empty() && d2[0] > 0;
+                break;
+            }
+            case 16: {
+                long long r = 0;
+                good = good && isSquareTest(all[0] + all[1], &r);
+                for (std::size_t k = 1; k < m; ++k) {
+                    const long long v = r + static_cast<long long>(k) - 1;
+                    good = good && all[k] + all[k - 1] == v * v;
+                }
+                break;
+            }
+            default:
+                for (std::size_t k = 1; k < m; ++k) {
+                    long long product = 1;
+                    for (long long x = all[k - 1]; x > 0; x /= 10)
+                        if (x % 10 != 0)
+                            product *= x % 10;
+                    good = good && all[k] == all[k - 1] + product;
+                }
+                break;
+            }
+            ok = ok && good;
+        }
+        check(ok, "harder sequence rule " + std::to_string(kind) + " gives the right next term");
+    }
+    const auto set = qp::generateHardSequenceSet(rng, 15);
+    std::set<int> kinds;
+    for (const auto& p : set)
+        kinds.insert(p.kind);
+    check(set.size() == 15 && kinds.size() == 15, "harder sequence paper: 15 different rules");
+    check(qp::drillFromSequence(set[0]).topic == "Harder", "harder sequences drill topic");
+}
+
+// ---- Tower ----
+
+// An independent breadth-first search over towers kept as strings, for checking the library.
+int testTowerBfs(const std::array<std::string, 3>& from, const std::array<std::string, 3>& to)
+{
+    auto key = [](const std::array<std::string, 3>& t) { return t[0] + "|" + t[1] + "|" + t[2]; };
+    std::vector<std::array<std::string, 3>> frontier{from};
+    std::set<std::string> seen{key(from)};
+    for (int depth = 0; depth < 40; ++depth) {
+        std::vector<std::array<std::string, 3>> next;
+        for (const auto& t : frontier) {
+            if (key(t) == key(to))
+                return depth;
+            for (int a = 0; a < 3; ++a)
+                for (int b = 0; b < 3; ++b) {
+                    if (a == b || t[static_cast<std::size_t>(a)].empty() || t[static_cast<std::size_t>(b)].size() >= 4)
+                        continue;
+                    auto u = t;
+                    u[static_cast<std::size_t>(b)] += u[static_cast<std::size_t>(a)].back();
+                    u[static_cast<std::size_t>(a)].pop_back();
+                    if (seen.insert(key(u)).second)
+                        next.push_back(u);
+                }
+        }
+        frontier = std::move(next);
+    }
+    return -1;
+}
+
+std::array<std::string, 3> towerText(const qp::TowerState& s)
+{
+    std::array<std::string, 3> t;
+    for (std::size_t i = 0; i < 3; ++i)
+        for (int f : s.towers[i])
+            t[i] += static_cast<char>('A' + f);
+    return t;
+}
+
+void testTower()
+{
+    qp::TowerState s;
+    s.towers[0] = {0, 1};
+    s.towers[1] = {2};
+    check(qp::towerKey(s) == "AB|C|", "tower key");
+    check(qp::towerCanMove(s, 0, 2) && !qp::towerCanMove(s, 2, 0) && !qp::towerCanMove(s, 0, 0), "tower legal moves");
+    const qp::TowerState moved = qp::towerMove(s, 0, 2);
+    check(qp::towerKey(moved) == "A|C|B", "tower move takes the top floor");
+    check(qp::towerMove(s, 2, 1) == s, "an illegal tower move changes nothing");
+    qp::TowerState full;
+    full.towers[0] = {0, 1, 2, 3};
+    full.towers[1] = {4};
+    check(!qp::towerCanMove(full, 1, 0), "a full tower takes no more floors");
+    check(qp::towerDistance(s, s) == 0 && qp::towerDistance(s, moved) == 1, "tower distances 0 and 1");
+    qp::TowerState other;
+    other.towers[0] = {0, 1, 3};
+    check(qp::towerDistance(s, other) == -1, "different floors are unreachable");
+
+    qp::Random rng(808);
+    bool distances = true, shape = true;
+    for (int g = 0; g < 6; ++g) {
+        const auto game = qp::generateTowerGame(rng);
+        shape = shape && game.size() == static_cast<std::size_t>(qp::kTowerLevels);
+        int previous = 0;
+        for (const auto& level : game) {
+            int count = 0;
+            std::set<int> floors;
+            for (const auto& t : level.start.towers) {
+                count += static_cast<int>(t.size());
+                shape = shape && t.size() <= static_cast<std::size_t>(qp::kTowerCapacity);
+                floors.insert(t.begin(), t.end());
+            }
+            for (const auto& t : level.target.towers)
+                shape = shape && t.size() <= static_cast<std::size_t>(qp::kTowerCapacity);
+            shape = shape && count == level.floors && static_cast<int>(floors.size()) == level.floors
+                    && *floors.rbegin() == level.floors - 1 && level.minMoves >= previous
+                    && level.seconds == 15 + 5 * level.minMoves && level.start != level.target;
+            previous = level.minMoves;
+            distances = distances && testTowerBfs(towerText(level.start), towerText(level.target)) == level.minMoves
+                        && qp::towerDistance(level.start, level.target) == level.minMoves;
+        }
+        shape = shape && game.front().minMoves == 2 && game.back().minMoves == 9 && game.front().floors == 3
+                && game.back().floors == 6;
+    }
+    check(shape, "tower games: 10 levels, 2 to 9 moves, 3 to 6 floors, towers within capacity");
+    check(distances, "tower levels need exactly their minimum moves (independent search)");
+
+    check(qp::towerLevelPoints(true, 5, 5, 30, 40) == 100 + 38, "tower: fewest moves with 3/4 of the clock left");
+    check(qp::towerLevelPoints(true, 6, 5, 0, 40) == 80, "tower: one move over costs 20");
+    check(qp::towerLevelPoints(true, 15, 5, 0, 40) == 20, "tower: any solve scores at least 20");
+    check(qp::towerLevelPoints(false, 5, 5, 30, 40) == 0, "tower: unsolved scores 0");
+    check(qp::towerLevelPoints(true, 5, 5, 40, 40) == 150, "tower: 150 at most");
+}
+
+// ---- Likelihood List ----
+
+struct TestCard {
+    int rank; // 1 ace .. 13 king
+    int suit; // 0 spades, 1 hearts, 2 diamonds, 3 clubs
+    bool red() const { return suit == 1 || suit == 2; }
+    bool face() const { return rank >= 11; }
+};
+
+std::vector<TestCard> testDeck()
+{
+    std::vector<TestCard> deck;
+    for (int s = 0; s < 4; ++s)
+        for (int r = 1; r <= 13; ++r)
+            deck.push_back({r, s});
+    return deck;
+}
+
+// The category of a five-card hand: 0 high card, 1 pair, 2 two pair, 3 trips, 4 straight, 5 flush, 6 full house,
+// 7 quads, 8 straight flush.
+int testPokerCategory(const std::array<int, 5>& cards)
+{
+    std::array<int, 13> count{};
+    bool flush = true;
+    for (int c : cards) {
+        ++count[static_cast<std::size_t>(c % 13)];
+        flush = flush && c / 13 == cards[0] / 13;
+    }
+    std::vector<int> groups;
+    int distinct = 0;
+    for (int v : count)
+        if (v > 0) {
+            groups.push_back(v);
+            ++distinct;
+        }
+    std::sort(groups.rbegin(), groups.rend());
+    bool straight = false;
+    if (distinct == 5) {
+        for (int lo = 0; lo + 4 < 13 && !straight; ++lo) {
+            bool run = true;
+            for (int k = 0; k < 5; ++k)
+                run = run && count[static_cast<std::size_t>(lo + k)] == 1;
+            straight = run;
+        }
+        // Ace high: 10, J, Q, K, A (ranks index 9..12 and 0).
+        straight = straight || (count[0] && count[9] && count[10] && count[11] && count[12]);
+    }
+    if (straight && flush)
+        return 8;
+    if (groups[0] == 4)
+        return 7;
+    if (groups[0] == 3 && groups[1] == 2)
+        return 6;
+    if (flush)
+        return 5;
+    if (straight)
+        return 4;
+    if (groups[0] == 3)
+        return 3;
+    if (groups[0] == 2 && groups[1] == 2)
+        return 2;
+    if (groups[0] == 2)
+        return 1;
+    return 0;
+}
+
+const std::array<long long, 9>& testPokerCounts()
+{
+    static std::array<long long, 9> counts{};
+    static bool done = false;
+    if (!done) {
+        std::array<int, 5> h{};
+        for (h[0] = 0; h[0] < 52; ++h[0])
+            for (h[1] = h[0] + 1; h[1] < 52; ++h[1])
+                for (h[2] = h[1] + 1; h[2] < 52; ++h[2])
+                    for (h[3] = h[2] + 1; h[3] < 52; ++h[3])
+                        for (h[4] = h[3] + 1; h[4] < 52; ++h[4])
+                            ++counts[static_cast<std::size_t>(testPokerCategory(h))];
+        done = true;
+    }
+    return counts;
+}
+
+int testBits(int mask)
+{
+    int n = 0;
+    for (; mask != 0; mask >>= 1)
+        n += mask & 1;
+    return n;
+}
+
+bool startsWith(const std::string& s, const std::string& prefix)
+{
+    return s.compare(0, prefix.size(), prefix) == 0;
+}
+
+// The chance of a Likelihood List event worked out independently from its text; -1 when the text isn't
+// understood.
+double testEventChance(const std::string& text)
+{
+    int a = 0, b = 0;
+    if (std::sscanf(text.c_str(), "Two dice total exactly %d", &a) == 1) {
+        int ways = 0;
+        for (int x = 1; x <= 6; ++x)
+            for (int y = 1; y <= 6; ++y)
+                ways += x + y == a;
+        return ways / 36.0;
+    }
+    if (std::sscanf(text.c_str(), "Two dice total %d or more", &a) == 1) {
+        int ways = 0;
+        for (int x = 1; x <= 6; ++x)
+            for (int y = 1; y <= 6; ++y)
+                ways += x + y >= a;
+        return ways / 36.0;
+    }
+    if (text == "A die shows a six")
+        return 1.0 / 6.0;
+    if (std::sscanf(text.c_str(), "At least one six in %d rolls of a die", &a) == 1) {
+        long long total = 1, none = 1;
+        for (int i = 0; i < a; ++i) {
+            total *= 6;
+            none *= 5;
+        }
+        return 1.0 - static_cast<double>(none) / total;
+    }
+    if (std::sscanf(text.c_str(), "Exactly %d head", &a) == 1) {
+        const auto pos = text.find(" in ");
+        std::sscanf(text.c_str() + pos, " in %d", &b);
+        int ways = 0;
+        for (int mask = 0; mask < (1 << b); ++mask)
+            ways += testBits(mask) == a;
+        return static_cast<double>(ways) / (1 << b);
+    }
+    if (std::sscanf(text.c_str(), "At least %d head", &a) == 1) {
+        const auto pos = text.find(" in ");
+        std::sscanf(text.c_str() + pos, " in %d", &b);
+        int ways = 0;
+        for (int mask = 0; mask < (1 << b); ++mask)
+            ways += testBits(mask) >= a;
+        return static_cast<double>(ways) / (1 << b);
+    }
+    const auto deck = testDeck();
+    if (startsWith(text, "A card drawn from a deck is ")) {
+        const std::string what = text.substr(std::string("A card drawn from a deck is ").size());
+        std::function<bool(const TestCard&)> f;
+        if (what == "an ace") f = [](const TestCard& c) { return c.rank == 1; };
+        else if (what == "a heart") f = [](const TestCard& c) { return c.suit == 1; };
+        else if (what == "a face card (J, Q, K)") f = [](const TestCard& c) { return c.face(); };
+        else if (what == "red") f = [](const TestCard& c) { return c.red(); };
+        else if (what == "a red king") f = [](const TestCard& c) { return c.red() && c.rank == 13; };
+        else if (what == "the ace of spades") f = [](const TestCard& c) { return c.rank == 1 && c.suit == 0; };
+        else if (what == "a heart or a face card") f = [](const TestCard& c) { return c.suit == 1 || c.face(); };
+        else if (what == "a 2, 3, 4 or 5") f = [](const TestCard& c) { return c.rank >= 2 && c.rank <= 5; };
+        else if (what == "not a heart") f = [](const TestCard& c) { return c.suit != 1; };
+        else return -1;
+        return static_cast<double>(std::count_if(deck.begin(), deck.end(), f)) / 52.0;
+    }
+    if (startsWith(text, "Two cards drawn from a deck ")) {
+        const std::string what = text.substr(std::string("Two cards drawn from a deck ").size());
+        std::function<bool(const TestCard&, const TestCard&)> f;
+        if (what == "are both aces") f = [](const TestCard& x, const TestCard& y) { return x.rank == 1 && y.rank == 1; };
+        else if (what == "are the same suit") f = [](const TestCard& x, const TestCard& y) { return x.suit == y.suit; };
+        else if (what == "are a pair (same rank)") f = [](const TestCard& x, const TestCard& y) { return x.rank == y.rank; };
+        else if (what == "are both red") f = [](const TestCard& x, const TestCard& y) { return x.red() && y.red(); };
+        else if (what == "include at least one ace") f = [](const TestCard& x, const TestCard& y) { return x.rank == 1 || y.rank == 1; };
+        else if (what == "are one red, one black") f = [](const TestCard& x, const TestCard& y) { return x.red() != y.red(); };
+        else if (what == "are both face cards") f = [](const TestCard& x, const TestCard& y) { return x.face() && y.face(); };
+        else return -1;
+        int ways = 0;
+        for (std::size_t i = 0; i < 52; ++i)
+            for (std::size_t j = 0; j < 52; ++j)
+                ways += i != j && f(deck[i], deck[j]);
+        return ways / (52.0 * 51.0);
+    }
+    if (std::sscanf(text.c_str(), "An urn has %d red and %d blue balls", &a, &b) == 2) {
+        const bool bothRed = text.find("both red") != std::string::npos;
+        int ways = 0;
+        const int n = a + b;
+        for (int i = 0; i < n; ++i)
+            for (int j = 0; j < n; ++j) {
+                if (i == j)
+                    continue;
+                const bool ri = i < a, rj = j < a;
+                ways += bothRed ? (ri && rj) : (ri != rj);
+            }
+        return static_cast<double>(ways) / (n * (n - 1));
+    }
+    if (startsWith(text, "Three dice") || text == "At least one six in a roll of three dice") {
+        int total = -1;
+        std::sscanf(text.c_str(), "Three dice total exactly %d", &total);
+        int ways = 0;
+        for (int x = 1; x <= 6; ++x)
+            for (int y = 1; y <= 6; ++y)
+                for (int z = 1; z <= 6; ++z) {
+                    if (text == "Three dice all show different numbers") ways += x != y && y != z && x != z;
+                    else if (text == "Three dice all show the same number") ways += x == y && y == z;
+                    else if (total >= 0) ways += x + y + z == total;
+                    else ways += x == 6 || y == 6 || z == 6;
+                }
+        return ways / 216.0;
+    }
+    if (std::sscanf(text.c_str(), "Two of %d people share a birthday", &a) == 1) {
+        double logNone = 0.0;
+        for (int i = 0; i < a; ++i)
+            logNone += std::log1p(-static_cast<double>(i) / 365.0);
+        return 1.0 - std::exp(logNone);
+    }
+    if (startsWith(text, "A five-card poker hand is ")) {
+        const std::string what = text.substr(std::string("A five-card poker hand is ").size());
+        const auto& c = testPokerCounts();
+        long long n = -1;
+        if (what == "exactly one pair") n = c[1];
+        else if (what == "two pair") n = c[2];
+        else if (what == "three of a kind") n = c[3];
+        else if (what == "a straight (not a flush)") n = c[4];
+        else if (what == "a flush (not a straight)") n = c[5];
+        else if (what == "a full house") n = c[6];
+        else if (what == "four of a kind") n = c[7];
+        return n < 0 ? -1 : n / 2598960.0;
+    }
+    if (startsWith(text, "A random whole number from 1 to 100 ")) {
+        const std::string what = text.substr(std::string("A random whole number from 1 to 100 ").size());
+        int ways = 0;
+        for (int v = 1; v <= 100; ++v) {
+            long long r = 0;
+            if (what == "is prime") ways += isPrimeTest(v);
+            else if (what == "is a perfect square") ways += isSquareTest(v);
+            else if (what == "is divisible by 3 or 5") ways += v % 3 == 0 || v % 5 == 0;
+            else if (what == "is divisible by 7") ways += v % 7 == 0;
+            else if (what == "has a 7 among its digits") ways += std::to_string(v).find('7') != std::string::npos;
+            else if (what == "is a multiple of 4") ways += v % 4 == 0;
+            else if (what == "is a perfect cube") { for (r = 1; r * r * r <= v; ++r) ways += r * r * r == v; }
+            else return -1;
+        }
+        return ways / 100.0;
+    }
+    if (std::sscanf(text.c_str(), "The first head comes on flip %d exactly", &a) == 1) {
+        int ways = 0;
+        for (int mask = 0; mask < (1 << a); ++mask) // bit i set = head on flip i + 1
+            ways += mask == (1 << (a - 1));
+        return static_cast<double>(ways) / (1 << a);
+    }
+    if (std::sscanf(text.c_str(), "No six in the first %d rolls of a die", &a) == 1)
+        return std::exp(a * std::log(5.0 / 6.0));
+    if (std::sscanf(text.c_str(), "%d coin flips all land the same way", &a) == 1) {
+        int ways = 0;
+        for (int mask = 0; mask < (1 << a); ++mask)
+            ways += mask == 0 || mask == (1 << a) - 1;
+        return static_cast<double>(ways) / (1 << a);
+    }
+    return -1;
+}
+
+void testLikelihood()
+{
+    check(qp::likelihoodFamilyCount() == 14, "14 likelihood event families");
+    qp::Random rng(4242);
+    for (int family = 0; family < qp::likelihoodFamilyCount(); ++family) {
+        bool ok = true;
+        std::string bad;
+        for (int i = 0; i < 300; ++i) {
+            const qp::LikelihoodEvent e = qp::generateLikelihoodEvent(rng, family);
+            const double truth = testEventChance(e.text);
+            const bool good = truth >= 0 && std::abs(truth - e.probability) < 1e-12 && e.family == family
+                              && !e.working.empty();
+            if (!good && bad.empty())
+                bad = e.text;
+            ok = ok && good;
+        }
+        check(ok, "likelihood family " + std::to_string(family) + " chances are right" + (bad.empty() ? "" : ": " + bad));
+    }
+    const auto& poker = testPokerCounts();
+    check(poker[0] == 1302540 && poker[8] == 40, "poker hand counts (high card, straight flush)");
+
+    bool rounds = true, spacing = true, scoring = true;
+    for (int g = 0; g < 30; ++g) {
+        const auto game = qp::generateLikelihoodGame(rng);
+        rounds = rounds && game.size() == static_cast<std::size_t>(qp::kLikelihoodRounds);
+        for (const auto& round : game) {
+            rounds = rounds && round.events.size() == 5 && round.ranking.size() == 5;
+            std::set<std::string> texts;
+            std::array<int, 14> families{};
+            for (const auto& e : round.events) {
+                texts.insert(e.text);
+                ++families[static_cast<std::size_t>(e.family)];
+            }
+            rounds = rounds && texts.size() == 5 && *std::max_element(families.begin(), families.end()) <= 2;
+            for (std::size_t k = 0; k + 1 < round.ranking.size(); ++k) {
+                const double hi = round.events[static_cast<std::size_t>(round.ranking[k])].probability;
+                const double lo = round.events[static_cast<std::size_t>(round.ranking[k + 1])].probability;
+                spacing = spacing && hi / lo >= qp::likelihoodMinRatio(round.tier) - 1e-12 && hi - lo >= 0.003 - 1e-12;
+            }
+            std::vector<int> reversed(round.ranking.rbegin(), round.ranking.rend());
+            std::vector<int> swapped = round.ranking;
+            std::swap(swapped[0], swapped[1]);
+            scoring = scoring && qp::likelihoodPairsRight(round, round.ranking) == 10
+                      && qp::likelihoodPairsRight(round, reversed) == 0
+                      && qp::likelihoodPairsRight(round, swapped) == 9
+                      && qp::likelihoodPairsRight(round, {0, 0, 1, 2, 3}) == 0;
+        }
+        rounds = rounds && game[0].tier == 1 && game[7].tier == 3;
+    }
+    check(rounds, "likelihood rounds: five different events, at most two of a kind");
+    check(spacing, "likelihood rounds: chances spaced by the tier's ratio");
+    check(scoring, "likelihood scoring counts pairs in the right order");
+}
+
+// ---- Intervals ----
+
+std::string testPlain(std::string s)
+{
+    const std::vector<std::pair<std::string, std::string>> swaps = {
+        {"\xC3\x97", "*"}, {"\xC3\xB7", "/"}, {"\xE2\x88\x9A", "R"}, {",", ""}};
+    // Superscript digits become ^ and plain digits.
+    static const char* const supers[] = {"\xE2\x81\xB0", "\xC2\xB9", "\xC2\xB2", "\xC2\xB3", "\xE2\x81\xB4",
+                                         "\xE2\x81\xB5", "\xE2\x81\xB6", "\xE2\x81\xB7", "\xE2\x81\xB8", "\xE2\x81\xB9"};
+    bool inPower = false;
+    std::string plain;
+    for (std::size_t i = 0; i < s.size();) {
+        int digit = -1;
+        for (int d = 0; d < 10 && digit < 0; ++d)
+            if (s.compare(i, std::strlen(supers[d]), supers[d]) == 0)
+                digit = d;
+        if (digit >= 0) {
+            if (!inPower)
+                plain += '^';
+            plain += static_cast<char>('0' + digit);
+            i += std::strlen(supers[digit]);
+            inPower = true;
+        } else {
+            plain += s[i++];
+            inPower = false;
+        }
+    }
+    s = plain;
+    for (const auto& sw : swaps)
+        for (std::size_t pos = s.find(sw.first); pos != std::string::npos; pos = s.find(sw.first))
+            s.replace(pos, sw.first.size(), sw.second);
+    return s;
+}
+
+double testIntervalTruth(const qp::IntervalQuestion& q)
+{
+    const std::string t = testPlain(q.prompt);
+    double a = 0, b = 0, c = 0;
+    int n = 0, m = 0;
+    switch (q.kind) {
+    case qp::IntervalKind::Chance:
+        return 100.0 * testEventChance(q.prompt);
+    case qp::IntervalKind::Dots:
+        return static_cast<double>(q.dots.size() / 2);
+    case qp::IntervalKind::Grid: {
+        double sum = 0;
+        for (int v : q.grid)
+            sum += v;
+        return q.grid.size() == 48 ? sum / 48.0 : -1;
+    }
+    case qp::IntervalKind::Arithmetic:
+        if (std::sscanf(t.c_str(), "%lf * %lf * %lf", &a, &b, &c) == 3)
+            return a * b * c;
+        if (std::sscanf(t.c_str(), "%lf * %lf", &a, &b) == 2)
+            return a * b;
+        if (std::sscanf(t.c_str(), "%lf / %lf", &a, &b) == 2)
+            return a / b;
+        if (std::sscanf(t.c_str(), "R%lf", &a) == 1)
+            return std::sqrt(a);
+        if (std::sscanf(t.c_str(), "%lf%% of %lf", &a, &b) == 2)
+            return a * b / 100.0;
+        if (std::sscanf(t.c_str(), "%lf^%d", &a, &n) == 2) {
+            double r = 1;
+            for (int i = 0; i < n; ++i)
+                r *= a;
+            return r;
+        }
+        return -1;
+    case qp::IntervalKind::Expectation: {
+        const std::string& t = q.prompt; // keeps its commas
+        if (t == "Expected rolls of a die until every face has come up")
+            n = 6;
+        if (n == 6 || std::sscanf(t.c_str(), "Expected draws, with replacement, to collect all %d", &n) == 1) {
+            // Markov chain on how many are collected: expected wait for a new one is n / (n − k).
+            double e = 0;
+            for (int k = 0; k < n; ++k)
+                e += static_cast<double>(n) / (n - k);
+            return e;
+        }
+        if (std::sscanf(t.c_str(), "Expected highest number when rolling %d", &n) == 1
+            || std::sscanf(t.c_str(), "Expected lowest number when rolling %d", &m) == 1) {
+            const bool high = n > 0;
+            const int k = high ? n : m;
+            long long total = 0, count = 0;
+            std::vector<int> d(static_cast<std::size_t>(k), 1);
+            for (;;) {
+                total += high ? *std::max_element(d.begin(), d.end()) : *std::min_element(d.begin(), d.end());
+                ++count;
+                std::size_t i = 0;
+                while (i < d.size() && d[i] == 6)
+                    d[i++] = 1;
+                if (i == d.size())
+                    break;
+                ++d[i];
+            }
+            return static_cast<double>(total) / count;
+        }
+        if (std::sscanf(t.c_str(), "Expected coin flips until %d heads in a row", &n) == 1) {
+            // E_j = expected flips to finish from a run of j: E_j = 1 + ½ E_{j+1} + ½ E_0, E_n = 0. Solve
+            // E_j = A_j + B_j E_0 backwards.
+            double A = 0, B = 0;
+            for (int j = n - 1; j >= 0; --j) {
+                const double nA = 1 + 0.5 * A, nB = 0.5 * B + 0.5;
+                A = nA;
+                B = nB;
+            }
+            return A / (1 - B);
+        }
+        if (std::sscanf(t.c_str(), "Expected number of different faces seen in %d rolls", &n) == 1) {
+            std::vector<double> p(7, 0.0);
+            p[0] = 1;
+            for (int r = 0; r < n; ++r) {
+                std::vector<double> q2(7, 0.0);
+                for (int k = 0; k <= 6; ++k) {
+                    q2[static_cast<std::size_t>(k)] += p[static_cast<std::size_t>(k)] * k / 6.0;
+                    if (k < 6)
+                        q2[static_cast<std::size_t>(k + 1)] += p[static_cast<std::size_t>(k)] * (6 - k) / 6.0;
+                }
+                p = q2;
+            }
+            double e = 0;
+            for (int k = 0; k <= 6; ++k)
+                e += k * p[static_cast<std::size_t>(k)];
+            return e;
+        }
+        if (std::sscanf(t.c_str(), "%d balls are dropped at random into %d boxes", &n, &m) == 2) {
+            // Distribution of the number of occupied boxes.
+            std::vector<double> p(static_cast<std::size_t>(m + 1), 0.0);
+            p[0] = 1;
+            for (int r = 0; r < n; ++r) {
+                std::vector<double> q2(static_cast<std::size_t>(m + 1), 0.0);
+                for (int k = 0; k <= m; ++k) {
+                    q2[static_cast<std::size_t>(k)] += p[static_cast<std::size_t>(k)] * k / m;
+                    if (k < m)
+                        q2[static_cast<std::size_t>(k + 1)] += p[static_cast<std::size_t>(k)] * (m - k) / m;
+                }
+                p = q2;
+            }
+            double e = 0;
+            for (int k = 0; k <= m; ++k)
+                e += (m - k) * p[static_cast<std::size_t>(k)];
+            return e;
+        }
+        return -1;
+    }
+    }
+    return -1;
+}
+
+void testIntervals()
+{
+    qp::Random rng(5151);
+    bool truths = true, papers = true, dots = true;
+    std::string bad;
+    for (int g = 0; g < 60; ++g) {
+        const auto paper = qp::generateIntervalPaper(rng);
+        std::array<int, 5> kinds{};
+        for (const auto& q : paper) {
+            ++kinds[static_cast<std::size_t>(q.kind)];
+            const double t = testIntervalTruth(q);
+            const bool good = q.truth > 0 && t > 0 && std::abs(t - q.truth) <= 1e-9 * q.truth && !q.working.empty();
+            if (!good && bad.empty())
+                bad = q.prompt;
+            truths = truths && good;
+            if (q.kind == qp::IntervalKind::Dots) {
+                dots = dots && q.dots.size() >= 60 && q.dots.size() <= 440;
+                for (double v : q.dots)
+                    dots = dots && v >= 0.0 && v <= 1.0;
+            }
+            if (q.kind == qp::IntervalKind::Chance)
+                truths = truths && q.unit == "%" && q.truth >= 0.5 && q.truth <= 99;
+        }
+        papers = papers && paper.size() == 18 && kinds[0] == 4 && kinds[1] == 4 && kinds[2] == 4 && kinds[3] == 3
+                 && kinds[4] == 3;
+    }
+    check(truths, "interval truths match an independent working" + (bad.empty() ? "" : ": " + bad));
+    check(papers, "interval papers: 18 questions, 4/4/4/3/3 by kind");
+    check(dots, "interval dots lie in the square");
+    check(qp::scoreInterval(90, 100, 95) == 90, "interval: a hit scores lower / upper");
+    check(qp::scoreInterval(100, 90, 95) == 90, "interval: bounds the wrong way round are swapped");
+    check(qp::scoreInterval(90, 100, 101) == 0 && qp::scoreInterval(0, 100, 50) == 0, "interval: a miss scores 0");
+    check(qp::scoreInterval(14.7, 15, 14.700000000000001) == 98, "interval: the rounded truth as a bound counts");
+    check(qp::scoreInterval(50, 50, 50) == 100, "interval: exact scores 100");
+}
+
+// ---- Battery ----
+
+// Evaluates "(8 − 2) × (3 + 4)" style text, collecting the numbers used.
+struct TestExpr {
+    std::string s;
+    std::size_t i = 0;
+    std::vector<int> used;
+    bool ok = true;
+    void space() { while (i < s.size() && s[i] == ' ') ++i; }
+    double atom()
+    {
+        space();
+        if (i < s.size() && s[i] == '(') {
+            ++i;
+            const double v = sum();
+            space();
+            ok = ok && i < s.size() && s[i] == ')';
+            ++i;
+            return v;
+        }
+        int v = 0;
+        const std::size_t start = i;
+        while (i < s.size() && std::isdigit(static_cast<unsigned char>(s[i])))
+            v = v * 10 + (s[i++] - '0');
+        ok = ok && i > start;
+        used.push_back(v);
+        return v;
+    }
+    double product()
+    {
+        double v = atom();
+        for (;;) {
+            space();
+            if (i < s.size() && (s[i] == '*' || s[i] == '/')) {
+                const char op = s[i++];
+                const double r = atom();
+                v = op == '*' ? v * r : v / r;
+            } else {
+                return v;
+            }
+        }
+    }
+    double sum()
+    {
+        double v = product();
+        for (;;) {
+            space();
+            if (i < s.size() && (s[i] == '+' || s[i] == '-')) {
+                const char op = s[i++];
+                const double r = product();
+                v = op == '+' ? v + r : v - r;
+            } else {
+                return v;
+            }
+        }
+    }
+};
+
+bool testOneEdit(const std::string& a, const std::string& b)
+{
+    if (a.size() != b.size())
+        return false;
+    std::vector<std::size_t> diff;
+    for (std::size_t k = 0; k < a.size(); ++k)
+        if (a[k] != b[k])
+            diff.push_back(k);
+    if (diff.size() == 1)
+        return true;
+    return diff.size() == 2 && diff[1] == diff[0] + 1 && a[diff[0]] == b[diff[1]] && a[diff[1]] == b[diff[0]];
+}
+
+void testBattery()
+{
+    check(qp::targetCombine(7, 3, '-') == 4 && !qp::targetCombine(3, 7, '-') && qp::targetCombine(12, 4, '/') == 3
+              && !qp::targetCombine(7, 2, '/') && !qp::targetCombine(7, 0, '/') && qp::targetCombine(6, 7, '*') == 42,
+          "target steps stay whole and non-negative");
+    check(qp::solveTarget({4, 6, 8, 2}, 24).has_value() && !qp::solveTarget({1, 1, 1, 1}, 50).has_value(),
+          "target solver finds 24 and rejects the impossible");
+
+    qp::Random rng(6161);
+    bool targets = true;
+    std::string bad;
+    for (int i = 0; i < 300; ++i) {
+        const auto p = qp::generateTargetPuzzle(rng);
+        TestExpr e;
+        e.s = testPlain(p.solution);
+        for (std::size_t pos = e.s.find("\xE2\x88\x92"); pos != std::string::npos; pos = e.s.find("\xE2\x88\x92"))
+            e.s.replace(pos, 3, "-");
+        e.s = e.s.substr(0, e.s.find(" = "));
+        const double v = e.sum();
+        std::vector<int> nums(p.numbers.begin(), p.numbers.end()), used = e.used;
+        std::sort(nums.begin(), nums.end());
+        std::sort(used.begin(), used.end());
+        const int sum = nums[0] + nums[1] + nums[2] + nums[3];
+        bool ranges = true;
+        for (int n : nums)
+            ranges = ranges && n >= 1 && n <= 12;
+        const bool good = e.ok && std::abs(v - p.target) < 1e-9 && nums == used && p.target >= 10 && p.target <= 99
+                          && p.target != sum && ranges;
+        if (!good && bad.empty())
+            bad = p.solution;
+        targets = targets && good;
+    }
+    check(targets, "target puzzles: the solution uses all four numbers and makes the target" + (bad.empty() ? "" : ": " + bad));
+
+    bool codes = true;
+    for (int i = 0; i < 500; ++i) {
+        const auto item = qp::generateCodeItem(rng);
+        std::set<std::string> distinct(item.choices.begin(), item.choices.end());
+        codes = codes && item.code.size() == 8 && item.code[3] == '-' && item.choices.size() == 4
+                && distinct.size() == 4 && item.correct >= 0 && item.correct < 4
+                && item.choices[static_cast<std::size_t>(item.correct)] == item.code;
+        for (std::size_t k = 0; k < 4; ++k)
+            if (static_cast<int>(k) != item.correct)
+                codes = codes && testOneEdit(item.code, item.choices[k]) && item.choices[k][3] == '-';
+    }
+    check(codes, "code items: four distinct choices, each copy one change away");
+
+    const qp::BatteryFigure f{1, 2, 0}, g{1, 3, 0}, h{0, 0, 2};
+    check(qp::figureMatches(f, f) == 3 && qp::figureMatches(f, g) == 2 && qp::figureMatches(f, h) == 0,
+          "hidden figure match counts");
+    check(qp::figurePoints(1) == 6 && qp::figurePoints(3) == 4 && qp::figurePoints(10) == 1 && qp::figurePoints(0) == 0,
+          "hidden figure points");
+    bool figures = true;
+    for (int i = 0; i < 500; ++i) {
+        const auto r = qp::randomFigure(rng);
+        figures = figures && r.shape >= 0 && r.shape < 4 && r.colour >= 0 && r.colour < 4 && r.fill >= 0 && r.fill < 3;
+    }
+    check(figures, "random figures are in range");
+
+    const auto bursts = qp::generateBurstPoints(rng, 2000);
+    bool burstRange = bursts.size() == 2000;
+    for (int b : bursts)
+        burstRange = burstRange && b >= 1 && b <= 32;
+    check(burstRange, "balloon burst points 1 to 32");
+    // Banking after s pumps pays s when the burst point is above s: best at 16, 8 a balloon on average.
+    double best = 0;
+    int bestStop = 0;
+    for (int s = 1; s <= 32; ++s) {
+        const double ev = s * (32.0 - s) / 32.0;
+        if (ev > best) {
+            best = ev;
+            bestStop = s;
+        }
+    }
+    check(bestStop == 16 && std::abs(best - 8.0) < 1e-12, "balloon: stop at 16 for 8 a balloon");
+
+    check(std::abs(qp::windowSide(0) - 0.32) < 1e-12 && qp::windowSide(5) < qp::windowSide(4)
+              && qp::windowSide(200) == 0.035,
+          "window shrinks by 10% a hit down to a floor");
+    check(qp::batteryPartScore(qp::BatteryPart::Target, 8) == 100 && qp::batteryPartScore(qp::BatteryPart::Target, 4) == 50
+              && qp::batteryPartScore(qp::BatteryPart::Code, -3) == 0 && qp::batteryPartScore(qp::BatteryPart::Code, 30) == 100
+              && qp::batteryPartScore(qp::BatteryPart::Balloon, 32) == 50
+              && qp::batteryPartScore(qp::BatteryPart::Window, 20) == 50
+              && qp::batteryPartScore(qp::BatteryPart::Figure, 12) == 50,
+          "battery part scores scale to 100");
+    int seconds = 0;
+    for (int part = 0; part < qp::kBatteryParts; ++part)
+        seconds += qp::batteryPartSeconds(static_cast<qp::BatteryPart>(part));
+    check(seconds == 450, "battery runs 7½ minutes of play");
+}
+
+void testReflex()
+{
+    qp::Random rng(7171);
+    const auto trials = qp::generateArrowTrials(rng, 3000);
+    int red = 0, incongruent = 0, run = 0, longest = 0;
+    bool rule = true;
+    for (const auto& t : trials) {
+        red += t.red;
+        incongruent += !t.congruent();
+        run = t.red ? run + 1 : 0;
+        longest = std::max(longest, run);
+        rule = rule && t.answerLeft() == (t.red ? !t.centreLeft : t.centreLeft);
+        const std::string text = t.text();
+        rule = rule && text.size() == 5 && (text[2] == '<') == t.centreLeft && (text[0] == '<') == t.flanksLeft
+               && text[0] == text[1] && text[1] == text[3] && text[3] == text[4];
+    }
+    check(rule, "arrow answers: the centre, or its opposite when red");
+    check(longest <= 3 && red > 700 && red < 1200, "arrow trials: about a third red, never four in a row");
+    check(incongruent > 1300 && incongruent < 1700, "arrow trials: about half the flanks disagree");
+    bool delays = true;
+    for (int i = 0; i < 1000; ++i) {
+        const int d = qp::reactionDelayMs(rng);
+        delays = delays && d >= 1500 && d <= 5000;
+    }
+    check(delays, "reaction waits 1.5 to 5 seconds");
+    check(qp::reactionPoints(180) == 100 && qp::reactionPoints(260) == 80 && qp::reactionPoints(600) == 0
+              && qp::reactionPoints(0) == 0,
+          "reaction points from the average");
+}
+
 } // namespace
 
 int main()
@@ -3340,6 +4336,12 @@ int main()
     testPosition();
     testCounting();
     testWindowLayout();
+    testHardSequences();
+    testTower();
+    testLikelihood();
+    testIntervals();
+    testBattery();
+    testReflex();
     std::cout << checks - failures << "/" << checks << " checks passed\n";
     return failures == 0 ? 0 : 1;
 }

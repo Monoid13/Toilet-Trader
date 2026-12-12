@@ -27,6 +27,12 @@ QtObject {
           tag: "TEST", page: "QuizPage", props: { kind: "sequences" }, keywords: "next term puzzle",
           statsKeys: ["sequences"],
           subtitle: "20 next-term puzzles in 10 minutes: second differences, interleaving, recurrences." },
+        { key: "sequences-hard", name: "Harder Sequences", glyph: "1 ? ?", tint: Theme.danger, section: "MENTAL MATHS",
+          tag: "HARD", page: "QuizPage", props: { kind: "sequences-hard" },
+          keywords: "next term puzzle difficult fibonacci primes factorial interleaved",
+          statsKeys: ["sequences-hard"],
+          subtitle: "15 tougher next-term puzzles in 10 minutes: Fibonacci and cube differences, three-way "
+                    + "interleaving, cycles of operations, primes and factorials." },
         { key: "estimates", name: "Quick Estimates", glyph: "≈×", tint: Theme.warning, section: "MENTAL MATHS",
           tag: "ESTIMATE", page: "EstimatePage", keywords: "approximate rounding products ratios percent tolerance",
           statsKeys: ["estimates"],
@@ -54,6 +60,16 @@ QtObject {
           statsKeys: ["counting"],
           subtitle: "15 counting problems in 8 minutes: arrangements, committees, grid paths, stars and bars, "
                     + "inclusion-exclusion and derangements. Exact answers." },
+        { key: "likelihood", name: "Likelihood List", glyph: "1>2", tint: Theme.blue, section: "PROBABILITY & RISK",
+          tag: "RANKING", page: "LikelihoodPage", keywords: "rank order chance probability dice cards poker birthday",
+          statsKeys: ["likelihood"],
+          subtitle: "Eight rounds: put five events in order from most to least likely. Dice, cards, coins, "
+                    + "birthdays and poker hands, closer together each round." },
+        { key: "intervals", name: "Intervals", glyph: "[ ]", tint: Theme.orange, section: "PROBABILITY & RISK",
+          tag: "RANGES", page: "IntervalsPage", keywords: "range bounds estimate expected value dots average calibration",
+          statsKeys: ["intervals"],
+          subtitle: "18 quantities, 30 seconds each: give a lower and upper bound. Hold the truth to score "
+                    + "lower ÷ upper; miss and score nothing." },
         { key: "balloons", name: "Balloon Risk", glyph: "◉", tint: Theme.danger, section: "PROBABILITY & RISK",
           tag: "RISK", page: "BalloonPage", keywords: "pump pop bank",
           statsKeys: ["balloons-hidden"],
@@ -112,7 +128,27 @@ QtObject {
           tag: "ASSESSMENT", page: "MatrixPage", keywords: "abstract reasoning logic shapes puzzle inductive",
           statsKeys: ["matrix"],
           subtitle: "15 picture puzzles in 10 minutes: find the rule in a 3 × 3 grid of shapes and pick the "
-                    + "missing one." }
+                    + "missing one." },
+        { key: "tower", name: "Tower", glyph: "▤▥", tint: Theme.accent, section: "GAMES", tag: "PLANNING",
+          page: "TowerPage", keywords: "tower of london hanoi skyscrapers planning moves floors",
+          statsKeys: ["tower"],
+          subtitle: "Ten levels: rebuild the target from three towers of lettered floors in as few moves as "
+                    + "you can, before the clock runs out." },
+        { key: "battery", name: "Battery", glyph: "≡5", tint: Theme.blue, section: "GAMES", tag: "ASSESSMENT",
+          page: "BatteryPage", keywords: "battery switching target code figure balloon window gamified",
+          statsKeys: ["battery"],
+          subtitle: "Five short games back to back: reach a target, match a code, deduce a figure, bank "
+                    + "balloons and tap a shrinking window. Each out of 100." },
+        { key: "arrows", name: "Arrow Game", glyph: "→", tint: Theme.danger, section: "GAMES", tag: "ATTENTION",
+          page: "ArrowPage", keywords: "flanker arrows direction red opposite attention inhibition",
+          statsKeys: ["arrows"],
+          subtitle: "60 seconds: answer the centre arrow's direction and ignore the rest; when red, the "
+                    + "opposite. +1 right, −1 wrong." },
+        { key: "reaction", name: "Reaction Time", glyph: "⏱", tint: Theme.accent, section: "GAMES", tag: "REFLEX",
+          page: "ReactionPage", keywords: "reaction speed reflex green tap",
+          statsKeys: ["reaction"],
+          subtitle: "Tap the moment the panel turns green. Five rounds, averaged; tapping early restarts "
+                    + "the round." }
     ]
 
     function find(key) {

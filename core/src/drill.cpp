@@ -136,7 +136,7 @@ DrillItem drillFromSequence(const SequencePuzzle& puzzle)
     DrillItem d;
     d.game = "sequences";
     d.section = "Sequences";
-    d.topic = puzzle.difficulty > 1 ? "Hard" : "Medium";
+    d.topic = puzzle.difficulty > 2 ? "Harder" : puzzle.difficulty > 1 ? "Hard" : "Medium";
     for (long long v : puzzle.shown)
         d.prompt += integerText(v) + ",  ";
     d.prompt += "?";

@@ -3,15 +3,17 @@ import QtQuick.Controls
 import QtQuick.Layouts
 import QuantPrep
 
-// Number sequences, the probability / EV drill or Counting Sprint: a timed set of typed answers.
+// Number sequences (or Harder Sequences), the probability / EV drill or Counting Sprint: a timed set of typed
+// answers.
 Page {
     id: page
     property string kind: "sequences"
     readonly property bool probability: kind === "probability"
     readonly property bool counting: kind === "counting"
+    readonly property bool harder: kind === "sequences-hard"
     // Questions in sentences rather than a row of numbers.
     readonly property bool wordy: probability || counting
-    title: probability ? "Probability & EV" : counting ? "Counting Sprint" : "Number Sequences"
+    title: probability ? "Probability & EV" : counting ? "Counting Sprint" : harder ? "Harder Sequences" : "Number Sequences"
     background: PageBackground {}
 
     property bool newBest: false
@@ -101,6 +103,10 @@ Page {
                         + "is clean, so give it to one decimal place. Half are Estimates: a sensible "
                         + "estimate is enough: within 20% (at least 5 points), or 10% for a value, for full marks. Full marks score 2, "
                         + "nearly right scores 1."
+                      : page.harder
+                      ? "15 harder sequences in 10 minutes. Each rule takes a second look: differences that are "
+                        + "Fibonacci numbers or cubes, three sequences taking turns, cycles of three operations, running "
+                        + "totals of primes and squares, factorials, products of neighbouring primes and more."
                       : "20 number sequences in 10 minutes. Find the next term. Rules range from second "
                         + "differences to interleaved sequences, recurrences, alternating operations, geometric, primes, digit sums and Collatz."
             }
@@ -143,6 +149,10 @@ Page {
                             + "with rates, aces in a hand, gambler's ruin, the normal curve, matching hats and more.\n"
                             + "Each question says which kind it is. Percentage answers are typed as a number "
                             + "(37.5 for 37.5%)."
+                          : page.harder
+                          ? "Take the differences, and the differences of those. Then try every second and every "
+                            + "third term on its own, a rule using the previous two terms, and squares, cubes, "
+                            + "primes and factorials hiding under a small shift. Big jumps usually mean multiplying."
                           : "Look at the differences first, then the differences of those. If they jump about, "
                             + "try odd and even places separately, or a rule using the previous two terms."
                     color: Theme.textMuted

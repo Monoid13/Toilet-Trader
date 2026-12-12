@@ -10,7 +10,8 @@
 
 #include <vector>
 
-// A timed set of typed-answer questions: number sequences ("sequences"), probability and expected-value
+// A timed set of typed-answer questions: number sequences ("sequences", or 15 harder ones in
+// "sequences-hard"), probability and expected-value
 // estimates ("probability") or counting problems ("counting"). Sequences and counting need the exact whole
 // number; probability answers score 2 when close and 1 when roughly right.
 class QuizGame : public TimedGame {
@@ -86,6 +87,7 @@ private:
 
     bool isProbability() const { return kind_ == QLatin1String("probability"); }
     bool isCounting() const { return kind_ == QLatin1String("counting"); }
+    bool isHardSequences() const { return kind_ == QLatin1String("sequences-hard"); }
     int count(Grade g) const;
     void record(Grade grade, const QString& given);
     QVariantMap describe(std::size_t i) const;

@@ -18,7 +18,7 @@ ApplicationWindow {
     minimumWidth: mobile ? 0 : Math.round(360 * Theme.zoom)
     minimumHeight: mobile ? 0 : Math.round(560 * Theme.zoom)
     visible: mobile
-    title: "Toilet Trading"
+    title: "Toilet Trader"
     color: Theme.background
     // The bundled font (see main.cpp) has every symbol the app draws; controls inherit it.
     font.family: "DejaVu Sans"
