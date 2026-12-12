@@ -176,6 +176,14 @@ ProbabilityQuestion exactQuestion(Random& rng, int kind)
 {
     switch (kind) {
     case 0: { // two dice total
+        if (rng.chance(0.4)) { // at least a total
+            const int k = rng.uniformInt(8, 11);
+            int ways = 0;
+            for (int t = k; t <= 12; ++t)
+                ways += 6 - std::abs(t - 7);
+            return exactPercent("Roll two fair dice. Chance the total is " + n2s(k) + " or more?", ways / 36.0,
+                                "Add the ways for each total from " + n2s(k) + " to 12: " + n2s(ways) + "/36 = " + pct(ways / 36.0), "Dice");
+        }
         const int k = rng.uniformInt(3, 11);
         const int ways = 6 - std::abs(k - 7);
         return exactPercent("Roll two fair dice. Chance the total is exactly " + n2s(k) + "?", ways / 36.0,
@@ -224,7 +232,13 @@ ProbabilityQuestion exactQuestion(Random& rng, int kind)
                             "Bayes");
     }
     case 6: { // two cards
-        switch (rng.uniformInt(0, 2)) {
+        switch (rng.uniformInt(0, 4)) {
+        case 3:
+            return exactPercent("Draw two cards from a shuffled deck. Chance one is red and the other black?", 26.0 / 51,
+                                "Whatever the first card, 26 of the 51 left are the other colour: 26/51 = " + pct(26.0 / 51), "Cards");
+        case 4:
+            return exactPercent("Draw two cards from a shuffled deck. Chance both are aces?", 4.0 / 52 * 3.0 / 51,
+                                "4/52 \xC3\x97 3/51 = 1/221 = " + pct(4.0 / 52 * 3.0 / 51), "Cards");
         case 0:
             return exactPercent("Draw two cards from a shuffled deck. Chance they are the same suit?", 12.0 / 51,
                                 "Whatever the first card, 12 of the 51 left match its suit: 12/51 = " + pct(12.0 / 51), "Cards");
@@ -247,6 +261,12 @@ ProbabilityQuestion exactQuestion(Random& rng, int kind)
                           sides * (sides + 1.0), "E = n + n\xC2\xB2 for a 1/n event twice running: " + n2s(sides * (sides + 1)), "Expectation");
     }
     case 8: { // variance of a dice sum
+        if (rng.chance(0.35)) { // or of a count of heads
+            const int n = rng.pick(std::vector<int>{4, 10, 20, 50, 100});
+            return exactValue("Flip a fair coin " + n2s(n) + " times. Variance of the number of heads?", n / 4.0,
+                              "Each flip adds p(1 " + kMinus + " p) = 1/4, and independent variances add: " + n2s(n) + "/4 = " + fmt(n / 4.0, 3),
+                              "Expectation");
+        }
         const int n = rng.pick(std::vector<int>{2, 3, 4, 6, 12});
         const double var = n * 35.0 / 12;
         return exactValue("Roll " + n2s(n) + " fair dice. Variance of the total?", var,
@@ -408,6 +428,13 @@ ProbabilityQuestion estimateQuestion(Random& rng, int kind)
 {
     switch (kind) {
     case 0: { // at least one six
+        if (rng.chance(0.35)) { // or at least one double with two dice
+            const int n = rng.pick(std::vector<int>{2, 3, 4, 6, 8, 12});
+            const double p = 1.0 - std::pow(5.0 / 6.0, n);
+            return estimatePercent("Roll a pair of fair dice " + n2s(n) + " times. Estimate the chance of at least one double.", p,
+                                   "A double comes up with chance 6/36 = 1/6 each time: 1 " + kMinus + " (5/6)^" + n2s(n) + " = " + pct(p) + ".",
+                                   "Dice");
+        }
         const int n = rng.pick(std::vector<int>{3, 4, 6, 8, 10, 12, 18, 24});
         const double p = 1.0 - std::pow(5.0 / 6.0, n);
         return estimatePercent("Roll a fair die " + n2s(n) + " times. Estimate the chance of at least one six.", p,
@@ -461,6 +488,13 @@ ProbabilityQuestion estimateQuestion(Random& rng, int kind)
                                          + fmt(1000 * (1 - prev) * fp, 1) + " false ones, so " + pct(post), "Bayes");
     }
     case 6: { // at least one ace
+        if (rng.chance(0.35)) { // or at least one heart
+            const int h = rng.pick(std::vector<int>{2, 3, 4, 5, 6});
+            const double p = 1.0 - choose(39, h) / choose(52, h);
+            return estimatePercent("Deal " + n2s(h) + " cards from a shuffled deck. Estimate the chance of at least one heart.", p,
+                                   "1 " + kMinus + " C(39," + n2s(h) + ")/C(52," + n2s(h) + ") = " + pct(p) + ". Roughly 1 " + kMinus
+                                       + " (3/4)^" + n2s(h) + ".", "Cards");
+        }
         const int h = rng.pick(std::vector<int>{2, 4, 5, 7, 10, 13});
         const double p = 1.0 - choose(48, h) / choose(52, h);
         return estimatePercent("Deal " + n2s(h) + " cards from a shuffled deck. Estimate the chance of at least one ace.", p,

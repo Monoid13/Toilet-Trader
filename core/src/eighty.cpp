@@ -86,10 +86,16 @@ EightyQuestion multiplication(Random& rng, int variant)
         const int a = awkward(rng, 12, 96);
         return make(times(str(a), str(k)), Rational(a) * Rational(k), c, variant);
     }
-    default: { // two digits by a teen
+    case 6: { // two digits by a teen
         const int a = awkward(rng, 26, 99);
         const int b = awkward(rng, 11, 19);
         return make(times(str(a), str(b)), Rational(a) * Rational(b), c, variant);
+    }
+    default: { // three digits by 11, 12 or 15
+        static const std::vector<int> by = {11, 12, 15};
+        const int k = rng.pick(by);
+        const int a = awkward(rng, 102, 499);
+        return make(times(str(a), str(k)), Rational(a) * Rational(k), c, variant);
     }
     }
 }
@@ -123,9 +129,14 @@ EightyQuestion decimals(Random& rng, int variant)
         const Rational b = Rational::fromScaled(rng.uniformInt(2, 9), 1);
         return make(times(num(a), num(b)), a * b, c, variant);
     }
-    default: { // a quarter or three quarters of x.y
+    case 5: { // a quarter or three quarters of x.y
         const Rational a = rng.chance(0.5) ? Rational(1, 4) : Rational(3, 4);
         const Rational b = Rational::fromScaled(awkward(rng, 11, 99), 1);
+        return make(times(num(a), num(b)), a * b, c, variant);
+    }
+    default: { // x.y × 0.0z: count the decimal places
+        const Rational a = Rational::fromScaled(awkward(rng, 11, 99), 1);
+        const Rational b = Rational::fromScaled(rng.uniformInt(2, 9), 2);
         return make(times(num(a), num(b)), a * b, c, variant);
     }
     }
@@ -170,11 +181,16 @@ EightyQuestion division(Random& rng, int variant)
                 return divide(Rational(n), Rational(d));
         }
     }
-    default: { // by 1.5, 2.5, 0.75 or 0.125
+    case 5: { // by 1.5, 2.5, 0.75 or 0.125
         static const std::vector<Rational> by = {Rational(3, 2), Rational(5, 2), Rational(3, 4), Rational(1, 8)};
         const int quotient = awkward(rng, 12, 99);
         const Rational d = rng.pick(by);
         return divide(Rational(quotient) * d, d);
+    }
+    default: { // a two-place decimal by a whole number: 25.38 ÷ 6 = 4.23
+        const Rational quotient = Rational::fromScaled(awkward(rng, 101, 999), 2);
+        const int d = rng.uniformInt(3, 9);
+        return divide(quotient * Rational(d), Rational(d));
     }
     }
 }
@@ -209,6 +225,14 @@ EightyQuestion addSubtract(Random& rng, int variant)
         const Rational b = Rational::fromScaled(rng.uniformInt(101, 999), 1);
         const Rational d = Rational::fromScaled(rng.uniformInt(101, 999), 1);
         return make(num(a) + " " + kMinus + " " + num(b) + " " + kMinus + " " + num(d), a - b - d, c, variant);
+    }
+    case 5: { // three decimals with different numbers of places: 12.7 + 3.85 − 6.009
+        const Rational a = Rational::fromScaled(rng.uniformInt(101, 999), 1);
+        const Rational b = Rational::fromScaled(rng.uniformInt(101, 999), 2);
+        const Rational d = Rational::fromScaled(rng.uniformInt(1001, 9999), 3);
+        if (rng.chance(0.5))
+            return make(num(a) + " + " + num(b) + " " + kMinus + " " + num(d), a + b - d, c, variant);
+        return make(num(a) + " " + kMinus + " " + num(b) + " + " + num(d), a - b + d, c, variant);
     }
     default: { // four two-digit numbers, sometimes one taken away
         int terms[4] = {};
@@ -269,13 +293,21 @@ EightyQuestion percentages(Random& rng, int variant)
         const Rational x = Rational::fromScaled(awkward(rng, 101, 999), 1);
         return make(str(rate) + "% of " + num(x), Rational(rate) * x / Rational(100), c, variant);
     }
-    default: { // a percentage of a percentage
+    case 5: { // a percentage of a percentage
         static const std::vector<int> simple = {5, 10, 20, 25, 40, 50};
         const int r1 = rng.pick(simple);
         const int r2 = rng.pick(simple);
         const int base = 20 * rng.uniformInt(5, 50);
         return make(str(r1) + "% of " + str(r2) + "% of " + str(base),
                     Rational(r1) * Rational(r2) * Rational(base) / Rational(10000), c, variant);
+    }
+    default: { // the percentage change from one number to another, up or down
+        static const std::vector<int> changes = {-75, -60, -50, -40, -35, -25, -20, -15, -10, -5,
+                                                 5, 10, 15, 20, 25, 30, 40, 60, 75, 125, 150};
+        const int change = rng.pick(changes);
+        const int from = 20 * rng.uniformInt(2, 40);
+        const Rational to = Rational(from) * Rational(100 + change) / Rational(100);
+        return make("Percentage change from " + str(from) + " to " + num(to), Rational(change), c, variant);
     }
     }
 }
@@ -339,10 +371,15 @@ EightyQuestion fractions(Random& rng, int variant)
             n = rng.uniformInt(1, 3 * d - 1);
         return make(std::to_string(n) + "/" + std::to_string(d) + " as a decimal", Rational(n, d), c, variant);
     }
-    default: { // a whole number divided by a fraction
+    case 6: { // a whole number divided by a fraction
         const Rational frac = drawFraction(rng);
         const long long whole = frac.num() * rng.uniformInt(3, 30);
         return make(num(Rational(whole)) + " " + kDivide + " " + fractionText(frac), Rational(whole) / frac, c, variant);
+    }
+    default: { // a decimal take away a fraction
+        const Rational frac = drawFraction(rng);
+        const Rational dec = Rational::fromScaled(rng.uniformInt(11, 39), 1);
+        return make(num(dec) + " " + kMinus + " " + fractionText(frac), dec - frac, c, variant);
     }
     }
 }
@@ -386,12 +423,19 @@ EightyQuestion multiStep(Random& rng, int variant)
         const int d = rng.uniformInt(2, 9);
         return make(times("(" + str(a) + " " + kMinus + " " + str(b) + ")", str(d)), (Rational(a) - Rational(b)) * Rational(d), c, variant);
     }
-    default: { // n ÷ b + c
+    case 5: { // n ÷ b + c
         const int b = rng.uniformInt(2, 12);
         const int q = awkward(rng, 11, 40);
         const int d = awkward(rng, 11, 99);
         const int n = b * q;
         return make(str(n) + " " + kDivide + " " + str(b) + " + " + str(d), Rational(q) + Rational(d), c, variant);
+    }
+    default: { // (a + b) ÷ c, the sum a multiple of c
+        const int d = rng.uniformInt(3, 9);
+        const int q = awkward(rng, 12, 60);
+        const int a = rng.uniformInt(11, d * q - 11);
+        const int b = d * q - a;
+        return make("(" + str(a) + " + " + str(b) + ") " + kDivide + " " + str(d), Rational(q), c, variant);
     }
     }
 }
@@ -428,9 +472,15 @@ EightyQuestion squares(Random& rng, int variant)
         const int b = a - gap;
         return make(str(a) + sq + " " + kMinus + " " + str(b) + sq, Rational(a) * Rational(a) - Rational(b) * Rational(b), c, variant);
     }
-    default: { // ending in 5, or just over 100
+    case 6: { // ending in 5, or just over 100
         const int n = rng.chance(0.5) ? 10 * rng.uniformInt(1, 9) + 5 : rng.uniformInt(101, 109);
         return make(str(n) + sq, Rational(n) * Rational(n), c, variant);
+    }
+    default: { // square roots of decimals: √2.25 = 1.5, √0.0144 = 0.12
+        const int k = rng.uniformInt(11, 25);
+        const int places = rng.chance(0.5) ? 1 : 2;
+        const Rational root = Rational::fromScaled(k, places);
+        return make("\xE2\x88\x9A" + num(root * root), root, c, variant);
     }
     }
 }
@@ -468,7 +518,10 @@ void addChoices(Random& rng, EightyQuestion& q)
         if (auto v = Rational::parse(plain))
             pool.push_back(*v);
     }
-    if (q.category == EightyCategory::MultiStep || q.category == EightyCategory::AddSubtract)
+    // Where the answer can take either sign, the sign slip is a good wrong answer.
+    const bool signed_ = q.category == EightyCategory::MultiStep || q.category == EightyCategory::AddSubtract
+                         || (q.category == EightyCategory::Percentages && q.variant == 6);
+    if (signed_)
         pool.push_back(-a);
 
     rng.shuffle(pool.begin(), pool.end());
@@ -476,7 +529,7 @@ void addChoices(Random& rng, EightyQuestion& q)
     for (const Rational& r : pool) {
         if (r == a || std::find(wrong.begin(), wrong.end(), r) != wrong.end())
             continue;
-        if (a >= Rational(0) && r < Rational(0) && q.category != EightyCategory::MultiStep && q.category != EightyCategory::AddSubtract)
+        if (a >= Rational(0) && r < Rational(0) && !signed_)
             continue; // no negative choices where the answer can't be negative
         wrong.push_back(r);
         if (wrong.size() == 4)
@@ -518,14 +571,14 @@ std::string formatEightyNumber(const Rational& value)
 int eightyVariantCount(EightyCategory category)
 {
     switch (category) {
-    case EightyCategory::Multiplication: return 7;
-    case EightyCategory::Decimals: return 6;
-    case EightyCategory::Division: return 6;
-    case EightyCategory::AddSubtract: return 5;
-    case EightyCategory::Percentages: return 6;
-    case EightyCategory::Fractions: return 7;
-    case EightyCategory::MultiStep: return 7;
-    case EightyCategory::Squares: return 7;
+    case EightyCategory::Multiplication: return 8;
+    case EightyCategory::Decimals: return 7;
+    case EightyCategory::Division: return 7;
+    case EightyCategory::AddSubtract: return 6;
+    case EightyCategory::Percentages: return 7;
+    case EightyCategory::Fractions: return 8;
+    case EightyCategory::MultiStep: return 8;
+    case EightyCategory::Squares: return 8;
     }
     return 1;
 }

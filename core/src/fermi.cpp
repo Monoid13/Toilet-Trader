@@ -66,6 +66,14 @@ const Fact kFacts[] = {
     {"Markets", "Minutes in the regular NYSE session, 9:30 to 16:00 ET", "minutes", 390, "6.5 hours"},
     {"Markets & misc", "Coloured stickers on a standard 3\xC3\x97" "3\xC3\x97" "3 Rubik's cube", "stickers", 54, "6 faces \xC3\x97 9"},
     {"Markets & misc", "Mass of a US 5-cent coin, the nickel", "grams", 5.0, ""},
+    {"Markets & misc", "Different first moves White can make in chess", "moves", 20, "16 pawn moves and 4 knight moves"},
+    {"Markets & misc", "Squares of any size on an 8\xC3\x97" "8 chessboard", "squares", 204, "1\xC2\xB2 + 2\xC2\xB2 + ... + 8\xC2\xB2"},
+    {"Markets & misc", "Pounds in a kilogram", "pounds", 2.20462, "A pound is exactly 0.45359237 kg"},
+    {"Places & records", "Height of the Statue of Liberty, ground to torch", "metres", 93, "About 305 feet"},
+    {"Science", "Boiling point of water at 1 atmosphere, in Fahrenheit", "\xC2\xB0" "F", 212, "Water freezes at 32 \xC2\xB0" "F"},
+    {"Places & records", "Height of Mount Kilimanjaro", "metres", 5895, "Africa's highest mountain"},
+    {"Markets & misc", "One mile in kilometres", "km", 1.609344, "Exact by definition"},
+    {"Markets & misc", "Feet in a mile", "feet", 5280, ""},
 };
 
 // "2³⁷"
@@ -215,7 +223,7 @@ FermiQuestion computed(Random& rng, int tier, int kind)
             const int n = rng.uniformInt(2, 40);
             const double t = 31536000.0 * n;
             return make("Time", "Seconds in " + std::to_string(n) + " years of 365 days", "seconds", t,
-                        "A year of 365 days has 31,536,000 seconds (about Ï " + kTimes + " 10â·), so " + std::to_string(n) + " "
+                        "A year of 365 days has 31,536,000 seconds (about \xCF\x80 " + kTimes + " 10\xE2\x81\xB7), so " + std::to_string(n) + " "
                             + kTimes + " 31,536,000 = " + full(t) + ".",
                         1);
         }
@@ -368,7 +376,7 @@ FermiQuestion computed(Random& rng, int tier, int kind)
                 t *= base;
             static const char* const logs[] = {"0.699", "0.778", "1.041", "1.079"};
             return make("Powers & roots", std::to_string(base) + superscript(n), "", t,
-                        "logââ " + std::to_string(base) + " " + kAbout + " " + logs[i] + ", so about 10 to the "
+                        "log\xE2\x82\x81\xE2\x82\x80 " + std::to_string(base) + " " + kAbout + " " + logs[i] + ", so about 10 to the "
                             + fixed(std::log10(static_cast<double>(base)) * n, 2) + ". Exactly " + full(t) + ".",
                         2);
         }

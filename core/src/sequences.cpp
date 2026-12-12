@@ -220,6 +220,36 @@ SequencePuzzle make(Random& rng, int kind)
             return a + d * n + s * c2 + u * c3;
         }, 7, "The third differences are all " + std::to_string(u) + ".", 2);
     }
+    case 25: { // triangular numbers, shifted
+        const long long start = rng.uniformInt(1, 6), c = rng.uniformInt(-6, 6);
+        return fromTerms([=](int n) { const long long m = start + n; return m * (m + 1) / 2 + c; }, 6,
+                         "Triangular numbers m(m + 1) / 2 for m = " + std::to_string(start) + ", " + std::to_string(start + 1)
+                             + ", ..." + (c != 0 ? " " + signedText(c) : std::string()) + ".", 1);
+    }
+    case 26: { // differences alternate between two steps
+        const long long a = rng.uniformInt(1, 40), up = rng.uniformInt(3, 12);
+        long long down = rng.uniformInt(1, 9);
+        while (down == up)
+            down = rng.uniformInt(1, 9);
+        return fromRecurrence({a}, 7, [=](const auto& t) { return t.size() % 2 == 1 ? t.back() + up : t.back() - down; },
+                              "Alternately +" + std::to_string(up) + " and \xE2\x88\x92" + std::to_string(down) + ".", 1);
+    }
+    case 27: { // each term is the sum of all the terms before it
+        const long long a = rng.uniformInt(1, 6), b = rng.uniformInt(1, 9);
+        return fromRecurrence({a, b}, 6, [](const auto& t) { long long sum = 0; for (long long v : t) sum += v; return sum; },
+                              "Each term is the sum of all the terms before it (so from the fourth on, it doubles).", 2);
+    }
+    case 28: { // n × 2ⁿ, or n × 3ⁿ
+        const long long base = rng.uniformInt(2, 3), start = rng.uniformInt(1, 2);
+        return fromTerms([=](int n) { const long long m = start + n; long long v = m; for (long long i = 0; i < m; ++i) v *= base; return v; }, 6,
+                         "n \xC3\x97 " + std::to_string(base) + "\xE2\x81\xBF for n = " + std::to_string(start) + ", "
+                             + std::to_string(start + 1) + ", ...", 2);
+    }
+    case 29: { // each term is the previous plus twice the one before
+        const long long a = rng.uniformInt(1, 5), b = rng.uniformInt(1, 7);
+        return fromRecurrence({a, b}, 7, [](const auto& t) { return t[t.size() - 1] + 2 * t[t.size() - 2]; },
+                              "Each term is the previous plus twice the one before it.", 2);
+    }
     default: { // Collatz
         for (;;) {
             const long long start = rng.uniformInt(7, 40);
@@ -235,7 +265,7 @@ SequencePuzzle make(Random& rng, int kind)
     }
 }
 
-constexpr int kKinds = 25;
+constexpr int kKinds = 30;
 
 // Rejects puzzles with huge numbers or a flat start (such as 3, 3, 3, ...), which give the rule away
 // or have more than one sensible answer.
