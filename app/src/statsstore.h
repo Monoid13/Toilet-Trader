@@ -29,6 +29,8 @@ public:
     Q_INVOKABLE double average(const QString& game, int lastN = 10) const;
     Q_INVOKABLE int plays(const QString& game) const;
     Q_INVOKABLE QVariantList recentScores(const QString& game, int limit = 30) const;
+    // The latest games, newest first: [{ score, at ("12 Dec, 14:05" local time), details }]
+    Q_INVOKABLE QVariantList history(const QString& game, int limit = 5) const;
     Q_INVOKABLE void clear(const QString& game = QString());
     // Reads the scores from disk again (after a backup is restored).
     Q_INVOKABLE void reload();

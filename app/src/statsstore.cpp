@@ -138,6 +138,23 @@ QVariantList StatsStore::recentScores(const QString& game, int limit) const
     return list;
 }
 
+QVariantList StatsStore::history(const QString& game, int limit) const
+{
+    const QJsonArray entries = games_.value(game).toArray();
+    QVariantList list;
+    const int stop = std::max<int>(0, entries.size() - std::max(1, limit));
+    for (int i = entries.size() - 1; i >= stop; --i) {
+        const QJsonObject entry = entries.at(i).toObject();
+        const QDateTime at = QDateTime::fromString(entry.value(QStringLiteral("at")).toString(), Qt::ISODate);
+        list << QVariantMap{
+            {QStringLiteral("score"), entry.value(QStringLiteral("score")).toDouble()},
+            {QStringLiteral("at"), at.isValid() ? at.toLocalTime().toString(QStringLiteral("d MMM, HH:mm")) : QString()},
+            {QStringLiteral("details"), entry.value(QStringLiteral("details")).toObject().toVariantMap()},
+        };
+    }
+    return list;
+}
+
 void StatsStore::reload()
 {
     games_ = QJsonObject();
