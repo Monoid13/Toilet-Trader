@@ -44,7 +44,7 @@ struct PositionRound {
 PositionRound generatePositionRound(Random& rng, int tier);
 // Tiers 1, 1, 1, 2, 2, 2, 3, 3 for eight rounds.
 std::vector<PositionRound> generatePositionGame(Random& rng, int rounds = 8);
-int positionRoundTier(int round, int rounds = 8);
+int positionRoundTier(int index, int rounds = 8);
 
 // 2 when exact, 1 within max($2, 5% of the true P&L), else 0.
 int gradePositionPnl(long long exact, long long given);
