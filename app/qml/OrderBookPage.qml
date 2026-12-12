@@ -136,96 +136,117 @@ Page {
         // ---- Playing ----
         Item {
             id: play
+            // Desktop keeps one column with the choices in two rows at the bottom; phones put them beside the book when held sideways.
+            readonly property bool wide: !Theme.desktop && width > height * 1.2
             readonly property bool compact: height < 700
             readonly property string shownQuestion: page.reviewing ? game.lastQuestion : game.question
             readonly property var shownChoices: page.reviewing ? game.lastChoices : game.choices
             readonly property var snapshot: game.snapshot(page.reviewing ? game.index - 1 : game.index)
 
-            // Book and question on top, the choices in two rows at the bottom.
-            ColumnLayout {
-                anchors.top: parent.top
-                anchors.bottom: parent.bottom
-                anchors.horizontalCenter: parent.horizontalCenter
+            GridLayout {
+                anchors.fill: parent
+                anchors.leftMargin: Theme.gutter
+                anchors.rightMargin: Theme.gutter
                 anchors.topMargin: 4
                 anchors.bottomMargin: Theme.gutter
-                width: Math.min(parent.width - Theme.gutter * 2, Theme.maxContentWidth)
-                spacing: play.compact ? 6 : 10
+                columns: play.wide ? 2 : 1
+                columnSpacing: 24
+                rowSpacing: play.compact ? 8 : 12
 
-                // Progress, clock and score on one line, with a thin bar for the time left.
-                PlayHeader {
-                    spacing: 4
-                    progressText: "Q " + Math.min(game.index + (page.reviewing ? 0 : 1), game.total) + " / " + game.total
-                    timeLeft: game.timeLeft
-                    timeTotal: game.durationSeconds
-                    endEnabled: game.running
-                    onEndClicked: game.stop()
-                    Label { text: "✓ " + game.correct; color: Theme.accent; font.bold: true }
-                    Label { text: "✕ " + game.wrong; color: Theme.danger; font.bold: true }
-                    Label { text: "» " + game.skipped; color: Theme.textMuted; font.bold: true }
-                }
-
-                BookLadder {
+                ColumnLayout {
                     Layout.fillWidth: true
-                    snapshot: play.snapshot
-                    // Questions only need three levels a side; short screens (phones held either way) show just those.
-                    levels: play.height < 600 ? 3 : 4
-                    rowHeight: play.height < 450 ? 17 : play.compact ? 20 : 24
-                }
+                    Layout.fillHeight: true
+                    Layout.maximumWidth: Theme.maxContentWidth
+                    Layout.alignment: Qt.AlignHCenter
+                    spacing: play.compact ? 6 : 10
 
-                Rectangle {
-                    Layout.fillWidth: true
-                    implicitHeight: questionColumn.implicitHeight + 20
-                    radius: Theme.radius
-                    color: Theme.surface
-                    border.color: Theme.border
-
-                    ColumnLayout {
-                        id: questionColumn
-                        anchors.left: parent.left
-                        anchors.right: parent.right
-                        anchors.top: parent.top
-                        anchors.margins: 10
+                    // Progress, clock and score on one line, with a thin bar for the time left.
+                    PlayHeader {
                         spacing: 4
-                        Label {
-                            Layout.fillWidth: true
-                            text: page.reviewing ? "Not quite: the right answer is in green" : game.category
-                            color: page.reviewing ? Theme.danger : Theme.warning
-                            font.pixelSize: 11
-                            font.bold: true
-                            elide: Text.ElideRight
-                        }
-                        Label {
-                            Layout.fillWidth: true
-                            horizontalAlignment: Text.AlignHCenter
-                            text: play.shownQuestion
-                            wrapMode: Text.WordWrap
-                            font.pixelSize: Math.max(14, Math.min(18, play.width * 0.044))
-                            color: Theme.text
-                        }
+                        progressText: "Q " + Math.min(game.index + (page.reviewing ? 0 : 1), game.total) + " / " + game.total
+                        timeLeft: game.timeLeft
+                        timeTotal: game.durationSeconds
+                        endEnabled: game.running
+                        onEndClicked: game.stop()
+                        Label { text: "✓ " + game.correct; color: Theme.accent; font.bold: true }
+                        Label { text: "✕ " + game.wrong; color: Theme.danger; font.bold: true }
+                        Label { text: "» " + game.skipped; color: Theme.textMuted; font.bold: true }
                     }
-                    // A tinted overlay flashes the verdict of the last answer.
+
+                    BookLadder {
+                        Layout.fillWidth: true
+                        snapshot: play.snapshot
+                        // Questions only need three levels a side; short screens (phones held either way) show just those.
+                        levels: play.height < 600 ? 3 : 4
+                        rowHeight: play.height < 450 ? 17 : play.compact ? 20 : 24
+                    }
+
                     Rectangle {
-                        id: feedbackFlash
-                        anchors.fill: parent
-                        radius: parent.radius
-                        opacity: 0
+                        Layout.fillWidth: true
+                        // Desktop: only as tall as the question.
+                        Layout.fillHeight: !Theme.desktop
+                        Layout.minimumHeight: 60
+                        implicitHeight: Theme.desktop ? questionColumn.implicitHeight + 20 : 0
+                        radius: Theme.radius
+                        color: Theme.surface
+                        border.color: Theme.border
+
+                        ColumnLayout {
+                            id: questionColumn
+                            anchors.fill: parent
+                            anchors.margins: 10
+                            spacing: 4
+                            Label {
+                                Layout.fillWidth: true
+                                text: page.reviewing ? "Not quite: the right answer is in green" : game.category
+                                color: page.reviewing ? Theme.danger : Theme.warning
+                                font.pixelSize: 11
+                                font.bold: true
+                                elide: Text.ElideRight
+                            }
+                            Label {
+                                Layout.fillWidth: true
+                                Layout.fillHeight: true
+                                horizontalAlignment: Text.AlignHCenter
+                                verticalAlignment: Text.AlignVCenter
+                                text: play.shownQuestion
+                                wrapMode: Text.WordWrap
+                                font.pixelSize: Math.max(14, Math.min(18, play.width * 0.044))
+                                fontSizeMode: Text.Fit
+                                minimumPixelSize: 11
+                                color: Theme.text
+                            }
+                        }
+                        // A tinted overlay flashes the verdict of the last answer.
+                        Rectangle {
+                            id: feedbackFlash
+                            anchors.fill: parent
+                            radius: parent.radius
+                            opacity: 0
+                        }
+                        SequentialAnimation {
+                            id: flash
+                            PropertyAction { target: feedbackFlash; property: "opacity"; value: 0.3 }
+                            PauseAnimation { duration: 120 }
+                            NumberAnimation { target: feedbackFlash; property: "opacity"; to: 0; duration: 220 }
+                        }
                     }
-                    SequentialAnimation {
-                        id: flash
-                        PropertyAction { target: feedbackFlash; property: "opacity"; value: 0.3 }
-                        PauseAnimation { duration: 120 }
-                        NumberAnimation { target: feedbackFlash; property: "opacity"; to: 0; duration: 220 }
-                    }
+
+                    // Desktop: pushes the choices to the bottom.
+                    Item { visible: Theme.desktop; Layout.fillHeight: true }
                 }
 
-                // Pushes the choices to the bottom.
-                Item { Layout.fillHeight: true }
-
-                // Five choices and Skip: two rows of three.
+                // Five choices and Skip: two to a row on phones (one column beside the book held sideways), three on desktop.
                 GridLayout {
                     Layout.fillWidth: true
-                    Layout.preferredHeight: Math.max(96, Math.min(150, play.height * 0.2))
-                    columns: 3
+                    Layout.fillHeight: play.wide
+                    Layout.maximumWidth: play.wide ? play.width * 0.45 : Theme.maxContentWidth
+                    // The ladder asks for a lot of width; keep room for the choices beside it.
+                    Layout.minimumWidth: play.wide ? play.width * 0.35 : 0
+                    Layout.preferredHeight: play.wide ? -1 : Theme.desktop ? Math.max(96, Math.min(150, play.height * 0.2))
+                                                                       : Math.max(150, Math.min(220, play.height * 0.27))
+                    Layout.alignment: Qt.AlignHCenter
+                    columns: play.wide ? 1 : Theme.desktop ? 3 : 2
                     rowSpacing: play.compact ? 6 : 8
                     columnSpacing: 8
 

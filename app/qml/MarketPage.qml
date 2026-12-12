@@ -145,7 +145,8 @@ Page {
 
         // ---- Playing ----
         PageColumn {
-            fillHeight: true
+            // Desktop: the quote card grows into the window; phones scroll as before.
+            fillHeight: Theme.desktop
             ColumnLayout {
                 Layout.fillWidth: true
                 spacing: 2
