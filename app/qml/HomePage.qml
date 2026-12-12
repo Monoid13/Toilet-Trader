@@ -116,6 +116,8 @@ Page {
             const b = StatsStore.best("market"), a = StatsStore.average("market", 10)
             return "Best P&L: " + (b >= 0 ? "+" : "") + b.toFixed(1) + "  ·  Avg: " + (a >= 0 ? "+" : "") + a.toFixed(1)
         }
+        case "position":
+            return StatsStore.hasScores("position") ? "Best: " + StatsStore.best("position").toFixed(0) + " / 24" : ""
         case "fermi":
             return StatsStore.hasScores("fermi")
                    ? "Best: " + StatsStore.best("fermi").toFixed(0) + " / 1000  ·  Avg (last 10): "

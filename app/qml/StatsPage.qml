@@ -122,6 +122,10 @@ Page {
             formatAverage: (v) => { const r = Math.round(v * 10) / 10; return (r > 0 ? "+" : r < 0 ? "−" : "") + Math.abs(r).toFixed(1) }
         }
         ScoreSection {
+            title: "Position tracker"
+            entries: [{ key: "position", name: "", color: Theme.orange }]
+        }
+        ScoreSection {
             title: "Fermi markets"
             entries: [{ key: "fermi", name: "", color: Theme.blue }]
         }

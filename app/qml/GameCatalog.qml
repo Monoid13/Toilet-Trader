@@ -64,6 +64,11 @@ QtObject {
           statsKeys: ["market"],
           subtitle: "Quote a bid and ask on a hidden sum of dice, cards, coins or numbered balls as it is revealed. "
                     + "A sharp trader picks you off; customers pay your spread." },
+        { key: "position", name: "Position Tracker", glyph: "⇄", tint: Theme.orange, section: "TRADING", tag: "P&L",
+          page: "PositionPage", keywords: "position pnl profit loss fills tape hit lift bid offer mark to market",
+          statsKeys: ["position"],
+          subtitle: "Eight rounds of fills flash past one at a time. Keep your net position and P&L in your head, "
+                    + "then mark to market." },
         { key: "fermi", name: "Fermi Markets", glyph: "10ⁿ", tint: Theme.blue, section: "TRADING",
           tag: "ESTIMATE", page: "FermiPage", keywords: "estimate range order of magnitude",
           statsKeys: ["fermi"],

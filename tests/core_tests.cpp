@@ -13,6 +13,7 @@
 #include "quantcore/multitask.hpp"
 #include "quantcore/options.hpp"
 #include "quantcore/orderbook.hpp"
+#include "quantcore/position.hpp"
 #include "quantcore/probability.hpp"
 #include "quantcore/sequences.hpp"
 #include "quantcore/statistics.hpp"
@@ -3126,6 +3127,77 @@ void testCounting()
     check(qp::gradeTyped(d, std::to_string(pa[0].answer + 1)) == qp::DrillGrade::Wrong, "counting drill: wrong answer");
 }
 
+void testPosition()
+{
+    // Buy phrasings by hand: buy, lift the offer, your bid is hit, you're given.
+    const int sides[qp::kPositionPhrasingCount] = {1, -1, 1, -1, 1, -1, 1, -1};
+    bool sidesRight = true;
+    for (int i = 0; i < qp::kPositionPhrasingCount; ++i)
+        sidesRight = sidesRight && qp::positionPhrasingSide(i) == sides[i];
+    check(sidesRight, "position phrasing sides");
+    check(qp::positionFillText(3, 4, 101) == "You hit the 101 bid for 4", "hit the bid text");
+    check(qp::positionFillText(6, 5, 102) == "You're given on 5 at 102", "given text");
+
+    qp::Random rng(21);
+    for (int tier = 1; tier <= 3; ++tier) {
+        const int lo = tier <= 2 ? 0 : 2;
+        const int hi = tier == 1 ? 1 : tier == 2 ? 5 : 7;
+        const std::size_t count = tier == 1 ? 5 : tier == 2 ? 7 : 9;
+        const int maxQty = tier == 1 ? 5 : tier == 2 ? 9 : 20;
+        bool sums = true, texts = true, phrasings = true, counts = true, drift = true, bounds = true, explained = true;
+        for (int i = 0; i < 300; ++i) {
+            const qp::PositionRound r = qp::generatePositionRound(rng, tier);
+            long long position = 0, cash = 0;
+            counts = counts && r.fills.size() == count && r.tier == tier;
+            for (std::size_t j = 0; j < r.fills.size(); ++j) {
+                const qp::PositionFill& f = r.fills[j];
+                position += sides[f.phrasing] * f.qty;
+                cash -= static_cast<long long>(sides[f.phrasing]) * f.qty * f.price;
+                texts = texts && f.text == qp::positionFillText(f.phrasing, f.qty, f.price)
+                        && f.side == sides[f.phrasing];
+                phrasings = phrasings && f.phrasing >= lo && f.phrasing <= hi && f.qty >= 1 && f.qty <= maxQty;
+                if (j > 0)
+                    drift = drift && std::abs(f.price - r.fills[j - 1].price) <= 2;
+            }
+            sums = sums && position == r.position && cash == r.cash && r.pnl == position * r.mark + cash;
+            drift = drift && std::abs(r.mark - r.fills.back().price) <= 3;
+            bounds = bounds && std::abs(r.position) <= 40 && (tier != 1 || r.position != 0);
+            explained = explained && r.explanation.find(qp::formatPnl(r.pnl)) != std::string::npos;
+        }
+        const std::string t = " (tier " + std::to_string(tier) + ")";
+        check(sums, "position, cash and P&L add up" + t);
+        check(texts, "fill text matches its phrasing" + t);
+        check(phrasings, "phrasings and sizes within the tier" + t);
+        check(counts, "fill count for the tier" + t);
+        check(drift, "prices drift by at most 2, mark within 3" + t);
+        check(bounds, "position within 40, never flat at tier 1" + t);
+        check(explained, "explanation ends with the P&L" + t);
+    }
+
+    const auto game = qp::generatePositionGame(rng);
+    bool tiers = game.size() == 8;
+    const int want[8] = {1, 1, 1, 2, 2, 2, 3, 3};
+    for (std::size_t i = 0; tiers && i < game.size(); ++i)
+        tiers = game[i].tier == want[i];
+    check(tiers, "position game tiers 1,1,1,2,2,2,3,3");
+
+    check(qp::gradePositionPnl(18, 18) == 2, "P&L exact scores 2");
+    check(qp::gradePositionPnl(100, 105) == 1 && qp::gradePositionPnl(100, 106) == 0, "P&L within 5%");
+    check(qp::gradePositionPnl(10, 12) == 1 && qp::gradePositionPnl(10, 13) == 0, "P&L within $2");
+    check(qp::gradePositionPnl(-100, -95) == 1 && qp::gradePositionPnl(-100, 100) == 0, "negative P&L graded");
+    check(qp::formatPnl(-502) == "\xE2\x88\x92$502", "P&L minus");
+    check(qp::formatPnl(18) == "+$18" && qp::formatPnl(0) == "$0" && qp::formatPnl(1214) == "+$1,214", "P&L format");
+
+    qp::Random a(11), b(11);
+    const auto ga = qp::generatePositionGame(a);
+    const auto gb = qp::generatePositionGame(b);
+    bool same = ga.size() == gb.size();
+    for (std::size_t i = 0; same && i < ga.size(); ++i)
+        same = ga[i].explanation == gb[i].explanation && ga[i].fills.size() == gb[i].fills.size()
+               && ga[i].fills.front().text == gb[i].fills.front().text;
+    check(same, "position game is deterministic");
+}
+
 } // namespace
 
 int main()
@@ -3162,6 +3234,7 @@ int main()
     testLeitner();
     testDrill();
     testWorkout();
+    testPosition();
     testCounting();
     testWindowLayout();
     std::cout << checks - failures << "/" << checks << " checks passed\n";
