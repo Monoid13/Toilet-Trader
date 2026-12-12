@@ -7,6 +7,8 @@ Rectangle {
     default property alias content: column.data
     property string title: ""
     property int spacing: 10
+    // Lets children with Layout.fillHeight take the card's extra height.
+    property bool fillContent: false
 
     Layout.fillWidth: true
     implicitHeight: column.implicitHeight + 32
@@ -23,6 +25,7 @@ Rectangle {
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.top: parent.top
+        anchors.bottom: card.fillContent ? parent.bottom : undefined
         anchors.margins: 16
         spacing: card.spacing
 

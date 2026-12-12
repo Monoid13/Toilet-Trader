@@ -145,6 +145,7 @@ Page {
 
         // ---- Playing ----
         PageColumn {
+            fillHeight: true
             ColumnLayout {
                 Layout.fillWidth: true
                 spacing: 2
@@ -234,6 +235,8 @@ Page {
 
             SectionCard {
                 title: "Your quote"
+                Layout.fillHeight: true
+                fillContent: true
                 RowLayout {
                     Layout.fillWidth: true
                     spacing: 12
@@ -259,6 +262,8 @@ Page {
                 }
                 RowLayout {
                     Layout.fillWidth: true
+                    Layout.fillHeight: true
+                    Layout.maximumHeight: 72
                     spacing: 6
                     Repeater {
                         model: [-5, -1, -0.5, 0.5, 1, 5]
@@ -267,6 +272,8 @@ Page {
                             Layout.preferredWidth: 1
                             implicitWidth: 40
                             implicitHeight: 44
+                            Layout.fillHeight: true
+                            Layout.maximumHeight: 72
                             // Narrow buttons: little padding, so "−0.5" is not cut short.
                             horizontalPadding: 2
                             outlined: true
@@ -279,9 +286,12 @@ Page {
                 }
                 RowLayout {
                     Layout.fillWidth: true
+                    Layout.fillHeight: true
+                    Layout.maximumHeight: 72
                     spacing: 6
                     AccentButton {
                         implicitHeight: 44
+                        Layout.fillHeight: true
                         outlined: true
                         text: "Tighter"
                         focusPolicy: Qt.NoFocus
@@ -291,6 +301,7 @@ Page {
                     }
                     AccentButton {
                         implicitHeight: 44
+                        Layout.fillHeight: true
                         outlined: true
                         text: "Wider"
                         focusPolicy: Qt.NoFocus
@@ -300,6 +311,8 @@ Page {
                     }
                 }
                 AccentButton {
+                    Layout.fillHeight: true
+                    Layout.maximumHeight: 80
                     text: "Quote " + page.price(page.bid) + " @ " + page.price(page.ask)
                     focusPolicy: Qt.NoFocus
                     onClicked: market.quote(page.bid, page.ask)
