@@ -23,7 +23,37 @@ Page {
 
     function begin() {
         newBest = false
+        selected = 3
         sim.start()
+        page.forceActiveFocus()
+    }
+
+    // The row the keyboard trades (desktop): ↑ ↓ or 1-4 pick it, B buys, S sells. Starts on the ETF.
+    property int selected: 3
+
+    focus: true
+    Keys.onPressed: (event) => {
+        if (!sim.running)
+            return
+        const key = event.key
+        const rows = sim.instruments.length
+        if (key === Qt.Key_Up)
+            selected = Math.max(0, selected - 1)
+        else if (key === Qt.Key_Down)
+            selected = Math.min(rows - 1, selected + 1)
+        else if (key >= Qt.Key_1 && key <= Qt.Key_4 && key - Qt.Key_1 < rows)
+            selected = key - Qt.Key_1
+        else if (key === Qt.Key_B) {
+            if (!event.isAutoRepeat)
+                sim.trade(selected, true)
+        } else if (key === Qt.Key_S) {
+            if (!event.isAutoRepeat)
+                sim.trade(selected, false)
+        } else if (key === Qt.Key_Tab || key === Qt.Key_Backtab) {
+            // Keep the focus on the page.
+        } else
+            return
+        event.accepted = true
     }
 
     function dollars(v) {
@@ -164,7 +194,10 @@ Page {
                         Layout.minimumHeight: 64
                         radius: 12
                         color: modelData.etf ? Theme.tint(Theme.blue, 0.1) : Theme.surface
-                        border.color: modelData.etf ? Theme.blue : Theme.border
+                        // On desktop the row the keys trade is outlined.
+                        readonly property bool keyed: !Theme.usesOnScreenKeypad && index === page.selected
+                        border.color: keyed ? Theme.accent : modelData.etf ? Theme.blue : Theme.border
+                        border.width: keyed ? 2 : 1
 
                         RowLayout {
                             anchors.fill: parent
@@ -223,6 +256,10 @@ Page {
                             font.bold: true
                         }
                     }
+                }
+
+                KeyHints {
+                    keys: [["↑ ↓  1–4", "pick a row"], ["B", "buy"], ["S", "sell"]]
                 }
             }
         }

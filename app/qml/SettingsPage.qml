@@ -278,7 +278,10 @@ Page {
                     ["Ctrl + / − / 0", "Bigger, smaller, Auto size"],
                     ["Alt ←", "Back"],
                     ["F11", "Full screen"],
-                    ["In games", "Type answers; Enter submits, Tab skips, Del clears, Esc ends"]
+                    ["In games", "Type answers; Enter submits, Tab skips, Del clears, Esc ends"],
+                    ["Market Making", "↑ ↓ move the quote by 1 (Shift 5, Ctrl 0.5), ← → tighter or wider, Enter quotes"],
+                    ["ETF Arbitrage", "↑ ↓ or 1–4 pick a row, B buys, S sells"],
+                    ["Position Tracker", "Tab or ↑ ↓ switch between position and P&L, − flips the sign"]
                 ]
                 RowLayout {
                     required property var modelData

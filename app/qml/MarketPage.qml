@@ -31,6 +31,7 @@ Page {
         const halfTicks = Math.max(1, Math.round(market.maxWidth / 4 / market.tick))
         bid = market.suggestedMid - halfTicks * market.tick
         ask = market.suggestedMid + halfTicks * market.tick
+        page.forceActiveFocus()
     }
 
     function price(v) {
@@ -59,6 +60,31 @@ Page {
         } else {
             if (Math.round(width_ / market.tick) % 2 === 0) bid += market.tick; else ask -= market.tick
         }
+    }
+
+    // The keyboard (desktop): ↑ ↓ move the quote by 1 (Shift 5, Ctrl 0.5), ← → tighter or wider, Enter or
+    // Space quotes. Escape is left to the window, which asks before leaving the round.
+    focus: true
+    Keys.onPressed: (event) => {
+        if (!market.running)
+            return
+        const key = event.key
+        if (key === Qt.Key_Up || key === Qt.Key_Down) {
+            const step = (event.modifiers & Qt.ShiftModifier) ? 5 : (event.modifiers & Qt.ControlModifier) ? 0.5 : 1
+            page.shift(key === Qt.Key_Up ? step : -step)
+        } else if (key === Qt.Key_Left) {
+            page.widen(-market.tick)
+        } else if (key === Qt.Key_Right) {
+            page.widen(market.tick)
+        } else if (key === Qt.Key_Return || key === Qt.Key_Enter || key === Qt.Key_Space) {
+            if (!event.isAutoRepeat)
+                market.quote(page.bid, page.ask)
+        } else if (key === Qt.Key_Tab || key === Qt.Key_Backtab) {
+            // Keep the focus on the page.
+        } else {
+            return
+        }
+        event.accepted = true
     }
 
     MarketMaker {
@@ -277,6 +303,9 @@ Page {
                     text: "Quote " + page.price(page.bid) + " @ " + page.price(page.ask)
                     focusPolicy: Qt.NoFocus
                     onClicked: market.quote(page.bid, page.ask)
+                }
+                KeyHints {
+                    keys: [["↑ ↓", "move 1"], ["Shift", "×5"], ["Ctrl", "0.5"], ["← →", "tighter / wider"], ["Enter", "quote"]]
                 }
             }
         }
