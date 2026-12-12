@@ -95,6 +95,42 @@ ColumnLayout {
         }
     }
 
+    // The last few games, newest first, with a star on the personal best.
+    SectionCard {
+        title: "Recent games"
+        visible: gameHeader.hasScores
+        spacing: 4
+        Repeater {
+            model: StatsStore.revision >= 0 && gameHeader.hasScores ? StatsStore.history(gameHeader.statsKey, 5) : []
+            RowLayout {
+                id: recentRow
+                required property var modelData
+                readonly property bool isBest: StatsStore.revision >= 0 && modelData.score === StatsStore.best(gameHeader.statsKey)
+                Layout.fillWidth: true
+                spacing: 10
+                Label {
+                    Layout.fillWidth: true
+                    text: recentRow.modelData.at
+                    color: Theme.textMuted
+                    font.pixelSize: Theme.fontBodySmall
+                    elide: Text.ElideRight
+                }
+                Label {
+                    text: "★"
+                    visible: recentRow.isBest
+                    color: gameHeader.game ? gameHeader.game.tint : Theme.accent
+                    font.pixelSize: Theme.fontBodySmall
+                }
+                Label {
+                    text: gameHeader.format(recentRow.modelData.score)
+                    color: recentRow.isBest && gameHeader.game ? gameHeader.game.tint : Theme.text
+                    font.pixelSize: Theme.fontBody
+                    font.bold: true
+                }
+            }
+        }
+    }
+
     Label {
         Layout.fillWidth: true
         visible: gameHeader.statsKey !== "" && !gameHeader.hasScores

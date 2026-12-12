@@ -96,10 +96,14 @@ Page {
                    ? "Best: " + scoreText(StatsStore.best("estimates")) + "  ·  Avg (last 10): "
                      + StatsStore.average("estimates", 10).toFixed(1)
                    : ""
+        case "chain":
+            return StatsStore.hasScores("chain") ? "Best: " + StatsStore.best("chain").toFixed(0) + " / 12" : ""
         case "probability":
             return StatsStore.hasScores("probability") ? "Best: " + StatsStore.best("probability").toFixed(0) + " / 24" : ""
         case "stats":
             return StatsStore.hasScores("stats") ? "Best: " + StatsStore.best("stats").toFixed(0) + " / 20" : ""
+        case "counting":
+            return StatsStore.hasScores("counting") ? "Best: " + StatsStore.best("counting").toFixed(0) + " / 15" : ""
         case "balloons":
             return StatsStore.hasScores("balloons-hidden") ? "Best: " + StatsStore.best("balloons-hidden").toFixed(0) : ""
         case "betting": {
@@ -114,6 +118,8 @@ Page {
             const b = StatsStore.best("market"), a = StatsStore.average("market", 10)
             return "Best P&L: " + (b >= 0 ? "+" : "") + b.toFixed(1) + "  ·  Avg: " + (a >= 0 ? "+" : "") + a.toFixed(1)
         }
+        case "position":
+            return StatsStore.hasScores("position") ? "Best: " + StatsStore.best("position").toFixed(0) + " / 24" : ""
         case "fermi":
             return StatsStore.hasScores("fermi")
                    ? "Best: " + StatsStore.best("fermi").toFixed(0) + " / 1000  ·  Avg (last 10): "

@@ -2,6 +2,8 @@
 #include "quantcore/balloon.hpp"
 #include "quantcore/betting.hpp"
 #include "quantcore/calendar.hpp"
+#include "quantcore/chain.hpp"
+#include "quantcore/counting.hpp"
 #include "quantcore/drill.hpp"
 #include "quantcore/eighty.hpp"
 #include "quantcore/estimation.hpp"
@@ -12,6 +14,7 @@
 #include "quantcore/multitask.hpp"
 #include "quantcore/options.hpp"
 #include "quantcore/orderbook.hpp"
+#include "quantcore/position.hpp"
 #include "quantcore/probability.hpp"
 #include "quantcore/sequences.hpp"
 #include "quantcore/statistics.hpp"
@@ -20,6 +23,7 @@
 #include "quantcore/leitner.hpp"
 #include "quantcore/rational.hpp"
 #include "quantcore/workout.hpp"
+#include "quantcore/window_layout.hpp"
 
 #include <algorithm>
 #include <array>
@@ -29,6 +33,7 @@
 #include <cstdint>
 #include <cstdio>
 #include <cstdlib>
+#include <functional>
 #include <iostream>
 #include <optional>
 #include <set>
@@ -2858,6 +2863,415 @@ void testMatrix()
     check(std::string(qp::matrixShapeName(3)) == "diamond", "matrix shape names");
 }
 
+void testWindowLayout()
+{
+    // 1920 × 1080 at 100% with a 48-pixel taskbar.
+    const qp::WindowRect fullHd{0, 0, 1920, 1032};
+    const qp::WindowRect r = qp::defaultWindowRect(fullHd);
+    check(r.height == 908 && r.width == 581, "default window on 1080p is 581 × 908");
+    check(r.x == (1920 - 581) / 2 && r.y == (1032 - 908) / 2, "default window is centred");
+    // A short screen: the whole available height, at least 400 wide.
+    const qp::WindowRect small = qp::defaultWindowRect({0, 0, 1366, 560});
+    check(small.height == 560 && small.width == 400, "short screens get the full height");
+    const qp::WindowRect offset = qp::defaultWindowRect({1920, 0, 2560, 1392});
+    check(offset.x >= 1920 && offset.x + offset.width <= 1920 + 2560, "default window stays on its screen");
+
+    check(std::abs(qp::autoZoom(1032) - 1.05) < 1e-9, "auto zoom 1.05 at 1080p");
+    check(std::abs(qp::autoZoom(1392) - 1.40) < 1e-9, "auto zoom 1.40 at 1440p");
+    check(std::abs(qp::autoZoom(728) - 1.0) < 1e-9, "auto zoom 1.0 at 768p");
+    check(std::abs(qp::autoZoom(688) - 1.0) < 1e-9, "auto zoom 1.0 at 1080p with 150% scaling");
+    check(std::abs(qp::autoZoom(3000) - 1.5) < 1e-9, "auto zoom stops at 1.5");
+
+    check(std::abs(qp::clampZoom(0.5, 1032) - 0.8) < 1e-9, "zoom at least 0.8");
+    check(std::abs(qp::clampZoom(2.0, 1392) - 1.5) < 1e-9, "zoom at most 1.5");
+    check(std::abs(qp::clampZoom(1.5, 688) - 688 / 560.0) < 1e-9, "zoom keeps 560 logical pixels on short screens");
+
+    check(std::abs(qp::stepZoom(1.0, 1) - 1.1) < 1e-9, "step up from 1.0");
+    check(std::abs(qp::stepZoom(1.05, 1) - 1.1) < 1e-9, "step up from 1.05");
+    check(std::abs(qp::stepZoom(1.05, -1) - 1.0) < 1e-9, "step down from 1.05");
+    check(std::abs(qp::stepZoom(1.1, -1) - 1.0) < 1e-9, "step down from 1.1");
+    check(std::abs(qp::stepZoom(1.5, 1) - 1.5) < 1e-9, "no step above 1.5");
+    check(std::abs(qp::stepZoom(0.8, -1) - 0.8) < 1e-9, "no step below 0.8");
+
+    const std::vector<qp::WindowRect> screens{{0, 0, 1920, 1032}, {1920, 0, 1280, 1024}};
+    check(qp::titleBarVisible({100, 100, 500, 800}, screens), "window on screen");
+    check(qp::titleBarVisible({3000, 10, 500, 800}, screens), "window on the second screen");
+    check(!qp::titleBarVisible({-5000, -5000, 500, 800}, screens), "window far off screen");
+    check(!qp::titleBarVisible({100, -20, 500, 800}, screens), "title bar above the screen");
+    check(!qp::titleBarVisible({1820, 1020, 500, 800}, screens), "title bar barely on screen");
+    check(qp::titleBarVisible({-380, 10, 500, 800}, screens), "120 pixels of title bar is enough");
+}
+
+long long bruteChoose(int n, int k)
+{
+    long long count = 0;
+    for (int mask = 0; mask < (1 << n); ++mask) {
+        int bits = 0;
+        for (int i = 0; i < n; ++i)
+            bits += (mask >> i) & 1;
+        count += bits == k ? 1 : 0;
+    }
+    return count;
+}
+
+long long brutePaths(int a, int b)
+{
+    std::vector<std::vector<long long>> ways(static_cast<std::size_t>(a + 1), std::vector<long long>(static_cast<std::size_t>(b + 1), 0));
+    for (int x = 0; x <= a; ++x)
+        for (int y = 0; y <= b; ++y)
+            ways[static_cast<std::size_t>(x)][static_cast<std::size_t>(y)] = (x == 0 || y == 0) ? 1
+                : ways[static_cast<std::size_t>(x - 1)][static_cast<std::size_t>(y)] + ways[static_cast<std::size_t>(x)][static_cast<std::size_t>(y - 1)];
+    return ways[static_cast<std::size_t>(a)][static_cast<std::size_t>(b)];
+}
+
+// Ways to share n identical items among k people, each getting at least `least`.
+long long bruteShare(int n, int k, int least)
+{
+    if (k == 1)
+        return n >= least ? 1 : 0;
+    long long total = 0;
+    for (int first = least; first <= n; ++first)
+        total += bruteShare(n - first, k - 1, least);
+    return total;
+}
+
+std::string countText(long long v)
+{
+    return std::to_string(v);
+}
+
+long long brutePermutations(int n, const std::function<bool(const std::vector<int>&)>& keep)
+{
+    std::vector<int> p(static_cast<std::size_t>(n));
+    for (int i = 0; i < n; ++i)
+        p[static_cast<std::size_t>(i)] = i;
+    long long count = 0;
+    do {
+        count += keep(p) ? 1 : 0;
+    } while (std::next_permutation(p.begin(), p.end()));
+    return count;
+}
+
+long long bruteCounting(const qp::CountingQuestion& q)
+{
+    const auto& v = q.params;
+    auto P = [&](std::size_t i) { return static_cast<int>(v[i]); };
+    switch (q.kind) {
+    case qp::CountingKind::Arrange:
+        return brutePermutations(P(0), [](const std::vector<int>&) { return true; });
+    case qp::CountingKind::PermK: {
+        // Ordered k-tuples of distinct runners.
+        const int n = P(0), k = P(1);
+        long long count = 0;
+        for (int a = 0; a < n; ++a)
+            for (int b = 0; b < n; ++b)
+                for (int c = 0; c < (k == 3 ? n : 1); ++c)
+                    count += (a != b && (k == 2 || (c != a && c != b))) ? 1 : 0;
+        return count;
+    }
+    case qp::CountingKind::Choose:
+        return bruteChoose(P(0), P(1));
+    case qp::CountingKind::Handshakes: {
+        const int n = P(0);
+        long long count = 0;
+        const bool diagonals = q.text.find("diagonals") != std::string::npos;
+        for (int a = 0; a < n; ++a)
+            for (int b = a + 1; b < n; ++b) {
+                const bool neighbours = b == a + 1 || (a == 0 && b == n - 1);
+                count += diagonals && neighbours ? 0 : 1;
+            }
+        return count;
+    }
+    case qp::CountingKind::TwoDice: {
+        long long count = 0;
+        for (int a = 1; a <= 6; ++a)
+            for (int b = 1; b <= 6; ++b)
+                count += a + b == P(0) ? 1 : 0;
+        return count;
+    }
+    case qp::CountingKind::Repeats: {
+        const std::string marker = "letters of ";
+        const auto at = q.text.find(marker);
+        std::string word = q.text.substr(at + marker.size());
+        word.pop_back(); // "?"
+        std::sort(word.begin(), word.end());
+        long long count = 0;
+        do {
+            ++count;
+        } while (std::next_permutation(word.begin(), word.end()));
+        return count;
+    }
+    case qp::CountingKind::Circular: {
+        // Seatings with person 0 in seat 0 stand for each rotation class.
+        return brutePermutations(P(0), [](const std::vector<int>& p) { return p[0] == 0; });
+    }
+    case qp::CountingKind::GridPaths:
+        return brutePaths(P(0), P(1));
+    case qp::CountingKind::StarsBars:
+        return bruteShare(P(0), P(1), q.text.find("at least one") != std::string::npos ? 1 : 0);
+    case qp::CountingKind::DivisibleBy: {
+        long long count = 0;
+        for (int i = 1; i <= P(0); ++i)
+            count += (i % P(1) == 0 || i % P(2) == 0) ? 1 : 0;
+        return count;
+    }
+    case qp::CountingKind::Committee: {
+        const int m = P(0), w = P(1), k = P(2);
+        long long count = 0;
+        for (int mask = 0; mask < (1 << (m + w)); ++mask) {
+            int bits = 0, women = 0;
+            for (int i = 0; i < m + w; ++i) {
+                bits += (mask >> i) & 1;
+                women += i >= m ? (mask >> i) & 1 : 0;
+            }
+            count += bits == k && women > 0 ? 1 : 0;
+        }
+        return count;
+    }
+    case qp::CountingKind::Derangement:
+        return brutePermutations(P(0), [](const std::vector<int>& p) {
+            for (std::size_t i = 0; i < p.size(); ++i)
+                if (p[i] == static_cast<int>(i))
+                    return false;
+            return true;
+        });
+    case qp::CountingKind::NoAdjacent: {
+        const int n = P(0), k = P(1);
+        long long count = 0;
+        for (int mask = 0; mask < (1 << n); ++mask) {
+            int bits = 0;
+            for (int i = 0; i < n; ++i)
+                bits += (mask >> i) & 1;
+            count += bits == k && (mask & (mask >> 1)) == 0 ? 1 : 0;
+        }
+        return count;
+    }
+    case qp::CountingKind::PathsVia:
+        return brutePaths(P(2), P(3)) * brutePaths(P(0) - P(2), P(1) - P(3));
+    case qp::CountingKind::ThreeDice: {
+        long long count = 0;
+        for (int a = 1; a <= 6; ++a)
+            for (int b = 1; b <= 6; ++b)
+                for (int c = 1; c <= 6; ++c)
+                    count += a + b + c == P(0) ? 1 : 0;
+        return count;
+    }
+    case qp::CountingKind::Together:
+        return brutePermutations(P(0), [](const std::vector<int>& p) {
+            for (std::size_t i = 0; i + 1 < p.size(); ++i)
+                if (p[i] + p[i + 1] == 1) // people 0 and 1 side by side
+                    return true;
+            return false;
+        });
+    }
+    return -1;
+}
+
+void testCounting()
+{
+    qp::Random rng(5);
+    std::set<std::string> names;
+    for (int k = 0; k < qp::kCountingKindCount; ++k) {
+        const auto kind = static_cast<qp::CountingKind>(k);
+        names.insert(qp::countingKindName(kind));
+        bool allRight = true, allShown = true, tiersRight = true, positive = true;
+        for (int i = 0; i < 300; ++i) {
+            const qp::CountingQuestion q = qp::generateCountingQuestion(rng, kind);
+            allRight = allRight && bruteCounting(q) == q.answer;
+            tiersRight = tiersRight && q.tier == qp::countingKindTier(kind) && q.kind == kind;
+            positive = positive && q.answer > 0 && q.answer <= 100000000 && !q.explanation.empty();
+            for (long long p : q.params)
+                allShown = allShown && q.text.find(countText(p)) != std::string::npos;
+            if (!allRight) {
+                std::cerr << q.text << " = " << q.answer << " (brute " << bruteCounting(q) << ")\n";
+                break;
+            }
+        }
+        const std::string name = qp::countingKindName(kind);
+        check(allRight, "counting answer matches brute force: " + name);
+        check(tiersRight, "counting tier: " + name);
+        check(positive, "counting answer positive and explained: " + name);
+        check(allShown, "counting text shows its numbers: " + name);
+    }
+    check(static_cast<int>(names.size()) == qp::kCountingKindCount, "counting kinds have distinct names");
+    check(qp::countingKindTier(qp::CountingKind::TwoDice) == 1 && qp::countingKindTier(qp::CountingKind::Repeats) == 2
+              && qp::countingKindTier(qp::CountingKind::Together) == 3,
+          "counting tiers 1 to 3");
+    check(qp::formatCount(34650) == "34,650" && qp::formatCount(120) == "120" && qp::formatCount(1000000) == "1,000,000",
+          "counts with thousands commas");
+
+    for (int i = 0; i < 200; ++i) {
+        const auto paper = qp::generateCountingPaper(rng, 15);
+        bool shape = paper.size() == 15;
+        std::set<int> kinds;
+        std::set<std::string> texts;
+        for (std::size_t j = 0; j < paper.size(); ++j) {
+            shape = shape && paper[j].tier == static_cast<int>(j / 5) + 1;
+            kinds.insert(static_cast<int>(paper[j].kind));
+            texts.insert(paper[j].text);
+        }
+        check(shape, "counting paper: five per tier, easiest first");
+        check(kinds.size() == 15 && texts.size() == 15, "counting paper: no repeated kind or text");
+    }
+
+    qp::Random a(11), b(11);
+    const auto pa = qp::generateCountingPaper(a);
+    const auto pb = qp::generateCountingPaper(b);
+    bool same = pa.size() == pb.size();
+    for (std::size_t i = 0; same && i < pa.size(); ++i)
+        same = pa[i].text == pb[i].text && pa[i].answer == pb[i].answer;
+    check(same, "counting paper is deterministic");
+
+    const qp::DrillItem d = qp::drillFromCounting(pa[0]);
+    check(d.kind == qp::DrillKind::Integer && d.game == "counting", "counting drill is an integer item");
+    check(qp::gradeTyped(d, std::to_string(pa[0].answer)) == qp::DrillGrade::Correct, "counting drill: right answer");
+    check(qp::gradeTyped(d, std::to_string(pa[0].answer + 1)) == qp::DrillGrade::Wrong, "counting drill: wrong answer");
+}
+
+void testPosition()
+{
+    // Buy phrasings by hand: buy, lift the offer, your bid is hit, you're given.
+    const int sides[qp::kPositionPhrasingCount] = {1, -1, 1, -1, 1, -1, 1, -1};
+    bool sidesRight = true;
+    for (int i = 0; i < qp::kPositionPhrasingCount; ++i)
+        sidesRight = sidesRight && qp::positionPhrasingSide(i) == sides[i];
+    check(sidesRight, "position phrasing sides");
+    check(qp::positionFillText(3, 4, 101) == "You hit the 101 bid for 4", "hit the bid text");
+    check(qp::positionFillText(6, 5, 102) == "You're given on 5 at 102", "given text");
+
+    qp::Random rng(21);
+    for (int tier = 1; tier <= 3; ++tier) {
+        const int lo = tier <= 2 ? 0 : 2;
+        const int hi = tier == 1 ? 1 : tier == 2 ? 5 : 7;
+        const std::size_t count = tier == 1 ? 5 : tier == 2 ? 7 : 9;
+        const int maxQty = tier == 1 ? 5 : tier == 2 ? 9 : 20;
+        bool sums = true, texts = true, phrasings = true, counts = true, drift = true, bounds = true, explained = true;
+        for (int i = 0; i < 300; ++i) {
+            const qp::PositionRound r = qp::generatePositionRound(rng, tier);
+            long long position = 0, cash = 0;
+            counts = counts && r.fills.size() == count && r.tier == tier;
+            for (std::size_t j = 0; j < r.fills.size(); ++j) {
+                const qp::PositionFill& f = r.fills[j];
+                position += sides[f.phrasing] * f.qty;
+                cash -= static_cast<long long>(sides[f.phrasing]) * f.qty * f.price;
+                texts = texts && f.text == qp::positionFillText(f.phrasing, f.qty, f.price)
+                        && f.side == sides[f.phrasing];
+                phrasings = phrasings && f.phrasing >= lo && f.phrasing <= hi && f.qty >= 1 && f.qty <= maxQty;
+                if (j > 0)
+                    drift = drift && std::abs(f.price - r.fills[j - 1].price) <= 2;
+            }
+            sums = sums && position == r.position && cash == r.cash && r.pnl == position * r.mark + cash;
+            drift = drift && std::abs(r.mark - r.fills.back().price) <= 3;
+            bounds = bounds && std::abs(r.position) <= 40 && (tier != 1 || r.position != 0);
+            explained = explained && r.explanation.find(qp::formatPnl(r.pnl)) != std::string::npos;
+        }
+        const std::string t = " (tier " + std::to_string(tier) + ")";
+        check(sums, "position, cash and P&L add up" + t);
+        check(texts, "fill text matches its phrasing" + t);
+        check(phrasings, "phrasings and sizes within the tier" + t);
+        check(counts, "fill count for the tier" + t);
+        check(drift, "prices drift by at most 2, mark within 3" + t);
+        check(bounds, "position within 40, never flat at tier 1" + t);
+        check(explained, "explanation ends with the P&L" + t);
+    }
+
+    const auto game = qp::generatePositionGame(rng);
+    bool tiers = game.size() == 8;
+    const int want[8] = {1, 1, 1, 2, 2, 2, 3, 3};
+    for (std::size_t i = 0; tiers && i < game.size(); ++i)
+        tiers = game[i].tier == want[i];
+    check(tiers, "position game tiers 1,1,1,2,2,2,3,3");
+
+    check(qp::gradePositionPnl(18, 18) == 2, "P&L exact scores 2");
+    check(qp::gradePositionPnl(100, 105) == 1 && qp::gradePositionPnl(100, 106) == 0, "P&L within 5%");
+    check(qp::gradePositionPnl(10, 12) == 1 && qp::gradePositionPnl(10, 13) == 0, "P&L within $2");
+    check(qp::gradePositionPnl(-100, -95) == 1 && qp::gradePositionPnl(-100, 100) == 0, "negative P&L graded");
+    check(qp::formatPnl(-502) == "\xE2\x88\x92$502", "P&L minus");
+    check(qp::formatPnl(18) == "+$18" && qp::formatPnl(0) == "$0" && qp::formatPnl(1214) == "+$1,214", "P&L format");
+
+    qp::Random a(11), b(11);
+    const auto ga = qp::generatePositionGame(a);
+    const auto gb = qp::generatePositionGame(b);
+    bool same = ga.size() == gb.size();
+    for (std::size_t i = 0; same && i < ga.size(); ++i)
+        same = ga[i].explanation == gb[i].explanation && ga[i].fills.size() == gb[i].fills.size()
+               && ga[i].fills.front().text == gb[i].fills.front().text;
+    check(same, "position game is deterministic");
+}
+
+void testChain()
+{
+    qp::Random rng(31);
+    for (int tier = 1; tier <= 3; ++tier) {
+        bool answers = true, ranges = true, exact = true, ops = true, repeats = true, texts = true;
+        bool sawMul = false, sawDiv = false, sawBig = false;
+        for (int i = 0; i < 400; ++i) {
+            const int length = 4 + 2 * (tier - 1);
+            const qp::ChainPuzzle c = qp::generateChain(rng, length, tier);
+            answers = answers && static_cast<int>(c.steps.size()) == length && c.tier == tier;
+            int value = c.start;
+            ranges = ranges && value >= 1 && value <= 999;
+            for (std::size_t j = 0; j < c.steps.size(); ++j) {
+                const qp::ChainStep& s = c.steps[j];
+                if (s.op == '+') {
+                    value += s.operand;
+                    ops = ops && s.operand >= 10 && (s.operand <= 99 || tier == 3);
+                    sawBig = sawBig || s.operand >= 100;
+                    texts = texts && s.text == "+ " + std::to_string(s.operand);
+                } else if (s.op == '-') {
+                    value -= s.operand;
+                    ops = ops && s.operand >= 10 && (s.operand <= 99 || tier == 3);
+                    sawBig = sawBig || s.operand >= 100;
+                    texts = texts && s.text == "\xE2\x88\x92 " + std::to_string(s.operand);
+                } else if (s.op == '*') {
+                    value *= s.operand;
+                    ops = ops && tier >= 2 && s.operand >= 2 && (s.operand <= 5 || tier == 3) && s.operand <= 9;
+                    sawMul = true;
+                    texts = texts && s.text == "\xC3\x97 " + std::to_string(s.operand);
+                } else if (s.op == '/') {
+                    exact = exact && value % s.operand == 0;
+                    value /= s.operand;
+                    ops = ops && tier >= 2 && s.operand >= 2 && (s.operand <= 5 || tier == 3) && s.operand <= 9;
+                    sawDiv = true;
+                    texts = texts && s.text == "\xC3\xB7 " + std::to_string(s.operand);
+                } else {
+                    ops = false;
+                }
+                answers = answers && s.value == value;
+                ranges = ranges && value >= 1 && value <= 999;
+                if (j > 0)
+                    repeats = repeats && !(s.op == c.steps[j - 1].op && s.operand == c.steps[j - 1].operand);
+            }
+            answers = answers && c.answer == value;
+        }
+        const std::string t = " (tier " + std::to_string(tier) + ")";
+        check(answers, "chain answers follow the steps" + t);
+        check(ranges, "chain totals stay within 1..999" + t);
+        check(exact, "chain divisions are exact" + t);
+        check(ops, "chain operations suit the tier" + t);
+        check(repeats, "chain steps never repeat back to back" + t);
+        check(texts, "chain step texts" + t);
+        check(tier == 1 ? !sawMul && !sawDiv : sawMul && sawDiv, "× and ÷ from tier 2" + t);
+        check(tier == 3 ? sawBig : !sawBig, "three-digit steps at tier 3 only" + t);
+    }
+    const auto game = qp::generateChainGame(rng);
+    bool shape = game.size() == 12;
+    for (std::size_t i = 0; shape && i < game.size(); ++i)
+        shape = game[i].steps.size() == (i < 4 ? 4u : i < 8 ? 6u : 8u) && game[i].tier == static_cast<int>(i / 4) + 1;
+    check(shape, "chain game: 4, 6 and 8 steps");
+
+    qp::Random a(11), b(11);
+    const auto ga = qp::generateChainGame(a);
+    const auto gb = qp::generateChainGame(b);
+    bool same = ga.size() == gb.size();
+    for (std::size_t i = 0; same && i < ga.size(); ++i) {
+        same = ga[i].start == gb[i].start && ga[i].answer == gb[i].answer && ga[i].steps.size() == gb[i].steps.size();
+        for (std::size_t j = 0; same && j < ga[i].steps.size(); ++j)
+            same = ga[i].steps[j].text == gb[i].steps[j].text;
+    }
+    check(same, "chain game is deterministic");
+}
+
 } // namespace
 
 int main()
@@ -2894,6 +3308,10 @@ int main()
     testLeitner();
     testDrill();
     testWorkout();
+    testChain();
+    testPosition();
+    testCounting();
+    testWindowLayout();
     std::cout << checks - failures << "/" << checks << " checks passed\n";
     return failures == 0 ? 0 : 1;
 }

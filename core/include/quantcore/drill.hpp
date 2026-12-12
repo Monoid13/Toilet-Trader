@@ -1,6 +1,7 @@
 #pragma once
 
 #include "quantcore/arithmetic.hpp"
+#include "quantcore/counting.hpp"
 #include "quantcore/eighty.hpp"
 #include "quantcore/estimation.hpp"
 #include "quantcore/fermi.hpp"
@@ -23,7 +24,7 @@ enum class DrillKind { Choice, Integer, Estimate };
 enum class DrillGrade { Correct, Close, Wrong, Skipped };
 
 struct DrillItem {
-    std::string game;    // zetamac, eighty, sequences, estimates, probability, stats, options, orderbook, fermi
+    std::string game;    // zetamac, eighty, sequences, estimates, probability, stats, options, orderbook, fermi, counting
     std::string section; // for display: "80 in 8", "Order book", ...
     std::string topic;
     std::string prompt;  // UTF-8
@@ -65,5 +66,6 @@ DrillItem drillFromOptions(const OptionsQuestion& question);
 DrillItem drillFromBook(const BookQuestion& question);
 // An order-of-magnitude multiple choice: five answers a factor of ten apart, the truth at a random place.
 DrillItem drillFromFermi(Random& rng, const FermiQuestion& question);
+DrillItem drillFromCounting(const CountingQuestion& question);
 
 } // namespace qp

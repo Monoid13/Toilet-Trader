@@ -27,6 +27,8 @@ Item {
                                                 kind: runner.kind, choices: runner.choices, book: runner.book })
     readonly property bool hasBook: shown.book !== undefined && shown.book.bids !== undefined
     readonly property bool isChoice: shown.kind === "choice"
+    // A typed answer on desktop: no keypad, so the question gets the room and only key hints sit below it.
+    readonly property bool typedOnKeyboard: !isChoice && !revealing && !Theme.usesOnScreenKeypad
     readonly property bool longChoices: {
         const list = shown.choices || []
         for (let i = 0; i < list.length; ++i)
@@ -97,13 +99,18 @@ Item {
             runner.pressKey(".")
         else if (t === "-" || t === "−")
             runner.pressKey("-")
+        else if (event.key === Qt.Key_Delete
+                 || (event.key === Qt.Key_Backspace && (event.modifiers & Qt.ControlModifier)))
+            runner.pressKey("clear")
         else if (event.key === Qt.Key_Backspace)
             runner.pressKey("back")
-        else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter)
-            runner.submit()
-        else if (event.key === Qt.Key_Tab)
-            skip()
-        else
+        else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
+            if (!event.isAutoRepeat)
+                runner.submit()
+        } else if (event.key === Qt.Key_Tab) {
+            if (!event.isAutoRepeat)
+                skip()
+        } else
             return false
         return true
     }
@@ -126,7 +133,7 @@ Item {
         anchors.rightMargin: Theme.gutter
         anchors.topMargin: 4
         anchors.bottomMargin: Theme.gutter
-        columns: drill.wide ? 2 : 1
+        columns: drill.wide && !drill.typedOnKeyboard ? 2 : 1
         columnSpacing: 24
         rowSpacing: drill.compact ? 8 : 12
 
@@ -213,6 +220,7 @@ Item {
 
             // Typed answers: what has been typed so far.
             Rectangle {
+                id: answerBox
                 Layout.fillWidth: true
                 visible: !drill.isChoice && !drill.revealing
                 implicitHeight: Math.max(44, Math.min(56, drill.height * 0.08))
@@ -220,13 +228,22 @@ Item {
                 color: Theme.surface
                 border.color: Theme.accent
                 border.width: 2
-                Label {
+                Row {
                     anchors.centerIn: parent
-                    text: drill.runner.input === "" ? (drill.runner.percent ? "Answer in %" : "Answer")
-                                                    : drill.runner.input + (drill.runner.percent ? " %" : "")
-                    color: drill.runner.input === "" ? Theme.textMuted : Theme.text
-                    font.pixelSize: Math.min(26, parent.height * 0.5)
-                    font.bold: drill.runner.input !== ""
+                    spacing: 3
+                    Label {
+                        id: answerText
+                        text: drill.runner.input === "" ? (drill.runner.percent ? "Answer in %" : Theme.usesOnScreenKeypad ? "Answer" : "Type your answer")
+                                                        : drill.runner.input + (drill.runner.percent ? " %" : "")
+                        color: drill.runner.input === "" ? Theme.textMuted : Theme.text
+                        font.pixelSize: Math.min(26, answerBox.height * 0.5)
+                        font.bold: drill.runner.input !== ""
+                    }
+                    TypingCaret {
+                        anchors.verticalCenter: parent.verticalCenter
+                        active: drill.runner.input !== ""
+                        fontSize: answerText.font.pixelSize
+                    }
                 }
             }
         }
@@ -235,13 +252,15 @@ Item {
         Item {
             // Side by side, the inputs get a fixed share of the width; otherwise the question column takes
             // nearly all of it and squeezes the keypad.
-            Layout.fillWidth: !drill.wide
-            Layout.fillHeight: drill.wide
-            Layout.preferredWidth: drill.wide ? Math.min(drill.width * 0.4, 420) : -1
-            Layout.maximumWidth: drill.wide ? drill.width * 0.45 : Theme.maxContentWidth
+            readonly property bool side: drill.wide && !drill.typedOnKeyboard
+            Layout.fillWidth: !side
+            Layout.fillHeight: side
+            Layout.preferredWidth: side ? Math.min(drill.width * 0.4, 420) : -1
+            Layout.maximumWidth: side ? drill.width * 0.45 : Theme.maxContentWidth
             Layout.alignment: Qt.AlignHCenter
             // The verdict on a choice question gets more room than the short answers it replaces.
-            Layout.preferredHeight: drill.wide ? -1
+            Layout.preferredHeight: side ? -1
+                                  : drill.typedOnKeyboard ? keyHints.implicitHeight
                                   : !drill.isChoice ? Math.max(210, Math.min(320, drill.height * 0.42))
                                   : drill.longChoices ? Math.max(250, Math.min(340, drill.height * 0.42))
                                   : drill.revealing ? Math.max(210, Math.min(300, drill.height * 0.36))
@@ -319,9 +338,15 @@ Item {
                 }
             }
 
+            KeyHints {
+                id: keyHints
+                anchors.fill: parent
+                visible: drill.typedOnKeyboard
+            }
+
             AnswerKeypad {
                 anchors.fill: parent
-                visible: !drill.isChoice && !drill.revealing
+                visible: !drill.isChoice && !drill.revealing && Theme.usesOnScreenKeypad
                 rowSpacing: drill.height < 420 ? 6 : 8
                 columnSpacing: rowSpacing
                 onKeyTapped: (key) => { if (!drill.revealing) drill.runner.pressKey(key) }

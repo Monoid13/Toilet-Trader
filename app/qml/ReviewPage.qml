@@ -87,7 +87,7 @@ Page {
                 Layout.fillWidth: true
                 visible: page.deck.total === 0
                 text: "No mistakes saved yet. Wrong answers from 80 in 8, Number Sequences, Quick Estimates, "
-                      + "Probability & EV, Stats Sprint, Options Basics, Order Book and the Daily Workout land here."
+                      + "Probability & EV, Stats Sprint, Counting Sprint, Options Basics, Order Book and the Daily Workout land here."
                 color: Theme.text
                 wrapMode: Text.WordWrap
             }

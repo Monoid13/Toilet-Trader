@@ -104,6 +104,10 @@ Page {
             formatAverage: (v) => v.toFixed(1)
         }
         ScoreSection {
+            title: "Chain arithmetic"
+            entries: [{ key: "chain", name: "", color: Theme.accent }]
+        }
+        ScoreSection {
             title: "Probability & EV"
             entries: [{ key: "probability", name: "", color: Theme.accent }]
         }
@@ -112,10 +116,18 @@ Page {
             entries: [{ key: "stats", name: "", color: Theme.blue }]
         }
         ScoreSection {
+            title: "Counting sprint"
+            entries: [{ key: "counting", name: "", color: Theme.orange }]
+        }
+        ScoreSection {
             title: "Market making (P&L)"
             entries: [{ key: "market", name: "", color: Theme.accent }]
             format: (v) => { const r = Math.round(v * 10) / 10; return (r > 0 ? "+" : r < 0 ? "−" : "") + Math.abs(r).toFixed(r % 1 === 0 ? 0 : 1) }
             formatAverage: (v) => { const r = Math.round(v * 10) / 10; return (r > 0 ? "+" : r < 0 ? "−" : "") + Math.abs(r).toFixed(1) }
+        }
+        ScoreSection {
+            title: "Position tracker"
+            entries: [{ key: "position", name: "", color: Theme.orange }]
         }
         ScoreSection {
             title: "Fermi markets"

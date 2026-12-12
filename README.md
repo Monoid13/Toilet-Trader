@@ -3,7 +3,7 @@
 (Formerly Toilet Prep and QuantPrep; existing installs keep their data.)
 
 A C++ / Qt Quick mobile app for preparing for quant trading interviews and online assessments.
-It runs on Android and iOS, and on desktop for development.
+It runs on Android and on Windows.
 
 ## Features
 
@@ -16,7 +16,8 @@ game's description and best score. Tapping the tab you are already on scrolls it
 **Game screens.** Each set-up screen starts with the game's icon and what it is about, then
 its best, average and games played once there are scores, then its options; Start is pinned to the bottom of the
 screen so it never needs scrolling to. Results end with Back to set-up and Play again, pinned the same way. While a
-round is running, Back asks before leaving it (the round isn't scored); this can be turned off in Settings.
+round is running, Back asks before leaving it (the round isn't scored); this can be turned off in Settings. Under
+the tiles, Recent games lists your last five games with their dates and a ★ on your best.
 
 **Daily Workout.** One fixed set of 30 untimed questions per local calendar day: 10 arithmetic, 4 from 80 in 8,
 4 number sequences, 3 probability and EV estimates, 3 options questions (one per difficulty tier), 3 order-book
@@ -28,12 +29,14 @@ day and random practice workouts are not. The streak counts consecutive days wit
 alive until the end of the day after the last one.
 
 **Review Mistakes.** Every wrong answer (not skips or near misses) in 80 in 8, Number Sequences, Quick Estimates,
-Probability & EV, Stats Sprint, Options Basics, Order Book and the Daily Workout is saved to a deck and brought back
+Probability & EV, Stats Sprint, Counting Sprint, Options Basics, Order Book and the Daily Workout is saved to a deck
+and brought back
 on a Leitner schedule: after 1 day in box 1, 3 days in box 2 and 7 days in box 3. A right answer moves a card up a
 box, and a right answer from box 3 masters it; a wrong answer (or a skip) sends it back to box 1, and missing the
 same question again in a game does too. A review plays up to 20 due cards with the choices in a new order. When
 nothing is due, Practise early plays the cards due next without changing the schedule. Saving can be switched off,
-and the deck keeps up to 300 cards.
+and the deck keeps up to 300 cards. Position Tracker and Chain Arithmetic don't feed the deck: a tape that flashes
+past can't be replayed as a still question.
 
 **Zetamac Arithmetic.** The classic 120-second speed drill. Addition, subtraction, multiplication and division
 with configurable operand ranges and duration. There is no submit button: the next problem appears as soon as you
@@ -62,6 +65,12 @@ dividing by a decimal, chains like a × b ÷ c, compound growth (P × 1.07¹⁰)
 Results show points, average error, how each kind went, and every miss with the exact answer, the 5% band and a
 shortcut. Wrong answers go to Review Mistakes.
 
+**Chain Arithmetic.** A working-memory drill: a start number, then one operation at a time flashing past ("+ 37",
+"× 3", "÷ 4"), and you type where the running total ends up. 12 chains: four of 4 steps adding and subtracting
+two-digit numbers, four of 6 steps that also multiply and divide by 2 to 5, and four of 8 steps that add × and ÷ by
+6 to 9 and three-digit numbers. The total always stays between 1 and 999 and every division is exact. Three paces
+(1.5, 1 or 0.7 seconds a step). A wrong or skipped answer shows the chain with its running totals.
+
 **Probability & EV.** 12 questions in 8 minutes with fresh numbers each time, half of each kind, from 40 kinds of
 question (20 exact, 20 estimates), none twice in a set. Exact
 questions have clean answers to give to one decimal place: dice totals, coin-pattern waiting times, reroll games,
@@ -79,11 +88,27 @@ sample sizes and standard errors, and annualising volatility and Sharpe ratios w
 twice in a paper; the wrong answers come from named mistakes such as adding SDs instead of variances. Results go
 through every mistake with the working.
 
+**Counting Sprint.** 15 combinatorics questions in 8 minutes, five at each of three levels, each kind at most once
+a paper: arrangements, ordered picks, committees, handshakes and polygon diagonals and two dice; then repeated
+letters (BANANA, MISSISSIPPI), round tables, grid paths, stars and bars and inclusion-exclusion; then committees
+with at least one woman, derangements, bit strings with no two ones together, grid paths through a point, three dice
+and people who must stand together. Type the exact whole number; skipping costs nothing. The set-up lists the key
+formulas, every answer comes with the working, and wrong answers go to Review Mistakes. (The answers are checked by
+brute-force counting in the unit tests.)
+
 **Market Making.** The trading-interview game. Quote a bid and an ask on a hidden total (the sum of some dice,
 cards, coins worth 10 a head, red-minus-black cards or numbered balls from an urn: seven kinds of game), within a
 maximum width. Each round a sharp trader who knows the next item picks off
 bad quotes, customers trade on your spread, and one more item is revealed. Your position settles at the true total.
 Results show every quote against the fair value at the time.
+
+**Position Tracker.** Eight rounds of fills flash past one at a time, and only the current one is on screen: keep
+your net position and your cash in your head, then mark to market. Rounds 1-3 are five plain buys and sells; rounds
+4-6 are seven fills that mix in "You lift the 102 offer for 4" and "You hit the 101 bid for 4"; rounds 7-8 are nine
+fills of up to 20 lots in dealer lingo only ("Your 100 bid is hit for 6", "You're taken on 5 at 103"). Then type the
+position and the P&L at the mark, where one lot moving one point is $1: the position right scores 1, the P&L 2 when
+exact and 1 within $2 or 5%, out of 24. Three paces (3, 2 or 1.4 seconds a fill). After each round the tape is shown
+again with the running position and cash, and the working.
 
 **Fermi Markets.** "Make me a market": ten unknown quantities, each with a unit, and for each a bid (your low) and an
 ask (your high) that should hold the truth about 80% of the time. Six are worked out from first principles and get
@@ -164,7 +189,7 @@ questions on the device, import them as JSON, or bundle them in `app/data/questi
 
 - **Highlighting.** Long-press a word and drag to select, then pick a colour (or Copy). Tap a highlight to recolour or
   remove it. Tap ✎ for the highlighter pen: drag straight across the text to paint, or choose Erase. Works with touch
-  on Android and iOS and with the mouse on desktop.
+  on Android and with the mouse on desktop.
 - **Notes and stars.** Keep your working for each question, and star questions to find them later.
 - **Photos.** Take a photo of your working or the answer with the camera, or add one from your photo library.
   Photos are stored on the device with the question; tap one to view it full screen and zoom.
@@ -195,7 +220,15 @@ The poker engine comes from the Hold'em Lab project and lives in `poker/` as a p
 
 **Settings.** The gear at the top of Practice, Study and Progress opens Settings: whether Back asks before leaving a
 round, whether wrong answers are saved for Review Mistakes, a Reset for each game's scores on its own (Daily Workout's
-also resets the streak), backups, resetting all statistics, and the app version.
+also resets the streak), backups, resetting all statistics, and the app version. On desktop, Display also has the
+size (zoom) and the on-screen keypad switch, and a Keyboard card lists the shortcuts.
+
+**Desktop (Windows).** No on-screen number pads: type answers on the keyboard (the number row or the numeric keypad;
+"-" flips the sign), Enter submits, Tab skips, Delete clears and Esc ends the round, with a line of key hints where
+the pad was, so the question gets the room. Outside a round Enter presses Start or Play again and Esc goes back;
+Ctrl+1, Ctrl+2 and Ctrl+3 switch tabs, Ctrl+, opens Settings, Alt+Left goes back and F11 toggles full screen. Market
+Making (arrows and Enter), ETF Arbitrage (arrows or 1-4, B and S) and Position Tracker are played from the keyboard
+too. For a touchscreen laptop, Settings › Display › On-screen keypad brings the pads back.
 
 **Look and feel.** A calm dark Material 3 look with a soft tonal glow at the top of each page, shaded app icons, game set-ups tinted in the game's colour, and short (under 200 ms) page transitions, score count-ups and selection fades; Settings › Display › Reduce motion turns all of these animations off.
 
@@ -203,14 +236,20 @@ also resets the streak), backups, resetting all statistics, and the app version.
 notes, highlights, solved and review marks, photos, game scores, daily workouts, the mistake deck, poker history and
 settings. Import backup restores
 it on a reinstalled app or a new phone, replacing what is there; a safety copy of the current data is kept first, so
-the import can be undone. On iPhone the backup is saved to Files › On My iPhone › Toilet Trading.
+the import can be undone. The desktop window's size, place and zoom belong to the device: backups leave them out
+and a restore keeps this device's.
 
 ## Screen sizes
 
 The layout adapts to the device:
 
-- Phones get the whole screen. On desktop the window opens at a phone-like size (440 wide, up to 900 tall) that
-  fits the monitor, and can be resized down to 360×560 or maximised. Qt applies Windows display scaling itself.
+- Phones get the whole screen. On desktop the window first opens as a phone-like portrait about 88% of the screen's
+  height, centred, and after that where you left it: its size, position and maximised state are remembered (a
+  window that would open off every screen goes back to the default). Qt applies Windows display scaling itself.
+- On desktop everything is also drawn at a zoom of 80% to 150%: Auto (the default) follows the screen's height,
+  so a 1080p monitor gets about 105% and 1440p about 140%; Ctrl + and Ctrl − change it, Ctrl 0 goes back to Auto,
+  and Settings › Display has a slider. Pages lay out at the window's size divided by the zoom, exactly as on a
+  phone of that size. Dialogs and menus are drawn at 100%.
 - Content stays clear of the status bar, navigation or gesture bar and notches. On Qt 6.9 and later this uses
   `QWindow::safeAreaMargins()`; on older versions it compares the window with the screen's available area, which
   covers Android 15's edge-to-edge mode.
@@ -224,13 +263,14 @@ The layout adapts to the device:
 poker/           Hold'em engine: table, hand evaluator, equity, bots, coach, drills, course (no Qt dependency)
 core/            Portable C++17 logic (no Qt dependency)
   include/quantcore/   arithmetic (Zetamac), rational, answer_check, highlights, estimation, statistics, options,
-                       betting, multitask, matrix, orderbook, fermi, random, calendar, drill, leitner, workout
+                       betting, multitask, matrix, orderbook, fermi, random, calendar, drill, leitner, workout,
+                       counting, position, chain, window_layout
 tests/           Unit tests for the engines (CTest)
 app/
   src/           Qt controllers exposed to QML (ZetamacGame, QuestionBank, StatsStore, DeviceInsets,
                  PokerData, PokerGame, PokerDrill, EstimationGame, StatsSprintGame, OptionsGame,
                  BettingGame, MultitaskGame, MatrixGame, OrderBookGame, FermiMarkets, DrillRunner, DailyWorkout,
-                 MistakeDeck, ReviewSession)
+                 MistakeDeck, ReviewSession, PositionGame, ChainGame, DesktopWindow)
   qml/           User interface
   data/questions.json  Bundled question bank
 ```
@@ -267,6 +307,9 @@ To build and test only the core library without Qt, add `-DQUANTPREP_BUILD_APP=O
 To try the Daily Workout, streaks and review due dates on other days, set `QUANTPREP_TODAY=YYYY-MM-DD` in the
 environment; the app then takes that as the local date.
 
+To see the phone layout (on-screen keypads, no zoom, no remembered window) on a desktop build, set
+`QUANTPREP_FORM_FACTOR=mobile`.
+
 ### Android
 
 Install the Android SDK and NDK through Qt Creator or the Qt Maintenance Tool, open `CMakeLists.txt` in Qt Creator,
@@ -282,23 +325,12 @@ cmake --build build-android --target apk
 
 The APK is written under `build-android/app/android-build/`.
 
-### iOS
-
-```bash
-/path/to/Qt/6.x/ios/bin/qt-cmake -S . -B build-ios -G Xcode
-```
-
-Open `build-ios/QuantPrep.xcodeproj` in Xcode, choose your signing team and run on a device or simulator.
-
 ### Ready-made builds (GitHub Actions)
 
 `.github/workflows/release.yml` builds the apps on GitHub. Every push to a branch other than `main` produces
 them under **Actions > the run > Artifacts**, and pushing a `v*` tag attaches them to a release.
 
 - **Android:** `ToiletTrading-<version>-android-arm64.apk`. Open it on the phone to install.
-- **iPhone:** `ToiletTrading-<version>-ios.zip`, holding an unsigned `.ipa` and `HOW-TO-INSTALL.txt`. Apple only runs
-  signed apps, so install the `.ipa` with a sideloading tool such as [Sideloadly](https://sideloadly.io) or AltStore,
-  which signs it with your Apple ID. With a free Apple ID the app has to be reinstalled every 7 days.
 - **Windows:** `ToiletTrading-<version>-windows-x64.zip` (Actions artifact `ToiletTrading-windows`, or the Releases
   page for tagged versions). Unzip it anywhere and run `ToiletTrading.exe`; no installer is needed. Windows may show
   a SmartScreen warning because the exe is unsigned: choose **More info > Run anyway**.

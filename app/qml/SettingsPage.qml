@@ -196,6 +196,126 @@ Page {
                 font.pixelSize: Theme.fontBodySmall
                 wrapMode: Text.WordWrap
             }
+
+            // Desktop only: how big everything is drawn, and the keypads for touchscreens.
+            RowLayout {
+                Layout.fillWidth: true
+                Layout.topMargin: 6
+                visible: Theme.desktop
+                spacing: 10
+                Label {
+                    text: "Size"
+                    font.pixelSize: Theme.fontBody
+                }
+                Slider {
+                    id: zoomSlider
+                    Layout.fillWidth: true
+                    from: 80
+                    to: 150
+                    stepSize: 10
+                    snapMode: Slider.SnapAlways
+                    focusPolicy: Qt.NoFocus
+                    value: Math.round(Theme.zoom * 100)
+                    onMoved: DesktopWindow.zoomSetting = value / 100
+                    Accessible.name: "Size"
+                }
+                Label {
+                    Layout.minimumWidth: 96
+                    horizontalAlignment: Text.AlignRight
+                    text: DesktopWindow.zoomSetting > 0 ? Math.round(Theme.zoom * 100) + "%"
+                                                        : "Auto (" + Math.round(Theme.zoom * 100) + "%)"
+                    color: Theme.accent
+                    font.pixelSize: Theme.fontBody
+                    font.bold: true
+                }
+                AccentButton {
+                    Layout.fillWidth: false
+                    implicitHeight: 40
+                    variant: "tonal"
+                    font.pixelSize: Theme.fontBodySmall
+                    focusPolicy: Qt.NoFocus
+                    enabled: DesktopWindow.zoomSetting > 0
+                    text: "Auto"
+                    onClicked: DesktopWindow.resetZoom()
+                }
+            }
+            Label {
+                Layout.fillWidth: true
+                visible: Theme.desktop
+                text: "Ctrl + and Ctrl − also change the size; Ctrl 0 goes back to Auto. "
+                      + "Window size and position are remembered."
+                color: Theme.textMuted
+                font.pixelSize: Theme.fontBodySmall
+                wrapMode: Text.WordWrap
+            }
+            Switch {
+                Layout.fillWidth: true
+                visible: Theme.desktop
+                text: "On-screen keypad"
+                checked: DesktopWindow.keypad
+                onToggled: DesktopWindow.keypad = checked
+            }
+            Label {
+                Layout.fillWidth: true
+                visible: Theme.desktop
+                text: "For touchscreens. Off, answers are typed on the keyboard."
+                color: Theme.textMuted
+                font.pixelSize: Theme.fontBodySmall
+                wrapMode: Text.WordWrap
+            }
+        }
+
+        SectionCard {
+            title: "Keyboard"
+            visible: Theme.desktop
+            spacing: 6
+            Repeater {
+                model: [
+                    ["Enter", "Start, or play again"],
+                    ["Esc", "Back (in a game: end it)"],
+                    ["Ctrl 1 / 2 / 3", "Practice, Study, Progress"],
+                    ["Ctrl ,", "Settings"],
+                    ["Ctrl + / − / 0", "Bigger, smaller, Auto size"],
+                    ["Alt ←", "Back"],
+                    ["F11", "Full screen"],
+                    ["In games", "Type answers; Enter submits, Tab skips, Del clears, Esc ends"],
+                    ["Market Making", "↑ ↓ move the quote by 1 (Shift 5, Ctrl 0.5), ← → tighter or wider, Enter quotes"],
+                    ["ETF Arbitrage", "↑ ↓ or 1–4 pick a row, B buys, S sells"],
+                    ["Position Tracker", "Tab or ↑ ↓ switch between position and P&L, − flips the sign"]
+                ]
+                RowLayout {
+                    required property var modelData
+                    Layout.fillWidth: true
+                    spacing: 12
+                    Item {
+                        Layout.preferredWidth: 118
+                        Layout.alignment: Qt.AlignTop
+                        implicitHeight: 24
+                        Rectangle {
+                            implicitWidth: Math.min(118, chipLabel.implicitWidth + 14)
+                            implicitHeight: 24
+                            radius: 6
+                            color: Theme.surfaceHigh
+                            border.color: Theme.border
+                            Label {
+                                id: chipLabel
+                                anchors.centerIn: parent
+                                text: modelData[0]
+                                color: Theme.text
+                                font.pixelSize: Theme.fontLabel
+                                font.bold: true
+                            }
+                        }
+                    }
+                    Label {
+                        Layout.fillWidth: true
+                        text: modelData[1]
+                        color: Theme.textMuted
+                        font.pixelSize: Theme.fontBodySmall
+                        wrapMode: Text.WordWrap
+                    }
+                }
+            }
         }
 
         SectionCard {

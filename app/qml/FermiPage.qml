@@ -154,7 +154,8 @@ Page {
     Keys.onPressed: (event) => {
         if (page.revealing) {
             if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter || event.key === Qt.Key_Space) {
-                page.next()
+                if (!event.isAutoRepeat)
+                    page.next()
                 event.accepted = true
             } else if (event.key === Qt.Key_Escape) {
                 if (game.finished)
@@ -171,7 +172,10 @@ Page {
             page.press(String(event.key - Qt.Key_0))
         else if (event.key === Qt.Key_Period || event.key === Qt.Key_Comma)
             page.press(".")
-        else if (event.key === Qt.Key_Backspace || event.key === Qt.Key_Delete)
+        else if (event.key === Qt.Key_Delete
+                 || (event.key === Qt.Key_Backspace && (event.modifiers & Qt.ControlModifier)))
+            page.press("clear")
+        else if (event.key === Qt.Key_Backspace)
             page.press("back")
         else if (event.key === Qt.Key_K)
             page.press("k")
@@ -185,9 +189,10 @@ Page {
             page.editingAsk = event.key === Qt.Key_Tab ? !page.editingAsk
                             : event.key === Qt.Key_Backtab ? !page.editingAsk
                             : event.key === Qt.Key_Right
-        else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter)
-            page.submit()
-        else if (event.key === Qt.Key_Escape)
+        else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
+            if (!event.isAutoRepeat)
+                page.submit()
+        } else if (event.key === Qt.Key_Escape)
             page.end()
         else
             return
@@ -345,6 +350,8 @@ Page {
             readonly property bool compact: height < 640
             readonly property var shown: game.lastRound
             readonly property bool wide: width > height * 1.2
+            // The quote beside the question; on desktop (no keypad) it fits under it.
+            readonly property bool sideBySide: wide && Theme.usesOnScreenKeypad
 
             // Phones: one column. Landscape: the question on the left, the quote (or the reveal) on the right.
             GridLayout {
@@ -353,8 +360,8 @@ Page {
                 anchors.horizontalCenter: parent.horizontalCenter
                 anchors.topMargin: 4
                 anchors.bottomMargin: Theme.gutter
-                width: Math.min(parent.width - Theme.gutter * 2, play.wide ? 1000 : Theme.maxContentWidth)
-                columns: play.wide ? 2 : 1
+                width: Math.min(parent.width - Theme.gutter * 2, play.sideBySide ? 1000 : Theme.maxContentWidth)
+                columns: play.sideBySide ? 2 : 1
                 columnSpacing: 20
                 rowSpacing: play.compact ? 6 : 10
 
@@ -448,7 +455,7 @@ Page {
 
                 ColumnLayout {
                     Layout.fillWidth: true
-                    Layout.fillHeight: play.wide
+                    Layout.fillHeight: play.sideBySide
                     Layout.preferredWidth: 1
                     spacing: play.compact ? 6 : 10
                     RowLayout {
@@ -487,7 +494,7 @@ Page {
                         // On phones a fixed share of the height; the question card takes what is left.
                         Layout.fillHeight: play.wide
                         Layout.preferredHeight: play.wide ? -1 : Math.max(180, Math.min(260, play.height * 0.36))
-                        visible: !page.revealing
+                        visible: !page.revealing && Theme.usesOnScreenKeypad
                         columns: 4
                         rowSpacing: play.compact ? 5 : 7
                         columnSpacing: 7
@@ -502,6 +509,11 @@ Page {
                                 onTapped: page.press(modelData)
                             }
                         }
+                    }
+
+                    KeyHints {
+                        visible: !page.revealing && !Theme.usesOnScreenKeypad
+                        keys: [["k M B T", "suffix"], ["Tab", "bid / ask"], ["Enter", "quote"], ["Del", "clear"], ["Esc", "end"]]
                     }
 
                     RowLayout {

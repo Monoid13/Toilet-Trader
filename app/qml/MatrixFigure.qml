@@ -2,7 +2,7 @@ import QtQuick
 
 // One Pattern Matrix figure: 1-4 copies of a shape, solid, outlined or striped, in one of four colours.
 // Triangles point up, turned `orientation` quarter turns clockwise.
-Canvas {
+Item {
     id: figure
     property int shape: 0       // circle, square, triangle, diamond, hexagon
     property int count: 1       // 1-4
@@ -10,13 +10,9 @@ Canvas {
     property int colourIndex: 0 // into Theme's accent, blue, orange, danger
     property int orientation: 0
 
-    readonly property var palette: [Theme.accent, Theme.blue, Theme.orange, Theme.danger]
+    readonly property var colours: [Theme.accent, Theme.blue, Theme.orange, Theme.danger]
     readonly property string paintKey: [shape, count, fill, colourIndex, orientation].join(",")
-
-    onPaintKeyChanged: requestPaint()
-    onWidthChanged: requestPaint()
-    onHeightChanged: requestPaint()
-    onVisibleChanged: if (visible) requestPaint()
+    onPaintKeyChanged: canvas.requestPaint()
 
     function tracePath(ctx, cx, cy, r) {
         ctx.beginPath()
@@ -48,47 +44,62 @@ Canvas {
         ctx.closePath()
     }
 
-    onPaint: {
-        const ctx = getContext("2d")
-        ctx.reset()
-        const side = Math.min(width, height)
-        if (side <= 0)
-            return
-        const ox = (width - side) / 2, oy = (height - side) / 2
-        const layouts = [
-            [[0.5, 0.5]],
-            [[0.27, 0.5], [0.73, 0.5]],
-            [[0.5, 0.27], [0.27, 0.73], [0.73, 0.73]],
-            [[0.27, 0.27], [0.73, 0.27], [0.27, 0.73], [0.73, 0.73]]
-        ]
-        const spots = layouts[Math.max(0, Math.min(3, count - 1))]
-        const r = side * (count === 1 ? 0.3 : 0.19)
-        const colour = palette[Math.max(0, Math.min(3, colourIndex))]
-        const line = Math.max(1.5, side / 40)
-        ctx.lineWidth = line
-        ctx.strokeStyle = colour
-        ctx.fillStyle = colour
-        for (const s of spots) {
-            const cx = ox + s[0] * side, cy = oy + s[1] * side
-            tracePath(ctx, cx, cy, r)
-            if (fill === 0) {
-                ctx.fill()
-            } else if (fill === 2) {
-                ctx.save()
-                ctx.clip()
-                ctx.lineWidth = Math.max(1, line * 0.7)
-                ctx.beginPath()
-                const gap = Math.max(3, side / 22)
-                for (let d = -2 * r; d <= 2 * r; d += gap) {
-                    ctx.moveTo(cx + d - r, cy + r)
-                    ctx.lineTo(cx + d + r, cy - r)
+    // Painted at the desktop zoom (Theme.zoom, 1 on phones) and scaled back down, so the lines stay sharp when
+    // the window draws everything larger.
+    Canvas {
+        id: canvas
+        width: figure.width * Theme.zoom
+        height: figure.height * Theme.zoom
+        scale: 1 / Theme.zoom
+        transformOrigin: Item.TopLeft
+        onWidthChanged: requestPaint()
+        onHeightChanged: requestPaint()
+        // A canvas does not paint while hidden, so data that arrived meanwhile is drawn on showing.
+        onVisibleChanged: if (visible) requestPaint()
+
+        onPaint: {
+            const ctx = getContext("2d")
+            ctx.reset()
+            ctx.scale(Theme.zoom, Theme.zoom)
+            const side = Math.min(figure.width, figure.height)
+            if (side <= 0)
+                return
+            const ox = (figure.width - side) / 2, oy = (figure.height - side) / 2
+            const layouts = [
+                [[0.5, 0.5]],
+                [[0.27, 0.5], [0.73, 0.5]],
+                [[0.5, 0.27], [0.27, 0.73], [0.73, 0.73]],
+                [[0.27, 0.27], [0.73, 0.27], [0.27, 0.73], [0.73, 0.73]]
+            ]
+            const spots = layouts[Math.max(0, Math.min(3, figure.count - 1))]
+            const r = side * (figure.count === 1 ? 0.3 : 0.19)
+            const colour = figure.colours[Math.max(0, Math.min(3, figure.colourIndex))]
+            const line = Math.max(1.5, side / 40)
+            ctx.lineWidth = line
+            ctx.strokeStyle = colour
+            ctx.fillStyle = colour
+            for (const s of spots) {
+                const cx = ox + s[0] * side, cy = oy + s[1] * side
+                figure.tracePath(ctx, cx, cy, r)
+                if (figure.fill === 0) {
+                    ctx.fill()
+                } else if (figure.fill === 2) {
+                    ctx.save()
+                    ctx.clip()
+                    ctx.lineWidth = Math.max(1, line * 0.7)
+                    ctx.beginPath()
+                    const gap = Math.max(3, side / 22)
+                    for (let d = -2 * r; d <= 2 * r; d += gap) {
+                        ctx.moveTo(cx + d - r, cy + r)
+                        ctx.lineTo(cx + d + r, cy - r)
+                    }
+                    ctx.stroke()
+                    ctx.restore()
+                    figure.tracePath(ctx, cx, cy, r)
+                    ctx.stroke()
+                } else {
+                    ctx.stroke()
                 }
-                ctx.stroke()
-                ctx.restore()
-                tracePath(ctx, cx, cy, r)
-                ctx.stroke()
-            } else {
-                ctx.stroke()
             }
         }
     }

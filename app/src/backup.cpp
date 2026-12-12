@@ -38,6 +38,13 @@ bool safeRelativePath(const QString& path)
     return !path.startsWith(kSafetyDir + QLatin1Char('/')) && !path.startsWith(kPendingDir + QLatin1Char('/'));
 }
 
+// Settings that belong to this device rather than to the user's progress: the desktop window's size and
+// place, its zoom and the on-screen keypad switch (see DesktopWindow). Backups leave them out.
+bool deviceLocal(const QString& key)
+{
+    return key.startsWith(QLatin1String("desktop/"));
+}
+
 QString openablePath(const QUrl& url)
 {
     // Android pickers return content:// URLs, which QFile opens as strings.
@@ -99,7 +106,8 @@ QByteArray Backup::build() const
     QJsonObject settings;
     QSettings s;
     for (const QString& key : s.allKeys())
-        settings[key] = QJsonValue::fromVariant(s.value(key));
+        if (!deviceLocal(key))
+            settings[key] = QJsonValue::fromVariant(s.value(key));
 
     QJsonObject out;
     out[QStringLiteral("format")] = kFormat;
@@ -266,10 +274,18 @@ QVariantMap Backup::restore(const QByteArray& bytes, bool keepSafetyCopy)
     }
 
     QSettings s;
+    // The device-local keys stay as they are on this device, whatever the backup holds.
+    QVariantMap local;
+    for (const QString& key : s.allKeys())
+        if (deviceLocal(key))
+            local.insert(key, s.value(key));
     s.clear();
     const QJsonObject settings = root.value(QStringLiteral("settings")).toObject();
     for (auto it = settings.begin(); it != settings.end(); ++it)
-        s.setValue(it.key(), it.value().toVariant());
+        if (!deviceLocal(it.key()))
+            s.setValue(it.key(), it.value().toVariant());
+    for (auto it = local.cbegin(); it != local.cend(); ++it)
+        s.setValue(it.key(), it.value());
     s.sync();
 
     reloadEverything();

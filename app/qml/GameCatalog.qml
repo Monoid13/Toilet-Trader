@@ -32,6 +32,11 @@ QtObject {
           statsKeys: ["estimates"],
           subtitle: "Three minutes of rough maths: products, quotients, percentages, roots and growth. "
                     + "Within 5% scores a point." },
+        { key: "chain", name: "Chain Arithmetic", glyph: "∑", tint: Theme.accent, section: "MENTAL MATHS",
+          tag: "WORKING MEMORY", page: "ChainPage", keywords: "running total flash mental arithmetic memory",
+          statsKeys: ["chain"],
+          subtitle: "A start number, then one operation at a time flashing past. Keep the running total and type "
+                    + "where it ends up." },
         { key: "probability", name: "Probability & EV", glyph: "%", tint: Theme.warning,
           section: "PROBABILITY & RISK", tag: "ESTIMATE", page: "QuizPage", props: { kind: "probability" },
           keywords: "expected value odds",
@@ -43,6 +48,12 @@ QtObject {
           statsKeys: ["stats"],
           subtitle: "20 statistics questions in 10 minutes: variance, correlation, regression, the normal curve, "
                     + "confidence intervals and annualising volatility." },
+        { key: "counting", name: "Counting Sprint", glyph: "ⁿCₖ", tint: Theme.orange, section: "PROBABILITY & RISK",
+          tag: "COMBINATORICS", page: "QuizPage", props: { kind: "counting" },
+          keywords: "combinatorics permutations combinations choose arrangements paths derangements",
+          statsKeys: ["counting"],
+          subtitle: "15 counting problems in 8 minutes: arrangements, committees, grid paths, stars and bars, "
+                    + "inclusion-exclusion and derangements. Exact answers." },
         { key: "balloons", name: "Balloon Risk", glyph: "◉", tint: Theme.danger, section: "PROBABILITY & RISK",
           tag: "RISK", page: "BalloonPage", keywords: "pump pop bank",
           statsKeys: ["balloons-hidden"],
@@ -58,6 +69,11 @@ QtObject {
           statsKeys: ["market"],
           subtitle: "Quote a bid and ask on a hidden sum of dice, cards, coins or numbered balls as it is revealed. "
                     + "A sharp trader picks you off; customers pay your spread." },
+        { key: "position", name: "Position Tracker", glyph: "⇄", tint: Theme.orange, section: "TRADING", tag: "P&L",
+          page: "PositionPage", keywords: "position pnl profit loss fills tape hit lift bid offer mark to market",
+          statsKeys: ["position"],
+          subtitle: "Eight rounds of fills flash past one at a time. Keep your net position and P&L in your head, "
+                    + "then mark to market." },
         { key: "fermi", name: "Fermi Markets", glyph: "10ⁿ", tint: Theme.blue, section: "TRADING",
           tag: "ESTIMATE", page: "FermiPage", keywords: "estimate range order of magnitude",
           statsKeys: ["fermi"],

@@ -3,12 +3,15 @@ import QtQuick.Controls
 import QtQuick.Layouts
 import QuantPrep
 
-// Number sequences or the probability / EV drill: a timed set of typed answers.
+// Number sequences, the probability / EV drill or Counting Sprint: a timed set of typed answers.
 Page {
     id: page
     property string kind: "sequences"
     readonly property bool probability: kind === "probability"
-    title: probability ? "Probability & EV" : "Number Sequences"
+    readonly property bool counting: kind === "counting"
+    // Questions in sentences rather than a row of numbers.
+    readonly property bool wordy: probability || counting
+    title: probability ? "Probability & EV" : counting ? "Counting Sprint" : "Number Sequences"
     background: PageBackground {}
 
     property bool newBest: false
@@ -57,12 +60,18 @@ Page {
             game.pressKey(".")
         else if (t === "-" || t === "\u2212")
             game.pressKey("-")
+        else if (event.key === Qt.Key_Delete
+                 || (event.key === Qt.Key_Backspace && (event.modifiers & Qt.ControlModifier)))
+            game.pressKey("clear")
         else if (event.key === Qt.Key_Backspace)
             game.pressKey("back")
-        else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter)
-            game.submit()
-        else if (event.key === Qt.Key_Tab)
-            game.skip()
+        else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
+            if (!event.isAutoRepeat)
+                game.submit()
+        } else if (event.key === Qt.Key_Tab) {
+            if (!event.isAutoRepeat)
+                game.skip()
+        }
         else if (event.key === Qt.Key_Escape)
             game.stop()
         else
@@ -83,7 +92,11 @@ Page {
                 gameKey: page.kind
                 statsKey: page.statsKey
                 format: v => v.toFixed(0) + " / " + game.maxScore
-                description: page.probability
+                description: page.counting
+                      ? "15 counting problems in 8 minutes, easy to hard: arrangements, committees, grid paths, "
+                        + "stars and bars, inclusion-exclusion and derangements. Type the exact whole number; "
+                        + "skipping costs nothing."
+                      : page.probability
                       ? "12 probability and expected-value questions in 8 minutes. Half are Exact: the answer "
                         + "is clean, so give it to one decimal place. Half are Estimates: a sensible "
                         + "estimate is enough: within 20% (at least 5 points), or 10% for a value, for full marks. Full marks score 2, "
@@ -93,6 +106,32 @@ Page {
             }
 
             SectionCard {
+                title: "Key formulas"
+                visible: page.counting
+                Repeater {
+                    model: [
+                        "Orders of n things: n!.   Ordered picks: nPk = n! ÷ (n − k)!",
+                        "Choices: C(n, k) = n! ÷ (k! (n − k)!)",
+                        "Repeated letters: n! ÷ (a! b! …).   Round a table: (n − 1)!",
+                        "Right/up grid paths to (a, b): C(a + b, a)",
+                        "n identical things to k people: C(n + k − 1, k − 1); at least one each: C(n − 1, k − 1)",
+                        "Inclusion-exclusion: |A ∪ B| = |A| + |B| − |A ∩ B|",
+                        "Derangements: D(n) = (n − 1)(D(n − 1) + D(n − 2)): 1, 2, 9, 44, 265",
+                        "k ones in n bits, none adjacent: C(n − k + 1, k)"
+                    ]
+                    Label {
+                        required property string modelData
+                        Layout.fillWidth: true
+                        text: "•  " + modelData
+                        color: Theme.textMuted
+                        font.pixelSize: 13
+                        wrapMode: Text.WordWrap
+                    }
+                }
+            }
+
+            SectionCard {
+                visible: !page.counting
                 title: page.probability ? "What comes up" : "Tips"
                 Label {
                     Layout.fillWidth: true
@@ -124,7 +163,7 @@ Page {
                 anchors.rightMargin: Theme.gutter
                 anchors.topMargin: 4
                 anchors.bottomMargin: Theme.gutter
-                columns: play.wide ? 2 : 1
+                columns: play.wide && Theme.usesOnScreenKeypad ? 2 : 1
                 columnSpacing: 24
                 rowSpacing: 10
 
@@ -168,9 +207,9 @@ Page {
                             horizontalAlignment: Text.AlignHCenter
                             text: game.question
                             wrapMode: Text.WordWrap
-                            font.pixelSize: page.probability ? Math.max(15, Math.min(20, play.width * 0.045))
-                                                             : Math.max(20, Math.min(34, play.width * 0.065))
-                            font.bold: !page.probability
+                            font.pixelSize: page.wordy ? Math.max(15, Math.min(20, play.width * 0.045))
+                                                       : Math.max(20, Math.min(34, play.width * 0.065))
+                            font.bold: !page.wordy
                             fontSizeMode: Text.Fit
                             height: parent.height
                             verticalAlignment: Text.AlignVCenter
@@ -187,13 +226,22 @@ Page {
                         color: Theme.surface
                         border.color: Theme.accent
                         border.width: 2
-                        Label {
+                        Row {
                             anchors.centerIn: parent
-                            text: game.input === "" ? (game.percent ? "Answer in %" : "Answer")
-                                                    : game.input + (game.percent ? " %" : "")
-                            color: game.input === "" ? Theme.textMuted : Theme.text
-                            font.pixelSize: Math.min(28, parent.height * 0.5)
-                            font.bold: game.input !== ""
+                            spacing: 3
+                            Label {
+                                id: answerText
+                                text: game.input === "" ? (game.percent ? "Answer in %" : (Theme.usesOnScreenKeypad ? "Answer" : "Type your answer"))
+                                                        : game.input + (game.percent ? " %" : "")
+                                color: game.input === "" ? Theme.textMuted : Theme.text
+                                font.pixelSize: Math.min(28, feedback.height * 0.5)
+                                font.bold: game.input !== ""
+                            }
+                            TypingCaret {
+                                anchors.verticalCenter: parent.verticalCenter
+                                active: game.input !== ""
+                                fontSize: answerText.font.pixelSize
+                            }
                         }
                         // A tinted overlay flashes the verdict, so the box keeps its own colour binding.
                         Rectangle {
@@ -209,9 +257,12 @@ Page {
                             NumberAnimation { target: feedbackFlash; property: "opacity"; to: 0; duration: 220 }
                         }
                     }
+
+                    KeyHints {}
                 }
 
                 AnswerKeypad {
+                    visible: Theme.usesOnScreenKeypad
                     Layout.fillWidth: true
                     Layout.fillHeight: play.wide
                     Layout.maximumWidth: play.wide ? play.width * 0.45 : 480
