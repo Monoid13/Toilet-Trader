@@ -256,4 +256,18 @@ DrillItem drillFromFermi(Random& rng, const FermiQuestion& question)
     return d;
 }
 
+DrillItem drillFromCounting(const CountingQuestion& question)
+{
+    DrillItem d;
+    d.game = "counting";
+    d.section = "Counting Sprint";
+    d.topic = countingKindName(question.kind);
+    d.prompt = question.text;
+    d.kind = DrillKind::Integer;
+    d.value = static_cast<double>(question.answer);
+    d.answer = formatCount(question.answer);
+    d.explanation = question.explanation;
+    return d;
+}
+
 } // namespace qp

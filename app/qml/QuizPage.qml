@@ -3,12 +3,15 @@ import QtQuick.Controls
 import QtQuick.Layouts
 import QuantPrep
 
-// Number sequences or the probability / EV drill: a timed set of typed answers.
+// Number sequences, the probability / EV drill or Counting Sprint: a timed set of typed answers.
 Page {
     id: page
     property string kind: "sequences"
     readonly property bool probability: kind === "probability"
-    title: probability ? "Probability & EV" : "Number Sequences"
+    readonly property bool counting: kind === "counting"
+    // Questions in sentences rather than a row of numbers.
+    readonly property bool wordy: probability || counting
+    title: probability ? "Probability & EV" : counting ? "Counting Sprint" : "Number Sequences"
     background: PageBackground {}
 
     property bool newBest: false
@@ -89,7 +92,11 @@ Page {
                 gameKey: page.kind
                 statsKey: page.statsKey
                 format: v => v.toFixed(0) + " / " + game.maxScore
-                description: page.probability
+                description: page.counting
+                      ? "15 counting problems in 8 minutes, easy to hard: arrangements, committees, grid paths, "
+                        + "stars and bars, inclusion-exclusion and derangements. Type the exact whole number; "
+                        + "skipping costs nothing."
+                      : page.probability
                       ? "12 probability and expected-value questions in 8 minutes. Half are Exact: the answer "
                         + "is clean, so give it to one decimal place. Half are Estimates: a sensible "
                         + "estimate is enough: within 20% (at least 5 points), or 10% for a value, for full marks. Full marks score 2, "
@@ -99,6 +106,32 @@ Page {
             }
 
             SectionCard {
+                title: "Key formulas"
+                visible: page.counting
+                Repeater {
+                    model: [
+                        "Orders of n things: n!.   Ordered picks: nPk = n! ÷ (n − k)!",
+                        "Choices: C(n, k) = n! ÷ (k! (n − k)!)",
+                        "Repeated letters: n! ÷ (a! b! …).   Round a table: (n − 1)!",
+                        "Right/up grid paths to (a, b): C(a + b, a)",
+                        "n identical things to k people: C(n + k − 1, k − 1); at least one each: C(n − 1, k − 1)",
+                        "Inclusion-exclusion: |A ∪ B| = |A| + |B| − |A ∩ B|",
+                        "Derangements: D(n) = (n − 1)(D(n − 1) + D(n − 2)): 1, 2, 9, 44, 265",
+                        "k ones in n bits, none adjacent: C(n − k + 1, k)"
+                    ]
+                    Label {
+                        required property string modelData
+                        Layout.fillWidth: true
+                        text: "•  " + modelData
+                        color: Theme.textMuted
+                        font.pixelSize: 13
+                        wrapMode: Text.WordWrap
+                    }
+                }
+            }
+
+            SectionCard {
+                visible: !page.counting
                 title: page.probability ? "What comes up" : "Tips"
                 Label {
                     Layout.fillWidth: true
@@ -174,9 +207,9 @@ Page {
                             horizontalAlignment: Text.AlignHCenter
                             text: game.question
                             wrapMode: Text.WordWrap
-                            font.pixelSize: page.probability ? Math.max(15, Math.min(20, play.width * 0.045))
-                                                             : Math.max(20, Math.min(34, play.width * 0.065))
-                            font.bold: !page.probability
+                            font.pixelSize: page.wordy ? Math.max(15, Math.min(20, play.width * 0.045))
+                                                       : Math.max(20, Math.min(34, play.width * 0.065))
+                            font.bold: !page.wordy
                             fontSizeMode: Text.Fit
                             height: parent.height
                             verticalAlignment: Text.AlignVCenter

@@ -3,6 +3,7 @@
 #include "mistakedeck.h"
 
 #include "quantcore/answer_check.hpp"
+#include "quantcore/counting.hpp"
 #include "quantcore/probability.hpp"
 #include "quantcore/sequences.hpp"
 
@@ -32,6 +33,7 @@ QString decimal(double v)
 
 constexpr int kSequenceCount = 20;
 constexpr int kProbabilityCount = 12;
+constexpr int kCountingCount = 15;
 } // namespace
 
 QuizGame::QuizGame(QObject* parent)
@@ -45,13 +47,13 @@ void QuizGame::setKind(const QString& kind)
     if (kind == kind_ || running())
         return;
     kind_ = kind;
-    setDurationSeconds(isProbability() ? 8 * 60 : 10 * 60);
+    setDurationSeconds(isProbability() || isCounting() ? 8 * 60 : 10 * 60);
     emit kindChanged();
 }
 
 int QuizGame::total() const
 {
-    return isProbability() ? kProbabilityCount : kSequenceCount;
+    return isProbability() ? kProbabilityCount : isCounting() ? kCountingCount : kSequenceCount;
 }
 
 QString QuizGame::question() const
@@ -97,6 +99,17 @@ void QuizGame::start()
             it.answerText = decimal(q.answer) + (q.percent ? QStringLiteral("%") : QString());
             it.explanation = QString::fromStdString(q.explanation);
             it.drill = qp::drillFromProbability(q);
+            items_.push_back(it);
+        }
+    } else if (isCounting()) {
+        for (const qp::CountingQuestion& q : qp::generateCountingPaper(rng_, kCountingCount)) {
+            Item it;
+            it.text = QString::fromStdString(q.text);
+            it.topic = QString::fromStdString(qp::countingKindName(q.kind));
+            it.answer = static_cast<double>(q.answer);
+            it.answerText = QString::fromStdString(qp::formatCount(q.answer));
+            it.explanation = QString::fromStdString(q.explanation);
+            it.drill = qp::drillFromCounting(q);
             items_.push_back(it);
         }
     } else {

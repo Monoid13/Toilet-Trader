@@ -43,6 +43,12 @@ QtObject {
           statsKeys: ["stats"],
           subtitle: "20 statistics questions in 10 minutes: variance, correlation, regression, the normal curve, "
                     + "confidence intervals and annualising volatility." },
+        { key: "counting", name: "Counting Sprint", glyph: "ⁿCₖ", tint: Theme.orange, section: "PROBABILITY & RISK",
+          tag: "COMBINATORICS", page: "QuizPage", props: { kind: "counting" },
+          keywords: "combinatorics permutations combinations choose arrangements paths derangements",
+          statsKeys: ["counting"],
+          subtitle: "15 counting problems in 8 minutes: arrangements, committees, grid paths, stars and bars, "
+                    + "inclusion-exclusion and derangements. Exact answers." },
         { key: "balloons", name: "Balloon Risk", glyph: "◉", tint: Theme.danger, section: "PROBABILITY & RISK",
           tag: "RISK", page: "BalloonPage", keywords: "pump pop bank",
           statsKeys: ["balloons-hidden"],

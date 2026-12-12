@@ -112,6 +112,10 @@ Page {
             entries: [{ key: "stats", name: "", color: Theme.blue }]
         }
         ScoreSection {
+            title: "Counting sprint"
+            entries: [{ key: "counting", name: "", color: Theme.orange }]
+        }
+        ScoreSection {
             title: "Market making (P&L)"
             entries: [{ key: "market", name: "", color: Theme.accent }]
             format: (v) => { const r = Math.round(v * 10) / 10; return (r > 0 ? "+" : r < 0 ? "−" : "") + Math.abs(r).toFixed(r % 1 === 0 ? 0 : 1) }
