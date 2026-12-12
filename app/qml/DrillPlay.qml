@@ -19,7 +19,8 @@ Item {
 
     onRevealingChanged: verdictText.contentY = 0
 
-    readonly property bool wide: width > height * 1.2
+    // Phones held sideways put the inputs beside the question; desktop keeps them along the bottom.
+    readonly property bool wide: !Theme.desktop && width > height * 1.2
     readonly property bool compact: height < 700
     // While revealing, the question just answered; otherwise the open one.
     readonly property var shown: revealing ? runner.last
@@ -262,15 +263,18 @@ Item {
             Layout.preferredHeight: side ? -1
                                   : drill.typedOnKeyboard ? keyHints.implicitHeight
                                   : !drill.isChoice ? Math.max(210, Math.min(320, drill.height * 0.42))
-                                  : drill.longChoices ? Math.max(250, Math.min(340, drill.height * 0.42))
+                                  : drill.longChoices ? (Theme.desktop && !drill.revealing ? Math.max(170, Math.min(260, drill.height * 0.32))
+                                                                                          : Math.max(250, Math.min(340, drill.height * 0.42)))
                                   : drill.revealing ? Math.max(210, Math.min(300, drill.height * 0.36))
+                                  : Theme.desktop ? Math.max(120, Math.min(200, drill.height * 0.24))
                                   : Math.max(150, Math.min(220, drill.height * 0.27))
 
-            // Five choices and Skip: two to a row for short answers, one per row for long ones.
+            // Five choices and Skip: two to a row for short answers, one per row for long ones; on desktop
+            // three to a row (two for long answers).
             GridLayout {
                 anchors.fill: parent
                 visible: drill.isChoice && !drill.revealing
-                columns: drill.longChoices || drill.wide ? 1 : 2
+                columns: Theme.desktop ? (drill.longChoices ? 2 : 3) : drill.longChoices || drill.wide ? 1 : 2
                 rowSpacing: drill.compact ? 6 : 8
                 columnSpacing: 8
 

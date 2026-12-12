@@ -134,10 +134,15 @@ Page {
         // ---- Playing ----
         Item {
             id: play
-            readonly property bool wide: width > height * 1.2
+            // Desktop always puts the choices in a row along the bottom; phones put them beside the board when held sideways.
+            readonly property bool wide: !Theme.desktop && width > height * 1.2
+            // Desktop: height of the row of choices under the board.
+            readonly property real choiceRow: Math.max(80, Math.min(130, height * 0.15))
             // The 3 × 3 board: as big as fits next to (landscape) or above (portrait) the choices.
             readonly property real boardSide: wide ? Math.min(height - 112, width * 0.46)
-                                                   : Math.min(width - 2 * Theme.gutter, height * 0.48)
+                                              : Theme.desktop ? Math.max(180, Math.min(width - 2 * Theme.gutter,
+                                                                                      height - choiceRow - 44 - 110))
+                                              : Math.min(width - 2 * Theme.gutter, height * 0.48)
 
             ColumnLayout {
                 anchors.fill: parent
@@ -169,8 +174,10 @@ Page {
                 }
 
                 GridLayout {
-                    Layout.fillWidth: true
+                    // Desktop: board and choices centred as one block.
+                    Layout.fillWidth: !Theme.desktop
                     Layout.fillHeight: true
+                    Layout.alignment: Qt.AlignHCenter
                     columns: play.wide ? 2 : 1
                     columnSpacing: 20
                     rowSpacing: 10
@@ -239,13 +246,15 @@ Page {
                         }
                     }
 
-                    // Five choices, then Skip.
+                    // Five choices, then Skip; on desktop one row of five under the board, pinned to the bottom.
                     ColumnLayout {
                         id: answers
                         Layout.fillWidth: true
-                        Layout.fillHeight: true
-                        Layout.maximumWidth: 520
-                        Layout.alignment: Qt.AlignHCenter | Qt.AlignTop
+                        Layout.fillHeight: !Theme.desktop
+                        Layout.preferredHeight: Theme.desktop ? play.choiceRow + 8 + 44 : -1
+                        Layout.maximumWidth: Theme.desktop ? Math.max(520, Math.min(play.boardSide * 1.4, play.choiceRow * 6.5)) : 520
+                        Layout.preferredWidth: Theme.desktop ? Layout.maximumWidth : -1
+                        Layout.alignment: Qt.AlignHCenter | (Theme.desktop ? Qt.AlignBottom : Qt.AlignTop)
                         spacing: 8
                         readonly property int columns: width >= 420 ? 5 : 3
 
@@ -267,7 +276,7 @@ Page {
                                     Layout.fillWidth: true
                                     Layout.fillHeight: true
                                     Layout.minimumHeight: 52
-                                    Layout.maximumHeight: 110
+                                    Layout.maximumHeight: Theme.desktop ? play.choiceRow : 110
                                     focusPolicy: Qt.NoFocus
                                     onPressed: page.choose(index) // on press: speed matters
                                     background: Rectangle {

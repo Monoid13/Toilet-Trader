@@ -115,7 +115,8 @@ Page {
         // ---- Playing ----
         Item {
             id: play
-            readonly property bool wide: width > height * 1.2
+            // Desktop keeps one column with the choices in two rows at the bottom; phones put them beside the question when held sideways.
+            readonly property bool wide: !Theme.desktop && width > height * 1.2
 
             GridLayout {
                 anchors.fill: parent
@@ -190,14 +191,17 @@ Page {
                     }
                 }
 
-                // Five choices, then Skip.
-                ColumnLayout {
+                // Five choices, then Skip: one per row on phones, three to a row along the bottom on desktop.
+                GridLayout {
                     Layout.fillWidth: true
                     Layout.fillHeight: play.wide
-                    Layout.maximumWidth: play.wide ? play.width * 0.45 : 480
-                    Layout.preferredHeight: play.wide ? -1 : Math.max(300, Math.min(420, play.height * 0.56))
+                    Layout.maximumWidth: play.wide ? play.width * 0.45 : Theme.desktop ? Theme.maxContentWidth : 480
+                    Layout.preferredHeight: play.wide ? -1 : Theme.desktop ? Math.max(120, Math.min(200, play.height * 0.24))
+                                                                       : Math.max(300, Math.min(420, play.height * 0.56))
                     Layout.alignment: Qt.AlignHCenter
-                    spacing: play.height < 520 ? 6 : 8
+                    columns: Theme.desktop ? 3 : 1
+                    rowSpacing: play.height < 520 ? 6 : 8
+                    columnSpacing: 8
 
                     Repeater {
                         model: game.choices
@@ -207,6 +211,7 @@ Page {
                             required property int index
                             Layout.fillWidth: true
                             Layout.fillHeight: true
+                            Layout.preferredWidth: 1
                             Layout.minimumHeight: 44
                             focusPolicy: Qt.NoFocus
                             onPressed: game.choose(index) // on press: speed matters
@@ -245,8 +250,13 @@ Page {
 
                     AccentButton {
                         Layout.fillWidth: true
+                        Layout.fillHeight: Theme.desktop
+                        Layout.preferredWidth: 1
+                        Layout.minimumHeight: 44
                         implicitHeight: 44
                         outlined: true
+                        // Matches the choice buttons beside it on desktop.
+                        cornerRadius: Theme.desktop ? 12 : Math.min(height / 2, 26)
                         font.pixelSize: 15
                         focusPolicy: Qt.NoFocus
                         text: "Skip"
