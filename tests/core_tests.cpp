@@ -1005,7 +1005,7 @@ void testFermi()
     }
 
     const auto& facts = qp::fermiFacts();
-    check(facts.size() == 36, "36 Fermi facts");
+    check(facts.size() == 44, "44 Fermi facts");
     for (std::size_t i = 0; i < facts.size(); ++i) {
         check(facts[i].truth > 0 && !facts[i].unit.empty() && !facts[i].category.empty() && !facts[i].computed, "Fermi fact complete: " + facts[i].prompt);
         for (std::size_t j = i + 1; j < facts.size(); ++j)
@@ -1465,9 +1465,9 @@ void testWorkout()
     qp::Random practiceRng(12345);
     for (const qp::DrillItem& d : qp::generateWorkout(practiceRng))
         mix(qp::drillKey(d) + d.answer);
-    if (hash != 0x053961d296013fccULL)
+    if (hash != 0xbb5763264094e566ULL)
         std::cout << "workout fingerprint " << std::hex << hash << std::dec << "\n";
-    check(hash == 0x053961d296013fccULL, "workouts are the same on every platform");
+    check(hash == 0xbb5763264094e566ULL, "workouts are the same on every platform");
 }
 
 // ---- Round 6: varied question templates ----
@@ -1534,13 +1534,20 @@ private:
         }
         if (peek() == 'R') {
             ++pos_;
+            // A square root of a perfect square, or of a decimal one: √0.0144 = 0.12.
             const qp::Rational m = factor();
-            long long k = 0;
-            while ((k + 1) * (k + 1) <= m.num())
-                ++k;
-            if (!m.isInteger() || k * k != m.num())
+            const auto isqrt = [](long long v) {
+                long long k = 0;
+                while ((k + 1) * (k + 1) <= v)
+                    ++k;
+                return k * k == v ? k : -1;
+            };
+            const long long top = isqrt(m.num()), bottom = isqrt(m.den());
+            if (top < 0 || bottom < 0) {
                 ok_ = false;
-            return qp::Rational(k);
+                return qp::Rational(0);
+            }
+            return qp::Rational(top, bottom);
         }
         qp::Rational v = primary();
         while (peek() == 'S' || peek() == 'C') {
@@ -1641,6 +1648,16 @@ std::optional<qp::Rational> eightyExpected(const qp::EightyQuestion& q)
                 return *pv * hundred / *rv;
             return std::nullopt;
         }
+        case 6: {
+            auto [from, to] = split(" to ");
+            const std::string lead = "Percentage change from ";
+            if (from.compare(0, lead.size(), lead) != 0)
+                return std::nullopt;
+            auto fv = evalText(from.substr(lead.size())), tv = evalText(to);
+            if (fv && tv)
+                return (*tv - *fv) * hundred / *fv;
+            return std::nullopt;
+        }
         default: {
             const std::size_t first = t.find("% of ");
             const std::size_t second = t.find("% of ", first + 5);
@@ -1666,7 +1683,8 @@ void testEightyVariants()
     qp::Random rng(806);
     check(evalText("3/4 + 0.5") == qp::Rational(5, 4) && evalText("12 \xC3\xB7 3/4") == qp::Rational(16)
               && evalText("\xE2\x88\x9A" "144") == qp::Rational(12) && evalText("(7 \xE2\x88\x92 9) \xC3\x97 3") == qp::Rational(-6)
-              && evalText("2 \xE2\x88\x92 3 \xC3\x97 4") == qp::Rational(-10) && evalText("5\xC2\xB3") == qp::Rational(125),
+              && evalText("2 \xE2\x88\x92 3 \xC3\x97 4") == qp::Rational(-10) && evalText("5\xC2\xB3") == qp::Rational(125)
+              && evalText("\xE2\x88\x9A" "0.0144") == qp::Rational(3, 25),
           "the test evaluator works");
     for (int c = 0; c < qp::kEightyCategoryCount; ++c) {
         const auto category = static_cast<qp::EightyCategory>(c);
@@ -1745,7 +1763,7 @@ long long testDigitSum(long long v)
 void testSequenceKinds()
 {
     qp::Random rng(2525);
-    check(qp::sequenceKindCount() == 25, "25 sequence rules");
+    check(qp::sequenceKindCount() == 30, "30 sequence rules");
     for (int kind = 0; kind < qp::sequenceKindCount(); ++kind) {
         bool ok = true, rule = true;
         for (int i = 0; i < 200; ++i) {
@@ -1781,6 +1799,16 @@ void testSequenceKinds()
                     break;
                 }
                 case 24: good = p.answer == (s[n - 1] % 2 == 0 ? s[n - 1] / 2 : 3 * s[n - 1] + 1); break;
+                case 26: good = p.answer - s[n - 1] == s[n - 2] - s[n - 3] && s[n - 1] - s[n - 2] == s[n - 3] - s[n - 4]
+                                && (s[1] - s[0]) * (s[2] - s[1]) < 0; break;
+                case 27: {
+                    long long sum = 0;
+                    for (long long v : s)
+                        sum += v;
+                    good = p.answer == sum;
+                    break;
+                }
+                case 29: good = p.answer == s[n - 1] + 2 * s[n - 2]; break;
                 default: break;
                 }
             }
@@ -2390,7 +2418,7 @@ void testFermiKinds()
         facts = facts && !paper[1].computed && !paper[3].computed && !paper[6].computed && !paper[8].computed;
     }
     check(distinct, "two different computed kinds per tier");
-    check(facts && qp::fermiFacts().size() == 36, "the 36 facts stay at 2, 4, 7 and 9");
+    check(facts && qp::fermiFacts().size() == 44, "the 44 facts stay at 2, 4, 7 and 9");
 }
 
 void testBettingKinds()
