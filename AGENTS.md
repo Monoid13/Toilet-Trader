@@ -1,0 +1,53 @@
+# Instructions for coding agents
+
+These are the project owner's standing instructions for anyone, human or AI, making changes to this repository.
+
+## Authorship on GitHub
+
+- Never show an AI assistant as a collaborator, and leave no trace of AI-generated code on GitHub.
+- Commit as the owner: `git -c user.name="Joe Wu" -c user.email="enquirytojoewu@hotmail.com" commit ...`
+- Add no `Co-Authored-By`, `Generated with` or session-link lines to commit messages, pull request titles or
+  descriptions, comments or code.
+- Don't name an AI tool or model in code comments, the README or release notes.
+
+## Workflow
+
+- Plan the change, write the code, then debug and improve it before calling it done.
+- Open a pull request and merge it only when the owner asks. Write the description in plain words: what changed, and
+  how it was checked.
+- Bump the version in the top-level `CMakeLists.txt` when a release adds features.
+- Keep the README in step with the change, including the counts it quotes (templates, rules, facts and so on).
+
+## Correctness
+
+- Every generated question must have a verified answer. In `tests/core_tests.cpp`, check each generator against an
+  independent method (brute-force enumeration, a separate search, an exact recursion), not a copy of the code under
+  test.
+- When adding variety to questions, keep the difficulty about the same.
+- Show powers with superscripts (2³), not `^`.
+
+## Building and testing
+
+- The core library (`core/`, namespace `qp`) and its tests build without Qt:
+  `cmake -S . -B build -DQUANTPREP_BUILD_APP=OFF && cmake --build build -j && ctest --test-dir build --output-on-failure`.
+- Build the full app with Qt 6.8.3, the version CI uses (`.github/workflows/release.yml`). Qt 6.4 is too old: it lacks
+  `singletonInstance(uri, name)`.
+- CI builds and tests on Windows with MSVC, so the code and tests must be portable: no GCC-only built-ins such as
+  `__builtin_popcount`.
+- Run the app, or an offscreen harness (`QT_QPA_PLATFORM=offscreen`), and look at every page you touch at phone size
+  and at a wide desktop size.
+
+## QML notes
+
+- Register new C++ types with `QML_ELEMENT`, and add new QML files and sources to `app/CMakeLists.txt`.
+- New game pages follow the existing ones: open them via `openPage(name, props)`, expose `inGame` and `handleBack()`,
+  and save scores with `StatsStore.record(key, score, details)`. Add each game to `GameCatalog.qml`, `HomePage.qml`
+  and `StatsPage.qml`.
+- Don't name custom properties `left` or `right`: `Item` already has final properties with those names, and the page
+  then fails to load.
+- On desktop, multiple-choice answers sit at the bottom of the screen.
+
+## Naming
+
+- The app is called **Toilet Trader**. Keep the internal names (`QuantPrep` organisation and app names, the
+  `quantprep-backup` format) so existing installs and backups keep working.
