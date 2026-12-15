@@ -189,15 +189,59 @@ ApplicationWindow {
                 }
                 Label {
                     Layout.fillWidth: true
+                    id: titleLabel
                     leftPadding: stack.depth > 1 ? 0 : 12
-                    text: stack.currentItem ? stack.currentItem.title : ""
                     font.pixelSize: Theme.fontAppBar
                     font.bold: true
                     font.letterSpacing: Theme.headingSpacing
                     elide: Text.ElideRight
 
-                    // A terminal cursor after the title on the top-level screens. It blinks unless
-                    // Settings › Reduce motion is on.
+                    // On the top-level screens the title types itself out, waits, deletes itself and types again,
+                    // like a terminal. Pages opened from them, Settings › Reduce motion and a backgrounded app show
+                    // the whole title, still.
+                    readonly property string fullTitle: stack.currentItem ? stack.currentItem.title : ""
+                    readonly property bool typing: stack.depth === 1 && Theme.animate
+                                                   && Qt.application.state === Qt.ApplicationActive
+                    property int shown: fullTitle.length
+                    // 0 typing, 1 holding the whole title, 2 deleting, 3 a short pause with nothing shown.
+                    property int phase: 0
+                    text: typing ? fullTitle.slice(0, shown) : fullTitle
+                    onFullTitleChanged: {
+                        shown = typing ? 0 : fullTitle.length
+                        phase = 0
+                    }
+                    onTypingChanged: {
+                        shown = fullTitle.length
+                        phase = 1
+                    }
+
+                    Timer {
+                        running: titleLabel.typing
+                        repeat: true
+                        interval: titleLabel.phase === 0 ? 110 : titleLabel.phase === 1 ? 4000
+                                : titleLabel.phase === 2 ? 60 : 700
+                        onTriggered: {
+                            const l = titleLabel
+                            if (l.phase === 0) {
+                                if (l.shown < l.fullTitle.length)
+                                    ++l.shown
+                                else
+                                    l.phase = 1
+                            } else if (l.phase === 1) {
+                                l.phase = 2
+                            } else if (l.phase === 2) {
+                                if (l.shown > 0)
+                                    --l.shown
+                                else
+                                    l.phase = 3
+                            } else {
+                                l.phase = 0
+                            }
+                        }
+                    }
+
+                    // A terminal cursor after the title on the top-level screens: solid while it types or deletes,
+                    // blinking while it waits. Still with Settings › Reduce motion.
                     Rectangle {
                         id: titleCursor
                         visible: stack.depth === 1
@@ -208,7 +252,9 @@ ApplicationWindow {
                         height: 3
                         color: Theme.accent
                         SequentialAnimation on opacity {
-                            running: Theme.animate && titleCursor.visible
+                            running: Theme.animate && titleCursor.visible && Qt.application.state === Qt.ApplicationActive
+                                     && (!titleLabel.typing || titleLabel.phase === 1 || titleLabel.phase === 3)
+                            onRunningChanged: if (!running) titleCursor.opacity = 1
                             loops: Animation.Infinite
                             NumberAnimation { to: 1; duration: 0 }
                             PauseAnimation { duration: 600 }

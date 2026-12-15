@@ -211,13 +211,17 @@ Page {
         Label {
             text: "//"
             color: Theme.accent
+            style: Text.Outline
+            styleColor: Theme.textHalo
             font.family: Theme.fontMono
             font.pixelSize: Theme.fontLabel
             font.bold: true
         }
         Label {
             id: sectionText
-            color: Theme.textMuted
+            color: Theme.text
+            style: Text.Outline
+            styleColor: Theme.textHalo
             font.family: Theme.fontMono
             font.pixelSize: Theme.fontLabel
             font.bold: true
@@ -263,6 +267,9 @@ Page {
                 width: parent.width
                 text: cell.modelData.name
                 color: Theme.text
+                // A thin dark outline keeps the label clear over the bright parts of the background scene.
+                style: Text.Outline
+                styleColor: Theme.textHalo
                 font.pixelSize: 12
                 horizontalAlignment: Text.AlignHCenter
                 wrapMode: Text.WordWrap
