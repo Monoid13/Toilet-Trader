@@ -15,6 +15,28 @@ Rectangle {
         }
     }
 
+    // Depth: two large, very soft colour glows behind the grid.
+    Canvas {
+        anchors.fill: parent
+        renderStrategy: Canvas.Cooperative
+        onWidthChanged: requestPaint()
+        onHeightChanged: requestPaint()
+        onPaint: {
+            const ctx = getContext("2d")
+            ctx.reset()
+            const glow = (cx, cy, r, c, a) => {
+                const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, r)
+                g.addColorStop(0, Qt.rgba(c.r, c.g, c.b, a))
+                g.addColorStop(1, Qt.rgba(c.r, c.g, c.b, 0))
+                ctx.fillStyle = g
+                ctx.fillRect(0, 0, width, height)
+            }
+            const r = Math.max(width, height) * 0.75
+            glow(width * 0.95, height * 0.02, r, Theme.glowCool, 0.16)
+            glow(width * 0.02, height * 0.85, r * 0.9, Theme.glowWarm, 0.12)
+        }
+    }
+
     Canvas {
         id: grid
         anchors.fill: parent

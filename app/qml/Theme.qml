@@ -5,12 +5,12 @@ import QuantPrep
 QtObject {
     // Tonal layers, darkest first. The top of each page (and the app bar) is lifted a little toward
     // backgroundTop, fading into the background; cards fade from surfaceTop into surface.
-    readonly property color background: "#070B13"
-    readonly property color backgroundTop: "#0F1B2C"
-    readonly property color surface: "#0D1522"
-    readonly property color surfaceTop: "#132136"
-    readonly property color surfaceHigh: "#18253A"
-    readonly property color border: "#1C3248"
+    readonly property color background: "#111A2E"
+    readonly property color backgroundTop: "#1A2742"
+    readonly property color surface: "#17223A"
+    readonly property color surfaceTop: "#1E2B47"
+    readonly property color surfaceHigh: "#24324F"
+    readonly property color border: "#2B3D5E"
     // A faint light edge along the top of raised things (icons, cards); mostly transparent.
     readonly property color sheen: "#1AFFFFFF"
     readonly property color text: "#E6F1FF"
@@ -24,7 +24,10 @@ QtObject {
     // The "terminal" look: a cyan for HUD lines and corner brackets, and the faint grid behind every page.
     readonly property color neon: "#38E1FF"
     readonly property color gridLine: "#38E1FF"
-    readonly property real gridAlpha: 0.06
+    readonly property real gridAlpha: 0.05
+    // Two soft colour glows that give the background depth: cyan at the top right, violet lower left.
+    readonly property color glowCool: "#2FA8D8"
+    readonly property color glowWarm: "#7A5CFF"
     readonly property int gridStep: 28
     // Monospaced type for labels, tags, clocks and scores (digits keep their width as they change).
     readonly property string fontMono: "DejaVu Sans Mono"
