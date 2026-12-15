@@ -14,7 +14,7 @@ QtObject {
     // A faint light edge along the top of raised things (icons, cards); mostly transparent.
     readonly property color sheen: "#1AFFFFFF"
     readonly property color text: "#E6F1FF"
-    readonly property color textMuted: "#8296B0"
+    readonly property color textMuted: "#A9B8CE"
     readonly property color accent: "#34F5C5"
     readonly property color accentText: "#02140F"
     readonly property color blue: "#4DA8FF"
@@ -23,6 +23,11 @@ QtObject {
     readonly property color warning: "#FFC861"
     // The terminal accent: a cyan for HUD lines and corner brackets.
     readonly property color neon: "#38E1FF"
+    // A dark wash over the background scene, so text on it stays easy to read, and the outline given to text
+    // that sits straight on the scene (launcher labels, section headings).
+    readonly property color sceneWash: "#070B1A"
+    readonly property real sceneWashOpacity: 0.38
+    readonly property color textHalo: "#C0070B1A"
     // Monospaced type for labels, tags, clocks and scores (digits keep their width as they change).
     readonly property string fontMono: "DejaVu Sans Mono"
 
@@ -81,8 +86,8 @@ QtObject {
     readonly property int maxContentWidth: 640
 
     // Cards are slightly see-through, so the background art shows faintly behind them.
-    readonly property color cardTop: Qt.rgba(surfaceTop.r, surfaceTop.g, surfaceTop.b, 0.9)
-    readonly property color card: Qt.rgba(surface.r, surface.g, surface.b, 0.86)
+    readonly property color cardTop: Qt.rgba(surfaceTop.r, surfaceTop.g, surfaceTop.b, 0.95)
+    readonly property color card: Qt.rgba(surface.r, surface.g, surface.b, 0.93)
     // Cards and buttons: how far a card rises as it appears, and how much a pressed button shrinks.
     readonly property int enterRise: reduceMotion ? 0 : 10
     readonly property int motionEnter: reduceMotion ? 0 : 260

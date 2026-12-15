@@ -66,6 +66,13 @@ Rectangle {
             cache: true
         }
 
+        // Dim the scene a little so the text on top stays easy to read.
+        Rectangle {
+            anchors.fill: parent
+            color: Theme.sceneWash
+            opacity: Theme.sceneWashOpacity
+        }
+
         Loader {
             anchors.fill: parent
             active: backdrop.overlays
