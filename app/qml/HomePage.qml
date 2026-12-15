@@ -25,7 +25,8 @@ Page {
     readonly property int dueCount: MistakeDeck.revision >= 0 ? MistakeDeck.dueCount(StatsStore.today) : 0
     readonly property var deck: MistakeDeck.revision >= 0 ? MistakeDeck.summary(StatsStore.today) : ({})
 
-    readonly property var sectionNames: ["MENTAL MATHS", "PROBABILITY & RISK", "TRADING", "GAMES"]
+    readonly property var sectionNames: ["MENTAL MATHS", "PROBABILITY & RISK", "TRADING",
+                                         "REASONING", "MOCK ASSESSMENTS", "GAMES"]
 
     // Every destination on this tab (see GameCatalog).
     readonly property var games: GameCatalog.games
@@ -39,7 +40,7 @@ Page {
         return GameCatalog.find(key)
     }
 
-    // [{ title, items }]: the four sections.
+    // [{ title, items }] in launcher order.
     function groups() {
         return sectionNames.map(s => ({ title: s, items: games.filter(g => g.section === s) }))
     }
@@ -151,6 +152,13 @@ Page {
             return StatsStore.hasScores("intervals") ? "Best: " + StatsStore.best("intervals").toFixed(0) + " / 1800" : ""
         case "tower":
             return StatsStore.hasScores("tower") ? "Best: " + StatsStore.best("tower").toFixed(0) + " / 1500" : ""
+        case "routes":
+        case "samples":
+        case "logic":
+        case "imc":
+        case "sig":
+        case "drw":
+            return StatsStore.hasScores(key) ? "Best: " + StatsStore.best(key).toFixed(0) + " / 10" : ""
         case "battery":
             return StatsStore.hasScores("battery") ? "Best: " + StatsStore.best("battery").toFixed(0) + " / 500" : ""
         case "arrows":

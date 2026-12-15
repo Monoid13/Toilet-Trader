@@ -237,7 +237,7 @@ SequencePuzzle make(Random& rng, int kind)
     case 27: { // each term is the sum of all the terms before it
         const long long a = rng.uniformInt(1, 6), b = rng.uniformInt(1, 9);
         return fromRecurrence({a, b}, 6, [](const auto& t) { long long sum = 0; for (long long v : t) sum += v; return sum; },
-                              "Each term is the sum of all the terms before it (so from the fourth on, it doubles).", 2);
+                              "From the third term on, add all earlier terms. From the fourth term on, this doubles the previous term.", 2);
     }
     case 28: { // n × 2ⁿ, or n × 3ⁿ
         const long long base = rng.uniformInt(2, 3), start = rng.uniformInt(1, 2);

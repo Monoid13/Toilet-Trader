@@ -3,6 +3,7 @@
 #include "quantcore/betting.hpp"
 #include "quantcore/calendar.hpp"
 #include "quantcore/chain.hpp"
+#include "quantcore/challenge.hpp"
 #include "quantcore/counting.hpp"
 #include "quantcore/drill.hpp"
 #include "quantcore/eighty.hpp"
@@ -45,8 +46,10 @@
 #include <cstring>
 #include <functional>
 #include <iostream>
+#include <numeric>
 #include <optional>
 #include <set>
+#include <sstream>
 #include <string>
 #include <vector>
 
@@ -126,6 +129,9 @@ void testAnswerCheck()
     check(qp::parseNumber("37.5%") == Rational(3, 8), "percentages");
     check(qp::parseNumber("$1,200") == Rational(1200), "currency and thousands separators");
     check(qp::parseNumber("2,598,960") == Rational(2598960), "several separators");
+    check(qp::parseNumber("1,500.5/1,000") == Rational(3001, 2000), "thousands in both parts of a fraction");
+    check(!qp::parseNumber("1234,567"), "oversize leading group");
+    check(!qp::parseNumber("0.1,234"), "no comma after the decimal point");
     check(!qp::parseNumber("1,2").has_value(), "a comma that is not a thousands separator");
     check(qp::parseNumber("7.5\xC2\xB0") == Rational(15, 2), "degree sign");
     check(qp::parseNumber("48 mph") == Rational(48), "trailing unit");
@@ -1773,6 +1779,16 @@ long long testDigitSum(long long v)
 void testSequenceKinds()
 {
     qp::Random rng(2525);
+    // Build a prime list independently of the sequence generator's lookup table.
+    std::vector<long long> primes;
+    for (int x = 2; x <= 100; ++x) {
+        bool prime = true;
+        for (int d = 2; d * d <= x; ++d)
+            if (x % d == 0)
+                prime = false;
+        if (prime)
+            primes.push_back(x);
+    }
     check(qp::sequenceKindCount() == 30, "30 sequence rules");
     for (int kind = 0; kind < qp::sequenceKindCount(); ++kind) {
         bool ok = true, rule = true;
@@ -1785,20 +1801,59 @@ void testSequenceKinds()
                 good = good && std::llabs(s[k]) < 100000 && (k == 0 || s[k] != s[k - 1]);
             rule = rule && !p.rule.empty();
             if (good) {
+                const long long last = s.back(), diff = last - s[n - 2];
+                const long long prevDiff = s[n - 2] - s[n - 3];
                 switch (kind) {
+                case 0: case 10: case 25:
+                    good = p.answer - last == 2 * diff - prevDiff;
+                    break;
+                case 1: case 14: case 19:
+                    good = (p.answer - last) * prevDiff == diff * diff;
+                    break;
+                case 2: good = p.answer == last + s[n - 2]; break;
+                case 3: good = p.answer == 2 * s[n - 2] - s[n - 4]; break;
+                case 4: good = p.answer - last == s[1] - s[0]; break;
+                case 6: {
+                    if (p.rule.find("primes") != std::string::npos) {
+                        auto it = std::find(primes.begin(), primes.end(), diff);
+                        good = it != primes.end() && ++it != primes.end() && p.answer == last + *it;
+                    } else {
+                        good = (p.answer - last) * prevDiff == diff * diff;
+                    }
+                    break;
+                }
+                case 7: good = p.answer == last + s[n - 2] + s[n - 3]; break;
+                case 8: good = (p.answer - 1) == static_cast<long long>(n) * last; break;
+                case 9: good = p.answer * s[n - 4] == s[n - 2] * s[n - 2]; break;
+                case 11: good = p.answer - last == s[n - 2] + s[2] - s[1] - s[0]; break;
                 case 12: good = s[0] != 0 && s[1] % s[0] == 0 && p.answer == s[n - 1] * (s[1] / s[0]); break;
                 case 13: good = s[1] != 0 && s[0] % s[1] == 0 && p.answer * (s[0] / s[1]) == s[n - 1]; break;
+                case 15: {
+                    good = false;
+                    for (std::size_t start = 0; start + n < primes.size(); ++start) {
+                        for (int m : {1, 2}) {
+                            const long long offset = s.front() - m * primes[start];
+                            bool fits = true;
+                            for (std::size_t j = 1; j < n; ++j)
+                                fits = fits && s[j] == m * primes[start + j] + offset;
+                            good = good || (fits && p.answer == m * primes[start + n] + offset);
+                        }
+                    }
+                    break;
+                }
                 case 16: good = p.answer == s[n - 1] * static_cast<long long>(n + 1); break;
                 case 18: good = p.answer == s[n - 1] + testDigitSum(s[n - 1]); break;
                 case 21: good = p.answer == 2 * s[n - 1] + s[n - 2]; break;
+                case 20: good = p.answer == 6 * s[n - 2]; break;
                 case 22: {
                     bool factors = false;
                     for (long long m = 1; m < 50 && !factors; ++m)
-                        factors = m * (m + 1) * (m + 2) == p.answer;
+                        factors = m * (m + 1) * (m + 2) == p.answer && (m - 1) * m * (m + 1) == last;
                     good = factors;
                     break;
                 }
-                case 23: {
+                case 5: case 17: case 23: {
+                    // Shifted powers, sums of successive squares and constant third differences are all at most cubic.
                     std::vector<long long> d(s.begin(), s.end());
                     d.push_back(p.answer);
                     for (int level = 0; level < 4; ++level)
@@ -1818,8 +1873,14 @@ void testSequenceKinds()
                     good = p.answer == sum;
                     break;
                 }
+                case 28: {
+                    // For a(n) = n bⁿ, the characteristic polynomial is (x - b)².
+                    const long long base = s[0] == 2 || s[0] == 8 ? 2 : 3;
+                    good = p.answer == 2 * base * last - base * base * s[n - 2];
+                    break;
+                }
                 case 29: good = p.answer == s[n - 1] + 2 * s[n - 2]; break;
-                default: break;
+                default: good = false; break;
                 }
             }
             ok = ok && good;
@@ -2705,7 +2766,19 @@ std::optional<std::pair<double, double>> statsExpected(const qp::StatsQuestion& 
         if (v == 0) return std::make_pair(2 * p[0] / std::sqrt(p[1]), fine);
         if (v == 1) return std::make_pair((2 * p[0] / p[1]) * (2 * p[0] / p[1]), fine);
         if (v == 2) return std::make_pair(p[1] * p[1] * p[0], fine);
-        if (v == 3) return std::make_pair(100 * std::sqrt(p[0] * (1 - p[0]) / p[1]), fine);
+        if (v == 3) {
+            // Reconstruct the responses. A stated poll percentage must represent a whole number of people.
+            const int respondents = static_cast<int>(p[1]);
+            const int yes = static_cast<int>(std::lround(p[0] * respondents));
+            if (std::abs(yes - p[0] * respondents) > 1e-9)
+                return std::make_pair(-1.0, 0.0);
+            double sum = 0;
+            for (int i = 0; i < respondents; ++i) {
+                const double deviation = (i < yes ? 100.0 : 0.0) - 100 * p[0];
+                sum += deviation * deviation;
+            }
+            return std::make_pair(std::sqrt(sum) / respondents, fine);
+        }
         return std::make_pair((p[1] - p[0] / 2) / (std::sqrt(p[0]) / 2), fine);
     case C::TradingStats:
         if (v == 0 || v == 2) return std::make_pair(16 * p[0], fine);
@@ -2743,6 +2816,13 @@ void testStatsSprint()
                     example = q.text;
                 ok = ok && good;
                 const auto expected = statsExpected(q);
+                if (category == qp::StatsCategory::Sampling && v == 3 && expected) {
+                    const std::string result = " = " + qp::formatStatsNumber(expected->first) + ".";
+                    shown = shown && q.explanation.find("percentage points") != std::string::npos
+                                  && endsWith(q.explanation, result);
+                }
+                if (category == qp::StatsCategory::Sampling && v == 0)
+                    shown = shown && endsWith(q.explanation, q.answer + ".");
                 kinds = kinds && expected.has_value() == std::isfinite(q.value);
                 if (std::isfinite(q.value)) {
                     suffixes = suffixes && q.answer == qp::formatStatsNumber(q.value) + q.suffix;
@@ -5143,7 +5223,12 @@ void testWholeNumbers()
             case K::TwoTermDiophantine:
             case K::CountSolutions: hasNumbers = has(w.params[0]) && has(w.params[1]) && has(w.params[2]); break;
             case K::DifferenceOfSquares: hasNumbers = has(w.params[0]); break;
-            case K::DivisibilityDigit: hasNumbers = has(w.params[2]) && w.prompt.find("\xE2\x96\xA1") != std::string::npos; break;
+            case K::DivisibilityDigit: {
+                const auto blank = w.prompt.find("\xE2\x96\xA1");
+                hasNumbers = has(w.params[2]) && blank != std::string::npos
+                             && (blank == 0) == (w.prompt.find("nonzero") != std::string::npos);
+                break;
+            }
             case K::DivisibleCount: hasNumbers = has(w.params[0]) && has(w.params[1]) && has(w.params[2]); break;
             case K::Remainders: hasNumbers = has(w.params[0]) && has(w.params[1]) && has(w.params[2]) && has(w.params[3]); break;
             default: hasNumbers = has(w.params[0]); break;
@@ -5262,6 +5347,92 @@ void testLookBack()
     check(std::string(qp::lookBackLetter(0)) == "B" && std::string(qp::lookBackLetter(7)) == "H", "look back: letter set");
 }
 
+// Read back the displayed questions so the check covers wording and option labels.
+std::string solveChallenge(const qp::ChallengeQuestion& q)
+{
+    if (q.kind == "Route Count") {
+        int w, h, x, y;
+        char rule[8];
+        if (std::sscanf(q.prompt.c_str(),
+                        "Walk %d steps east and %d north in any order from (0, 0). How many paths %7s (%d, %d)",
+                        &w, &h, rule, &x, &y) != 5)
+            return "";
+        const bool visit = std::string(rule) == "visit";
+        std::function<int(int, int, bool)> walk = [&](int i, int j, bool seen) -> int {
+            seen = seen || (i == x && j == y);
+            if (i == w && j == h)
+                return seen == visit;
+            return (i < w ? walk(i + 1, j, seen) : 0) + (j < h ? walk(i, j + 1, seen) : 0);
+        };
+        return std::to_string(walk(0, 0, false));
+    }
+    if (q.kind == "Sample Space") {
+        int r, b, n, k;
+        if (std::sscanf(q.prompt.c_str(),
+                        "From %d red and %d blue tiles, draw %d uniformly without replacement. What is the probability of exactly %d red?",
+                        &r, &b, &n, &k) != 4)
+            return "";
+        int hit = 0, all = 0;
+        // Enumerate ordered draws of individually numbered tiles.
+        std::function<void(int, int, int)> draw = [&](int depth, int used, int red) {
+            if (depth == n) {
+                ++all;
+                hit += red == k;
+                return;
+            }
+            for (int i = 0; i < r + b; ++i)
+                if (!(used & (1 << i)))
+                    draw(depth + 1, used | (1 << i), red + (i < r));
+        };
+        draw(0, 0, 0);
+        const int g = std::gcd(hit, all);
+        return std::to_string(hit / g) + "/" + std::to_string(all / g);
+    }
+    std::string order = "ABCD", answer;
+    do {
+        std::istringstream input(q.prompt);
+        input.ignore(100, '.');
+        bool valid = true;
+        std::string word, direction;
+        char a, b, dot;
+        int gap, target;
+        for (int i = 0; i < 3; ++i) {
+            if (!(input >> a >> word >> gap >> word >> direction >> b >> dot))
+                return "";
+            const int delta = static_cast<int>(order.find(a)) - static_cast<int>(order.find(b));
+            valid = valid && delta == (direction == "before" ? -gap : gap);
+        }
+        if (!(input >> word >> word >> word >> word >> target) || target < 1 || target > 4)
+            return "";
+        if (valid)
+            answer += order[target - 1];
+    } while (std::next_permutation(order.begin(), order.end()));
+    return answer;
+}
+
+void testChallenges()
+{
+    qp::Random rng(971);
+    for (std::string mode : {"routes", "logic", "samples", "imc", "sig", "drw"}) {
+        bool ok = true;
+        for (int trial = 0; trial < 75; ++trial) {
+            const auto paper = qp::challengePaper(rng, mode);
+            std::set<std::string> prompts;
+            for (const auto& q : paper) {
+                prompts.insert(q.prompt);
+                std::set<std::string> options(q.choices.begin(), q.choices.end());
+                ok = ok && options.size() == 4 && q.choices.size() == 4 && q.correct >= 0 && q.correct < 4
+                     && q.choices[q.correct] == solveChallenge(q) && !q.working.empty();
+            }
+            const bool mixed = mode == "imc" || mode == "sig" || mode == "drw";
+            ok = ok && paper.size() == 10 && prompts.size() == 10;
+            for (std::size_t i = 0; i < paper.size(); ++i)
+                ok = ok && (paper[i].kind != paper.front().kind) == (mixed && i >= 5);
+        }
+        check(ok, mode + ": unique prompts and choices, independent enumeration of answers");
+    }
+}
+
 } // namespace
 
 int main()
@@ -5313,6 +5484,7 @@ int main()
     testWholeNumbers();
     testSwitching();
     testLookBack();
+    testChallenges();
     std::cout << checks - failures << "/" << checks << " checks passed\n";
     return failures == 0 ? 0 : 1;
 }

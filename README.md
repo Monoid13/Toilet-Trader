@@ -3,7 +3,7 @@
 **Quant trader interview practice for your toilet breaks.**
 
 Toilet Trader is a short-session practice app for quant trading interviews and online assessments. It has
-34 games, from mental maths and probability to market making and pattern puzzles, plus a Learning Zone with
+40 games, from mental maths and probability to market making and pattern puzzles, plus a Learning Zone with
 notes on the topics they test. It runs on Android and Windows.
 
 <p align="center">
@@ -116,6 +116,24 @@ the games, grouped into sections. Touch and hold a game for its description and 
     <td align="center"><img src="docs/images/games/poker.png" width="180" alt="Hold'em Lab menu: play, drills, lessons and opening ranges"><br><b>Hold'em Lab</b></td>
   </tr>
 </table>
+
+### Reasoning
+
+- **Route Count:** 10 grid path counting puzzles, including paths that visit or avoid a marked point, in 3 minutes.
+- **Sample Space:** 10 probability questions about draws without replacement in 3 minutes.
+- **Logic Line:** 10 ordering and deduction puzzles in 3 minutes.
+
+### Mock assessments
+
+Each unofficial mock has two five-question rounds on one clock. Toilet Trader supplies the questions and timings.
+At the end, see your score for each round and work through every solution, including questions you skipped.
+
+- **IMC Practice:** 10 grid and ordering puzzles in 2 minutes.
+- **SIG Practice:** 10 probability and counting questions in 4 minutes.
+- **DRW Practice:** 10 mixed deduction and probability questions in 3 minutes.
+
+For general preparation context, see the public resources from [IMC](https://www.imc.com/ap/articles/how-to-prepare-for-an-interview-at-imc),
+[SIG](https://careers.sig.com/jobs/11194) and [DRW](https://www.drw.com/updates/insights/the-journey-of-a-quantitative-trading-analyst-at-drw).
 
 ### Games
 

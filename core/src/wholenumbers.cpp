@@ -214,7 +214,8 @@ WholePuzzle divisibilityDigit(Random& rng)
         text.replace(text.size() - 1 - static_cast<std::size_t>(pos), 1, kBlank);
         WholePuzzle p;
         p.params = {base, pos, divisor};
-        p.prompt = text + " is divisible by " + str(divisor) + ". What is the missing digit?";
+        p.prompt = text + " is divisible by " + str(divisor) + ". What is the missing "
+                   + (pos == digits - 1 ? "nonzero " : "") + "digit?";
         p.answer = answer;
         p.working = str(base + answer * pow10) + " = " + str(divisor) + " " + kTimes + " " + str((base + answer * pow10) / divisor)
                     + ", and no other digit works";
