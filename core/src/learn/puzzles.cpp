@@ -46,6 +46,48 @@ LearnModule learnModulePuzzles()
     });
 
     m.lessons.push_back(Lesson{
+        "puzzle-order", "Ordering from relative positions",
+        "Turn finishing gaps into a line and read off positions or neighbours.", 3,
+        {
+            para("Give one runner a temporary position of zero. A runner two places before that person gets −2. "
+                 "One place after gets +1. Connect each new clue through a runner already on the line."),
+            formula("Finishing position = offset − smallest offset + 1"),
+            tip("For four runners without ties, the offsets must cover four consecutive integers. Check every "
+                "clue against your finished line."),
+        },
+        {
+            {"puzzle-order-e1", "Find the leader", "A, B, C and D finish without ties. A is two places before B. C is immediately after A. D is immediately before A. Who wins?",
+             "Set A to 0. Then B is +2, C is +1 and D is −1. Reading from the lowest offset gives D, A, C, B.", "D"},
+            {"puzzle-order-e2", "Find a position", "Four runners finish without ties. B is one place before C. D is two places after B. A is immediately after D. Where does D finish?",
+             "Set B to 0. C is +1, D is +2 and A is +3. B takes first place, so D takes third.", "3"},
+        },
+        {"Two places before means a difference of two positions, with just one runner in between."},
+        {"logic"},
+    });
+
+    m.lessons.push_back(Lesson{
+        "puzzle-trace", "Tracing a conditional loop",
+        "Track one update at a time and spot repeating states.", 3,
+        {
+            para("Write the initial value in row zero. For each repetition, test the current value, apply one "
+                 "branch and put the result in the next row."),
+            heading("Check the boundary"),
+            para("With a rule such as ‘below 10’, a value of exactly 10 takes the other branch. If the rule "
+                 "says ‘at most 10’, equality belongs to the first branch."),
+            tip("If the same value returns and the update rule depends only on that value, the following steps "
+                "repeat. Skip whole cycles and trace just the remaining steps."),
+        },
+        {
+            {"puzzle-trace-e1", "Recheck parity", "Start at 6. Repeat three times. Halve an even value, otherwise double it and add 2. Where do you finish?",
+             "6 → 3 → 8 → 4. The second update produces 8, so the third update halves it.", "4"},
+            {"puzzle-trace-e2", "Equality and a cycle", "Start at 10. If below 10, add 2. Otherwise subtract 4. What is the value after 20 updates?",
+             "10 → 6 → 8 → 10. Six complete cycles use 18 updates. Two more updates leave 8.", "8"},
+        },
+        {"The starting value is row zero. Count arrows to check the number of updates."},
+        {"trace"},
+    });
+
+    m.lessons.push_back(Lesson{
         "puzzle-logic", "Classic brainteasers",
         "Small cases, invariants, symmetry and information.", 7,
         {

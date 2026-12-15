@@ -46,7 +46,7 @@ LearnModule learnModuleMental()
             "The ×11 carry: 87 × 11 = 8|15|7 → 957, not 8,157.",
             "Subtracting b instead of b²: 48 × 52 is 2,500 − 4, not 2,500 − 2.",
         },
-        {"zetamac", "eighty", "chain"},
+        {"zetamac", "eighty", "chain", "maths"},
     });
 
     m.lessons.push_back(Lesson{
@@ -190,7 +190,7 @@ LearnModule learnModuleMental()
             "Stopping at the first rule that fits four terms: check it against every term.",
             "Missing two sequences interleaved.",
         },
-        {"sequences", "sequences-hard"},
+        {"sequences", "sequences-hard", "pattern"},
     });
 
     return m;

@@ -205,15 +205,11 @@ Page {
         }
         ScoreSection {
             title: "Reasoning"
-            entries: [{ key: "routes", name: "Route Count", color: Theme.blue },
-                      { key: "samples", name: "Sample Space", color: Theme.accent },
-                      { key: "logic", name: "Logic Line", color: Theme.orange }]
+            entries: GameCatalog.scoreEntries("REASONING")
         }
         ScoreSection {
             title: "Mock assessments"
-            entries: [{ key: "imc", name: "IMC Practice", color: Theme.blue },
-                      { key: "sig", name: "SIG Practice", color: Theme.accent },
-                      { key: "drw", name: "DRW Practice", color: Theme.orange }]
+            entries: GameCatalog.scoreEntries("MOCK ASSESSMENTS")
         }
         ScoreSection {
             title: "Battery"

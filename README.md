@@ -3,7 +3,7 @@
 **Quant trader interview practice for your toilet breaks.**
 
 Toilet Trader is a short-session practice app for quant trading interviews and online assessments. It has
-40 games, from mental maths and probability to market making and pattern puzzles, plus a Learning Zone with
+56 games, from mental maths and probability to market making and pattern puzzles, plus a Learning Zone with
 notes on the topics they test. It runs on Android and Windows.
 
 <p align="center">
@@ -122,18 +122,80 @@ the games, grouped into sections. Touch and hold a game for its description and 
 - **Route Count:** 10 grid path counting puzzles, including paths that visit or avoid a marked point, in 3 minutes.
 - **Sample Space:** 10 probability questions about draws without replacement in 3 minutes.
 - **Logic Line:** 10 ordering and deduction puzzles in 3 minutes.
+- **Exact Maths:** 10 calculations with products and percentages in 3 minutes.
+- **Number Pattern:** 10 alternating and interleaved sequences in 3 minutes.
+- **Data Shift:** 10 questions updating a mean after a correction in 3 minutes.
+- **Code Trace:** 10 loop-tracing questions finding the final value in 3 minutes.
+
+<table align="center">
+  <tr>
+    <td align="center"><img src="docs/images/games/routes.png" width="180" alt="Route Count question screen"><br><b>Route Count</b></td>
+    <td align="center"><img src="docs/images/games/samples.png" width="180" alt="Sample Space question screen"><br><b>Sample Space</b></td>
+    <td align="center"><img src="docs/images/games/logic.png" width="180" alt="Logic Line question screen"><br><b>Logic Line</b></td>
+    <td align="center"><img src="docs/images/games/maths.png" width="180" alt="Exact Maths question screen"><br><b>Exact Maths</b></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/images/games/pattern.png" width="180" alt="Number Pattern question screen"><br><b>Number Pattern</b></td>
+    <td align="center"><img src="docs/images/games/shift.png" width="180" alt="Data Shift question screen"><br><b>Data Shift</b></td>
+    <td align="center"><img src="docs/images/games/trace.png" width="180" alt="Code Trace question screen"><br><b>Code Trace</b></td>
+  </tr>
+</table>
 
 ### Mock assessments
 
-Each unofficial mock has two five-question rounds on one clock. Toilet Trader supplies the questions and timings.
-At the end, see your score for each round and work through every solution, including questions you skipped.
+Each unofficial mock has two five-question rounds on one clock. Review your score for each round and
+work through every solution, including skipped questions. The exercises, topic pairings and scoring are
+original. The links below distinguish published screening topics from broader interview or role descriptions.
+Actual formats vary by role and location. Scores do not predict a hiring result.
 
-- **IMC Practice:** 10 grid and ordering puzzles in 2 minutes.
-- **SIG Practice:** 10 probability and counting questions in 4 minutes.
-- **DRW Practice:** 10 mixed deduction and probability questions in 3 minutes.
+| Firm and source | What the firm describes | Practice rounds | Time |
+| --- | --- | --- | ---: |
+| [IMC](https://www.imc.com/ap/articles/how-to-prepare-for-an-interview-at-imc) | Graduate online assessment and quantitative problem solving | Route Count · Logic Line | 2 min |
+| [SIG](https://careers.sig.com/jobs/11194?lang=en-us) | Sydney internship screening for quantitative problem solving | Sample Space · Route Count | 4 min |
+| [DRW](https://www.drw.com/work-at-drw/graduates) | Graduate challenge covering logic and probability | Logic Line · Sample Space | 3 min |
+| [Optiver](https://www.optiver.com/join-us/careers-in-focus/getting-hired/optiver-us-campus-recruiting-qa/) | Campus recruiting guidance and quantitative aptitude | Sample Space · Exact Maths | 2 min |
+| [Jane Street](https://www.janestreet.com/trading-interviews/) | Trading interviews covering probability and problem solving | Sample Space · Logic Line | 4 min |
+| [Citadel Securities](https://www.citadelsecurities.com/careers/career-perspectives/quantitative-trading-interview-process/) | First-round quantitative interview covering probability and statistics | Sample Space · Data Shift | 5 min |
+| [Hudson River Trading (HRT)](https://www.hudsonrivertrading.com/student-opportunities/) | Technical coding screen and algorithm development | Code Trace · Logic Line | 4 min |
+| [Jump Trading](https://www.jumptrading.com/fellowship-program) | Mathematics and statistics research interests only | Code Trace · Route Count | 4 min |
+| [Two Sigma](https://www.twosigma.com/interviewing-for-quantitative-research-modeling/) | Research interviews covering data analysis and statistics | Data Shift · Sample Space | 4 min |
+| [Akuna Capital](https://akunacapital.com/careers/job/7773141/junior-trader/?gh_jid=7773141) | Junior trader role requiring numerical fluency | Number Pattern · Exact Maths | 2 min |
+| [Flow Traders](https://www.flowtraders.com/careers/graduates) | Graduate numerical test covering mental maths and sequences | Exact Maths · Number Pattern | 80 sec |
+| [Maven Securities](https://www.mavensecurities.com/emerging-talent/) | Numerical and probability assessments | Exact Maths · Sample Space | 3 min |
+| [XTX Markets](https://www.xtxmarkets.com/careers/) | Quantitative research role involving statistical models | Data Shift · Code Trace | 5 min |
+| [Five Rings](https://fiverings.com/positions/) | Research internships involving statistical analysis and software | Code Trace · Data Shift | 3 min |
+| [D. E. Shaw](https://www.deshaw.com/careers/interviewing-guide) | Technical interviews covering maths and computer science | Logic Line · Code Trace | 5 min |
 
-For general preparation context, see the public resources from [IMC](https://www.imc.com/ap/articles/how-to-prepare-for-an-interview-at-imc),
-[SIG](https://careers.sig.com/jobs/11194) and [DRW](https://www.drw.com/updates/insights/the-journey-of-a-quantitative-trading-analyst-at-drw).
+A [Flow Traders graduate posting](https://www.flowtraders.com/careers/job-description/8094581) describes 75 questions
+in 10 minutes. The shorter mock uses that average pace of eight seconds per question. Other timers are practice
+targets. No mock has been calibrated against an employer's difficulty or pass mark.
+
+<table align="center">
+  <tr>
+    <td align="center"><img src="docs/images/games/imc.png" width="180" alt="IMC question screen"><br><b>IMC</b></td>
+    <td align="center"><img src="docs/images/games/sig.png" width="180" alt="SIG question screen"><br><b>SIG</b></td>
+    <td align="center"><img src="docs/images/games/drw.png" width="180" alt="DRW question screen"><br><b>DRW</b></td>
+    <td align="center"><img src="docs/images/games/optiver.png" width="180" alt="Optiver question screen"><br><b>Optiver</b></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/images/games/jane.png" width="180" alt="Jane Street question screen"><br><b>Jane Street</b></td>
+    <td align="center"><img src="docs/images/games/citadel.png" width="180" alt="Citadel Securities question screen"><br><b>Citadel Securities</b></td>
+    <td align="center"><img src="docs/images/games/hrt.png" width="180" alt="HRT question screen"><br><b>HRT</b></td>
+    <td align="center"><img src="docs/images/games/jump.png" width="180" alt="Jump Trading question screen"><br><b>Jump Trading</b></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/images/games/twosigma.png" width="180" alt="Two Sigma question screen"><br><b>Two Sigma</b></td>
+    <td align="center"><img src="docs/images/games/akuna.png" width="180" alt="Akuna Capital question screen"><br><b>Akuna Capital</b></td>
+    <td align="center"><img src="docs/images/games/flow.png" width="180" alt="Flow Traders question screen"><br><b>Flow Traders</b></td>
+    <td align="center"><img src="docs/images/games/maven.png" width="180" alt="Maven Securities question screen"><br><b>Maven Securities</b></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/images/games/xtx.png" width="180" alt="XTX Markets question screen"><br><b>XTX Markets</b></td>
+    <td align="center"><img src="docs/images/games/fiverings.png" width="180" alt="Five Rings question screen"><br><b>Five Rings</b></td>
+    <td align="center"><img src="docs/images/games/deshaw.png" width="180" alt="D. E. Shaw question screen"><br><b>D. E. Shaw</b></td>
+    <td align="center"><img src="docs/images/games/result.png" width="180" alt="Round review showing scores and worked answers"><br><b>Round review</b></td>
+  </tr>
+</table>
 
 ### Games
 
@@ -167,9 +229,9 @@ For general preparation context, see the public resources from [IMC](https://www
 
 ## Learn
 
-The **Learn** tab holds 11 modules and 45 short lessons on the topics that trading interviews test, from
-mental maths and probability to markets, options and puzzles. Each lesson has the key ideas, worked examples (the answers
-stay folded until you open them) and common traps. **Practise this** buttons open the games that drill the topic.
+The **Learn** tab holds 11 modules, 48 short lessons and 184 worked examples. Topics include mental maths,
+probability, correcting a mean, ordering from clues and tracing conditional loops. Each lesson covers key ideas
+and common traps. Answers stay folded until you open them. **Practise this** buttons open the games that drill the topic.
 Mark a lesson as read to track your progress. There are no quizzes: the games are the practice.
 
 ## Study

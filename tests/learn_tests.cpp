@@ -199,8 +199,8 @@ void testStructure()
             check(qp::findLessonModule(lesson.id) == &module, "findLessonModule " + lesson.id);
         }
     }
-    check(lessons == 45, "45 lessons (README quotes it), found " + std::to_string(lessons));
-    check(examples == 177, "177 worked examples (README quotes it), found " + std::to_string(examples));
+    check(lessons == 48, "48 lessons (README quotes it), found " + std::to_string(lessons));
+    check(examples == 184, "184 worked examples (README quotes it), found " + std::to_string(examples));
     check(qp::findLesson("nope") == nullptr && qp::findLessonModule("nope") == nullptr, "unknown lesson");
     const auto order = qp::learnLessonIds();
     check(order.size() == lessons && order.front() == "start-process" && order.back() == "puzzle-integers",
@@ -772,6 +772,29 @@ int main()
     testTextHygiene();
     testSearch();
     testWorkedAnswers();
+    // Recompute each correction from the original total.
+    expectShown("stats-update-e1", std::to_string((6 * 20 - 13 + 31) / 6));
+    expectShown("stats-update-e2", std::to_string((6 * 20 + 34) / 7));
+    expectShown("stats-update-e3", std::to_string((6 * 20 - 30) / 5));
+    std::string order = "ABCD", leaders, positions;
+    do {
+        const auto a = order.find('A'), b = order.find('B'), c = order.find('C'), d = order.find('D');
+        if (a + 2 == b && a + 1 == c && d + 1 == a)
+            leaders += order.front();
+        if (b + 1 == c && b + 2 == d && d + 1 == a)
+            positions += std::to_string(d + 1);
+    } while (std::next_permutation(order.begin(), order.end()));
+    check(leaders.size() == 1 && positions.size() == 1, "unique orders for the two position examples");
+    expectShown("puzzle-order-e1", leaders);
+    expectShown("puzzle-order-e2", positions);
+    int x = 6;
+    for (int i = 0; i < 3; ++i)
+        x = x % 2 ? 2 * x + 2 : x / 2;
+    expectShown("puzzle-trace-e1", std::to_string(x));
+    x = 10;
+    for (int i = 0; i < 20; ++i)
+        x += x < 10 ? 2 : -4;
+    expectShown("puzzle-trace-e2", std::to_string(x));
     std::cout << checks << " checks, " << failures << " failures\n";
     return failures == 0 ? 0 : 1;
 }

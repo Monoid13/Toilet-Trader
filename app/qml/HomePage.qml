@@ -66,6 +66,9 @@ Page {
 
     // The stat line shown in a game's sheet. Callers read the stores' revisions so the text follows new scores.
     function statFor(key) {
+        const game = findGame(key)
+        if (game && game.page === "ChallengePage")
+            return StatsStore.hasScores(key) ? "Best: " + StatsStore.best(key).toFixed(0) + " / 10" : ""
         switch (key) {
         case "daily": {
             const d = StatsStore.dailySummary(StatsStore.today)
@@ -152,13 +155,6 @@ Page {
             return StatsStore.hasScores("intervals") ? "Best: " + StatsStore.best("intervals").toFixed(0) + " / 1800" : ""
         case "tower":
             return StatsStore.hasScores("tower") ? "Best: " + StatsStore.best("tower").toFixed(0) + " / 1500" : ""
-        case "routes":
-        case "samples":
-        case "logic":
-        case "imc":
-        case "sig":
-        case "drw":
-            return StatsStore.hasScores(key) ? "Best: " + StatsStore.best(key).toFixed(0) + " / 10" : ""
         case "battery":
             return StatsStore.hasScores("battery") ? "Best: " + StatsStore.best("battery").toFixed(0) + " / 500" : ""
         case "arrows":
@@ -273,7 +269,7 @@ Page {
             }
             Label {
                 width: parent.width
-                text: cell.modelData.name
+                text: cell.modelData.shortName || cell.modelData.name
                 color: Theme.text
                 // A thin dark outline keeps the label clear over the bright parts of the background scene.
                 style: Text.Outline

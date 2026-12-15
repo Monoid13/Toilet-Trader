@@ -4,6 +4,18 @@ import QtQuick
 // Every game and destination on the Practice tab, in launcher order. `section` is empty for the two at the top
 // (they have their own cards). `statsKeys` are the StatsStore keys a game records its scores under.
 QtObject {
+    function mock(key, firm, glyph, tint, seconds, first, second) {
+        return { key: key, name: firm + " Practice", shortName: firm, glyph: glyph, tint: tint,
+                 section: "MOCK ASSESSMENTS", tag: "MOCK", page: "ChallengePage", props: { mode: key },
+                 keywords: "online assessment " + first + " " + second, statsKeys: [key], seconds: seconds,
+                 subtitle: "Unofficial practice. Five " + first + " questions, then five " + second
+                           + " questions. Total time " + Theme.clock(seconds) + "." }
+    }
+
+    function scoreEntries(section) {
+        return games.filter(g => g.section === section).map(g => ({ key: g.key, name: g.name, color: g.tint }))
+    }
+
     readonly property var games: [
         { key: "daily", name: "Daily Workout", glyph: "☀", tint: Theme.accent, section: "", tag: "DAILY",
           page: "DailyPage", keywords: "streak today",
@@ -144,18 +156,33 @@ QtObject {
           tag: "DEDUCTION", page: "ChallengePage", props: { mode: "logic" }, keywords: "ordering clues positions",
           statsKeys: ["logic"],
           subtitle: "Use the clues to work out the order. Ten logic puzzles in 3 minutes." },
-        { key: "imc", name: "IMC Practice", glyph: "IMC", tint: Theme.blue, section: "MOCK ASSESSMENTS",
-          tag: "MOCK", page: "ChallengePage", props: { mode: "imc" }, keywords: "online assessment speed reasoning",
-          statsKeys: ["imc"],
-          subtitle: "Unofficial speed round. Solve ten grid and ordering puzzles in 2 minutes." },
-        { key: "sig", name: "SIG Practice", glyph: "SIG", tint: Theme.accent, section: "MOCK ASSESSMENTS",
-          tag: "MOCK", page: "ChallengePage", props: { mode: "sig" }, keywords: "online assessment Susquehanna probability",
-          statsKeys: ["sig"],
-          subtitle: "Unofficial probability and counting round. Ten questions in 4 minutes." },
-        { key: "drw", name: "DRW Practice", glyph: "DRW", tint: Theme.orange, section: "MOCK ASSESSMENTS",
-          tag: "MOCK", page: "ChallengePage", props: { mode: "drw" }, keywords: "online assessment reasoning probability",
-          statsKeys: ["drw"],
-          subtitle: "Unofficial mixed round. Switch between deduction and probability for ten questions in 3 minutes." },
+        { key: "maths", name: "Exact Maths", glyph: "×+", tint: Theme.accent, section: "REASONING",
+          tag: "SPEED", page: "ChallengePage", props: { mode: "maths" }, keywords: "mental arithmetic",
+          statsKeys: ["maths"], subtitle: "Use multiplication and percentages. Ten calculations in 3 minutes." },
+        { key: "pattern", name: "Number Pattern", glyph: "+?", tint: Theme.blue, section: "REASONING",
+          tag: "PATTERNS", page: "ChallengePage", props: { mode: "pattern" }, keywords: "alternating sequence",
+          statsKeys: ["pattern"], subtitle: "Spot alternating steps and interleaved sequences. Ten puzzles in 3 minutes." },
+        { key: "shift", name: "Data Shift", glyph: "μ", tint: Theme.orange, section: "REASONING",
+          tag: "DATA", page: "ChallengePage", props: { mode: "shift" }, keywords: "mean average correction",
+          statsKeys: ["shift"], subtitle: "Update the mean after a correction. Ten questions in 3 minutes." },
+        { key: "trace", name: "Code Trace", glyph: "{ }", tint: Theme.accent, section: "REASONING",
+          tag: "CODE", page: "ChallengePage", props: { mode: "trace" }, keywords: "loops parity algorithms",
+          statsKeys: ["trace"], subtitle: "Follow a loop and find the final value. Ten questions in 3 minutes." },
+        mock("imc", "IMC", "IMC", Theme.blue, 120, "Route Count", "Logic Line"),
+        mock("sig", "SIG", "SIG", Theme.accent, 240, "Sample Space", "Route Count"),
+        mock("drw", "DRW", "DRW", Theme.orange, 180, "Logic Line", "Sample Space"),
+        mock("optiver", "Optiver", "Opt", Theme.blue, 120, "Sample Space", "Exact Maths"),
+        mock("jane", "Jane Street", "JS", Theme.accent, 240, "Sample Space", "Logic Line"),
+        mock("citadel", "Citadel Securities", "CS", Theme.orange, 300, "Sample Space", "Data Shift"),
+        mock("hrt", "HRT", "HRT", Theme.blue, 240, "Code Trace", "Logic Line"),
+        mock("jump", "Jump Trading", "JT", Theme.accent, 240, "Code Trace", "Route Count"),
+        mock("twosigma", "Two Sigma", "2σ", Theme.orange, 240, "Data Shift", "Sample Space"),
+        mock("akuna", "Akuna Capital", "AC", Theme.blue, 120, "Number Pattern", "Exact Maths"),
+        mock("flow", "Flow Traders", "FT", Theme.accent, 80, "Exact Maths", "Number Pattern"),
+        mock("maven", "Maven Securities", "MS", Theme.orange, 180, "Exact Maths", "Sample Space"),
+        mock("xtx", "XTX Markets", "XTX", Theme.blue, 300, "Data Shift", "Code Trace"),
+        mock("fiverings", "Five Rings", "5R", Theme.accent, 180, "Code Trace", "Data Shift"),
+        mock("deshaw", "D. E. Shaw", "DE", Theme.orange, 300, "Logic Line", "Code Trace"),
         { key: "memory", name: "Memory", glyph: "▦", tint: Theme.orange, section: "GAMES", tag: "ASSESSMENT",
           page: "MemoryPage", keywords: "grid digits",
           statsKeys: ["memory-grid", "memory-digits"],

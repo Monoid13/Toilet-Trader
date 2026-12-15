@@ -5350,15 +5350,111 @@ void testLookBack()
 // Read back the displayed questions so the check covers wording and option labels.
 std::string solveChallenge(const qp::ChallengeQuestion& q)
 {
+    if (q.kind == "Exact Maths") {
+        std::istringstream input(q.prompt);
+        int a, b, delta;
+        if (std::sscanf(q.prompt.c_str(), "%d%% of %d, plus %d", &a, &b, &delta) == 3) {
+            const int hundredths = a * b + 100 * delta;
+            return hundredths % 100 == 0 ? std::to_string(hundredths / 100) : "";
+        }
+        std::string times, sign;
+        if (!(input >> a >> times >> b >> sign >> delta) || times != "×" || (sign != "+" && sign != "−"))
+            return "";
+        int result = sign == "+" ? delta : -delta;
+        for (int i = 0; i < b; ++i)
+            result += a;
+        return std::to_string(result);
+    }
+    if (q.kind == "Number Pattern") {
+        // Each parity subsequence should independently be an arithmetic progression.
+        std::istringstream input(q.prompt);
+        input.ignore(100, '\n');
+        std::vector<int> values;
+        int value;
+        while (input >> value) {
+            values.push_back(value);
+            input.ignore(1);
+        }
+        const auto n = values.size();
+        if (q.prompt.find("Odd and even positions") == 0) {
+            if (n != 6 && n != 7)
+                return "";
+            for (std::size_t i = 4; i < n; ++i)
+                if (2 * values[i - 2] != values[i - 4] + values[i])
+                    return "";
+            return std::to_string(2 * values[n - 2] - values[n - 4]);
+        }
+        if (n != 5 && n != 6)
+            return "";
+        const int step = values[2] - values[0];
+        for (std::size_t i = 3; i < n; ++i)
+            if (values[i] - values[i - 2] != step)
+                return "";
+        return std::to_string(values[n - 2] + step);
+    }
+    if (q.kind == "Code Trace") {
+        int start, n, add;
+        int threshold, sub;
+        if (std::sscanf(q.prompt.c_str(), "Start at %d. Repeat %d times: if below %d, add %d. Otherwise subtract %d.",
+                        &start, &n, &threshold, &add, &sub) == 5) {
+            // The threshold rule is addition modulo (add + sub) on [threshold - sub, threshold + add).
+            const int low = threshold - sub;
+            if (start < low || start >= threshold + add)
+                return "";
+            return std::to_string(low + (start - low + n * add) % (add + sub));
+        }
+        std::istringstream input(q.prompt);
+        input.ignore(40, '=');
+        if (!(input >> start))
+            return "";
+        input.ignore(20, '.');
+        std::string repeat;
+        if (!(input >> repeat >> n) || repeat != "Repeat")
+            return "";
+        input.ignore(100, '+');
+        if (!(input >> add))
+            return "";
+        // Search backwards from every offered result through both inverse branches.
+        std::function<bool(int, int)> reachesStart = [&](int value, int remaining) {
+            if (remaining == 0)
+                return value == start;
+            return reachesStart(2 * value, remaining - 1)
+                   || (value > add && (value - add) % 4 == 2 && reachesStart((value - add) / 2, remaining - 1));
+        };
+        std::string match;
+        for (const auto& choice : q.choices)
+            if (reachesStart(std::stoi(choice), n))
+                match += choice;
+        return match;
+    }
+    if (q.kind == "Data Shift") {
+        int n, average, oldValue, newValue;
+        if (std::sscanf(q.prompt.c_str(), "The mean of %d readings is %d. An extra reading of %d was omitted.",
+                        &n, &average, &newValue) == 3) {
+            const int sum = n * average + newValue;
+            return sum % (n + 1) == 0 ? std::to_string(sum / (n + 1)) : "";
+        }
+        if (std::sscanf(q.prompt.c_str(),
+                        "The mean of %d readings is %d. One reading was recorded as %d but should be %d.",
+                        &n, &average, &oldValue, &newValue) != 4)
+            return "";
+        const int sum = average * n - oldValue + newValue;
+        return sum % n == 0 ? std::to_string(sum / n) : "";
+    }
     if (q.kind == "Route Count") {
         int w, h, x, y;
         char rule[8];
-        if (std::sscanf(q.prompt.c_str(),
-                        "Walk %d steps east and %d north in any order from (0, 0). How many paths %7s (%d, %d)",
-                        &w, &h, rule, &x, &y) != 5)
+        const auto question = q.prompt.find("How many paths");
+        if (question == std::string::npos
+            || std::sscanf(q.prompt.c_str(), "Walk %d steps east and %d north", &w, &h) != 2
+            || std::sscanf(q.prompt.c_str() + question, "How many paths %7s (%d, %d)", rule, &x, &y) != 3)
             return "";
         const bool visit = std::string(rule) == "visit";
+        const bool startEast = q.prompt.find("Start east.") != std::string::npos;
+        const bool startNorth = q.prompt.find("Start north.") != std::string::npos;
         std::function<int(int, int, bool)> walk = [&](int i, int j, bool seen) -> int {
+            if ((i == 1 && j == 0 && startNorth) || (i == 0 && j == 1 && startEast))
+                return 0;
             seen = seen || (i == x && j == y);
             if (i == w && j == h)
                 return seen == visit;
@@ -5368,16 +5464,20 @@ std::string solveChallenge(const qp::ChallengeQuestion& q)
     }
     if (q.kind == "Sample Space") {
         int r, b, n, k;
-        if (std::sscanf(q.prompt.c_str(),
-                        "From %d red and %d blue tiles, draw %d uniformly without replacement. What is the probability of exactly %d red?",
-                        &r, &b, &n, &k) != 4)
+        const auto threshold = q.prompt.find_last_of("0123456789");
+        if (threshold == std::string::npos
+            || std::sscanf(q.prompt.c_str(), "From %d red and %d blue tiles, draw %d", &r, &b, &n) != 3)
             return "";
+        k = q.prompt[threshold] - '0';
+        const bool least = q.prompt.find("at least") != std::string::npos;
+        const bool most = q.prompt.find("at most") != std::string::npos;
+        const bool exclude = q.prompt.find("anything except") != std::string::npos;
         int hit = 0, all = 0;
         // Enumerate ordered draws of individually numbered tiles.
         std::function<void(int, int, int)> draw = [&](int depth, int used, int red) {
             if (depth == n) {
                 ++all;
-                hit += red == k;
+                hit += least ? red >= k : most ? red <= k : exclude ? red != k : red == k;
                 return;
             }
             for (int i = 0; i < r + b; ++i)
@@ -5402,10 +5502,21 @@ std::string solveChallenge(const qp::ChallengeQuestion& q)
             const int delta = static_cast<int>(order.find(a)) - static_cast<int>(order.find(b));
             valid = valid && delta == (direction == "before" ? -gap : gap);
         }
-        if (!(input >> word >> word >> word >> word >> target) || target < 1 || target > 4)
-            return "";
-        if (valid)
+        if (!valid)
+            continue;
+        std::string question;
+        std::getline(input, question);
+        char runner;
+        if (std::sscanf(question.c_str(), " What is the finishing position of %c", &runner) == 1)
+            answer += std::to_string(order.find(runner) + 1);
+        else if (std::sscanf(question.c_str(), " Who finishes immediately before %c", &runner) == 1)
+            answer += order.at(order.find(runner) - 1);
+        else if (std::sscanf(question.c_str(), " Who finishes immediately after %c", &runner) == 1)
+            answer += order.at(order.find(runner) + 1);
+        else if (std::sscanf(question.c_str(), " Who finishes in position %d", &target) == 1 && target >= 1 && target <= 4)
             answer += order[target - 1];
+        else
+            return "";
     } while (std::next_permutation(order.begin(), order.end()));
     return answer;
 }
@@ -5413,7 +5524,11 @@ std::string solveChallenge(const qp::ChallengeQuestion& q)
 void testChallenges()
 {
     qp::Random rng(971);
-    for (std::string mode : {"routes", "logic", "samples", "imc", "sig", "drw"}) {
+    const std::set<std::string> single{"routes", "logic", "samples", "maths", "pattern", "trace", "shift"};
+    std::set<std::string> mixes;
+    for (std::string mode : {"routes", "logic", "samples", "maths", "pattern", "trace", "shift",
+                             "imc", "sig", "drw", "optiver", "jane", "citadel", "hrt", "jump", "twosigma",
+                             "akuna", "flow", "maven", "xtx", "fiverings", "deshaw"}) {
         bool ok = true;
         for (int trial = 0; trial < 75; ++trial) {
             const auto paper = qp::challengePaper(rng, mode);
@@ -5424,10 +5539,13 @@ void testChallenges()
                 ok = ok && options.size() == 4 && q.choices.size() == 4 && q.correct >= 0 && q.correct < 4
                      && q.choices[q.correct] == solveChallenge(q) && !q.working.empty();
             }
-            const bool mixed = mode == "imc" || mode == "sig" || mode == "drw";
+            const bool mixed = single.count(mode) == 0;
             ok = ok && paper.size() == 10 && prompts.size() == 10;
+            if (trial == 0 && mixed && !paper.empty())
+                ok = ok && mixes.insert(paper.front().kind + "/" + paper.back().kind).second;
             for (std::size_t i = 0; i < paper.size(); ++i)
-                ok = ok && (paper[i].kind != paper.front().kind) == (mixed && i >= 5);
+                ok = ok && (paper[i].kind != paper.front().kind) == (mixed && i >= 5)
+                     && paper[i].kind == (i < 5 ? paper.front().kind : paper.back().kind);
         }
         check(ok, mode + ": unique prompts and choices, independent enumeration of answers");
     }

@@ -13,6 +13,31 @@ LearnModule learnModuleStats()
     m.summary = "Variance, the common distributions, the normal curve, correlation and scaling with √time.";
 
     m.lessons.push_back(Lesson{
+        "stats-update", "Correcting a mean",
+        "Recover a total, then decide whether the number of observations changes.", 3,
+        {
+            para("A mean spreads a total evenly across a group. To repair a mean, undo that division first."),
+            formula("Total = mean × count"),
+            heading("What changed?"),
+            bullets("Replacement. Subtract the old reading and add the corrected one. Keep the count.\n"
+                    "Omission. Add the missing reading and increase the count by one.\n"
+                    "Duplicate. Remove one copy of the reading and reduce the count by one."),
+            tip("Check the direction. Adding a reading above the old mean must raise the mean, but the new mean "
+                "still lies below that reading."),
+        },
+        {
+            {"stats-update-e1", "A transposed number", "Six readings average 20. One was entered as 13 instead of 31. What is the corrected mean?",
+             "The total was 120. Replacing 13 with 31 adds 18. Divide 138 by the same six readings.", "23"},
+            {"stats-update-e2", "An omitted reading", "Six readings average 20. A seventh reading of 34 was left out. What is the new mean?",
+             "The total rises from 120 to 154. There are now seven readings, so the mean is 154 ÷ 7.", "22"},
+            {"stats-update-e3", "A duplicate reading", "Six entries average 20. One is an extra copy of 30. What is the mean after deleting that copy?",
+             "Remove 30 from 120 and divide the remaining 90 by five.", "18"},
+        },
+        {"A replacement changes the total but keeps the original count."},
+        {"shift"},
+    });
+
+    m.lessons.push_back(Lesson{
         "stats-variance", "Variance and standard deviation",
         "How spread behaves when you scale, add and average.", 7,
         {
