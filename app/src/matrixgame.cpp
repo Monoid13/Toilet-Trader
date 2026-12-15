@@ -111,7 +111,7 @@ void MatrixGame::record(Verdict verdict, int given)
 QVariantList MatrixGame::breakdown() const
 {
     QVariantList list;
-    for (int tier = 1; tier <= 3; ++tier) {
+    for (int tier = 1; tier <= 4; ++tier) {
         int right = 0, wrongCount = 0, skippedCount = 0, total = 0;
         for (std::size_t i = 0; i < paper_.size(); ++i) {
             if (paper_[i].tier != tier)

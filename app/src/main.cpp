@@ -18,7 +18,7 @@ int main(int argc, char* argv[])
 
     // Bundle the font so symbols (card suits, ⌫, ★, ✎ ...) render on every phone. Android's default
     // fonts lack many of them and would show empty boxes.
-    for (const char* file : {"DejaVuSans.ttf", "DejaVuSans-Bold.ttf"})
+    for (const char* file : {"DejaVuSans.ttf", "DejaVuSans-Bold.ttf", "DejaVuSansMono.ttf", "DejaVuSansMono-Bold.ttf"})
         QFontDatabase::addApplicationFont(QStringLiteral(":/qt/qml/QuantPrep/fonts/") + QLatin1String(file));
     const QString family = QStringLiteral("DejaVu Sans");
     QGuiApplication::setFont(QFont(family));

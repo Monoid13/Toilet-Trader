@@ -204,20 +204,21 @@ Page {
         return ""
     }
 
-    // A launcher section's heading: a short accent bar, then the name in small capitals.
+    // A launcher section's heading: an accent "//", then the name in small capitals.
     component SectionLabel: Row {
         property alias text: sectionText.text
         spacing: 8
-        Rectangle {
-            anchors.verticalCenter: parent.verticalCenter
-            width: 3
-            height: 12
-            radius: 1.5
+        Label {
+            text: "//"
             color: Theme.accent
+            font.family: Theme.fontMono
+            font.pixelSize: Theme.fontLabel
+            font.bold: true
         }
         Label {
             id: sectionText
             color: Theme.textMuted
+            font.family: Theme.fontMono
             font.pixelSize: Theme.fontLabel
             font.bold: true
             font.letterSpacing: Theme.labelSpacing

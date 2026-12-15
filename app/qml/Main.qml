@@ -195,6 +195,27 @@ ApplicationWindow {
                     font.bold: true
                     font.letterSpacing: Theme.headingSpacing
                     elide: Text.ElideRight
+
+                    // A terminal cursor after the title on the top-level screens. It blinks unless
+                    // Settings › Reduce motion is on.
+                    Rectangle {
+                        id: titleCursor
+                        visible: stack.depth === 1
+                        x: parent.leftPadding + Math.min(parent.contentWidth, parent.width - parent.leftPadding) + 4
+                        anchors.verticalCenter: parent.verticalCenter
+                        anchors.verticalCenterOffset: 7
+                        width: 10
+                        height: 3
+                        color: Theme.accent
+                        SequentialAnimation on opacity {
+                            running: Theme.animate && titleCursor.visible
+                            loops: Animation.Infinite
+                            NumberAnimation { to: 1; duration: 0 }
+                            PauseAnimation { duration: 600 }
+                            NumberAnimation { to: 0; duration: 0 }
+                            PauseAnimation { duration: 500 }
+                        }
+                    }
                 }
                 // Pages can put actions here with `property Component headerActions`.
                 Loader {

@@ -86,13 +86,15 @@ Grid fillGrid(Random& rng, int attribute, MatrixRule rule)
         }
         break;
     }
-    case MatrixRule::RowSum: {
+    case MatrixRule::RowSum:
+    case MatrixRule::ColSum: {
         static const int pairs[6][2] = {{1, 1}, {1, 2}, {2, 1}, {1, 3}, {3, 1}, {2, 2}};
-        for (int r = 0; r < 3; ++r) {
+        const bool rows = rule == MatrixRule::RowSum;
+        for (int line = 0; line < 3; ++line) {
             const int p = rng.uniformInt(0, 5);
-            g[static_cast<std::size_t>(r * 3)] = pairs[p][0];
-            g[static_cast<std::size_t>(r * 3 + 1)] = pairs[p][1];
-            g[static_cast<std::size_t>(r * 3 + 2)] = pairs[p][0] + pairs[p][1];
+            const int v[3] = {pairs[p][0], pairs[p][1], pairs[p][0] + pairs[p][1]};
+            for (int k = 0; k < 3; ++k)
+                g[static_cast<std::size_t>(rows ? line * 3 + k : k * 3 + line)] = v[k];
         }
         break;
     }
@@ -150,6 +152,7 @@ std::string explain(int attribute, MatrixRule rule, const Grid& g)
         return noun + (step > 0 ? "goes up by one" : "goes down by one") + where;
     }
     case MatrixRule::RowSum: return noun + "in each row the third is the sum of the first two.";
+    case MatrixRule::ColSum: return noun + "in each column the third is the sum of the first two.";
     case MatrixRule::Constant: break;
     }
     return noun + "stays the same.";
@@ -330,13 +333,15 @@ std::vector<int> predictAttribute(const std::array<int, 8>& known, int domain, i
 
     if (attribute == kCount && g(0, 2) == g(0, 0) + g(0, 1) && g(1, 2) == g(1, 0) + g(1, 1))
         add(g(2, 0) + g(2, 1));
+    if (attribute == kCount && g(2, 0) == g(0, 0) + g(1, 0) && g(2, 1) == g(0, 1) + g(1, 1))
+        add(g(0, 2) + g(1, 2));
 
     return std::vector<int>(out.begin(), out.end());
 }
 
 MatrixPuzzle generateMatrixPuzzle(Random& rng, int tier)
 {
-    tier = std::max(1, std::min(3, tier));
+    tier = std::max(1, std::min(4, tier));
     MatrixPuzzle p;
     for (int attempt = 0; attempt < 200; ++attempt) {
         // Which attributes follow a rule.
@@ -344,10 +349,12 @@ MatrixPuzzle generateMatrixPuzzle(Random& rng, int tier)
         rng.shuffle(attributes.begin(), attributes.end());
         std::vector<int> varying(attributes.begin(), attributes.begin() + tier);
         bool triangles = false;
-        if (tier == 3 && std::find(varying.begin(), varying.end(), kShape) == varying.end() && rng.chance(0.5)) {
-            // All triangles, turning as one of the three rules.
-            const int replaced = rng.uniformInt(0, 2);
-            varying[static_cast<std::size_t>(replaced)] = kOrientation;
+        if (tier >= 3 && rng.chance(0.4)) {
+            // All triangles: the turn is one of the rules, with tier - 1 of count, fill and colour.
+            std::vector<int> others = {kCount, kFill, kColour};
+            rng.shuffle(others.begin(), others.end());
+            varying.assign(others.begin(), others.begin() + (tier - 1));
+            varying.push_back(kOrientation);
             triangles = true;
         }
 
@@ -357,12 +364,17 @@ MatrixPuzzle generateMatrixPuzzle(Random& rng, int tier)
             if (a == kOrientation) {
                 rules[static_cast<std::size_t>(a)] = rng.chance(0.5) ? MatrixRule::RowStep : MatrixRule::ColStep;
             } else if (a == kCount) {
-                static const MatrixRule counts[6] = {MatrixRule::RowConstant, MatrixRule::ColConstant, MatrixRule::Latin,
-                                                     MatrixRule::RowStep, MatrixRule::ColStep, MatrixRule::RowSum};
-                rules[static_cast<std::size_t>(a)] = counts[rng.uniformInt(0, tier == 3 ? 5 : 4)];
+                // Sums only from level 3, and at levels 3 and 4 the easy "same along a line" rules are rarer.
+                static const MatrixRule easy[5] = {MatrixRule::RowConstant, MatrixRule::ColConstant, MatrixRule::Latin,
+                                                   MatrixRule::RowStep, MatrixRule::ColStep};
+                static const MatrixRule hard[6] = {MatrixRule::Latin, MatrixRule::RowStep, MatrixRule::ColStep,
+                                                   MatrixRule::RowSum, MatrixRule::ColSum, MatrixRule::RowConstant};
+                rules[static_cast<std::size_t>(a)] = tier >= 3 ? hard[rng.uniformInt(0, 5)] : easy[rng.uniformInt(0, 4)];
             } else {
-                static const MatrixRule categorical[3] = {MatrixRule::RowConstant, MatrixRule::ColConstant, MatrixRule::Latin};
-                rules[static_cast<std::size_t>(a)] = categorical[rng.uniformInt(0, 2)];
+                // Latin squares are harder to see than "the same along a line": twice as likely from level 2.
+                static const MatrixRule categorical[4] = {MatrixRule::RowConstant, MatrixRule::ColConstant, MatrixRule::Latin,
+                                                          MatrixRule::Latin};
+                rules[static_cast<std::size_t>(a)] = categorical[rng.uniformInt(0, tier >= 2 ? 3 : 2)];
             }
         }
 
@@ -400,14 +412,21 @@ MatrixPuzzle generateMatrixPuzzle(Random& rng, int tier)
     return p;
 }
 
-std::vector<MatrixPuzzle> generateMatrixPaper(Random& rng, int count)
+std::array<int, 4> matrixPaperTiers(int count)
 {
     count = std::max(0, count);
-    const int sizes[3] = {count / 3, count / 3, count - 2 * (count / 3)};
+    const int first = count * 2 / 15, last = count / 5;
+    const int second = (count - first - last) / 2;
+    return {first, second, count - first - last - second, last};
+}
+
+std::vector<MatrixPuzzle> generateMatrixPaper(Random& rng, int count)
+{
+    const std::array<int, 4> sizes = matrixPaperTiers(count);
     std::vector<MatrixPuzzle> paper;
     std::set<std::string> keys;
-    for (int t = 0; t < 3; ++t) {
-        for (int i = 0; i < sizes[t]; ++i) {
+    for (int t = 0; t < 4; ++t) {
+        for (int i = 0; i < sizes[static_cast<std::size_t>(t)]; ++i) {
             MatrixPuzzle p = generateMatrixPuzzle(rng, t + 1);
             for (int tries = 0; tries < 20 && keys.count(gridKey(p.cells)) > 0; ++tries)
                 p = generateMatrixPuzzle(rng, t + 1);

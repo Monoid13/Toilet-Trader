@@ -30,8 +30,9 @@ Rectangle {
             Layout.alignment: Qt.AlignTop
             implicitWidth: 48
             implicitHeight: 48
-            radius: 12
+            radius: Theme.radiusSmall
             color: Theme.tint(card.tint, 0.15)
+            border.color: Theme.tint(card.tint, 0.4)
             Label {
                 anchors.centerIn: parent
                 text: card.glyph
@@ -61,15 +62,18 @@ Rectangle {
                     visible: card.tag !== ""
                     implicitHeight: tagLabel.implicitHeight + 6
                     implicitWidth: tagLabel.implicitWidth + 14
-                    radius: height / 2
-                    color: Theme.tint(card.tint, 0.15)
+                    radius: 3
+                    color: Theme.tint(card.tint, 0.12)
+                    border.color: Theme.tint(card.tint, 0.45)
                     Label {
                         id: tagLabel
                         anchors.centerIn: parent
                         text: card.tag
                         color: card.tint
+                        font.family: Theme.fontMono
                         font.pixelSize: 10
                         font.bold: true
+                        font.letterSpacing: 0.8
                     }
                 }
                 Item { Layout.fillWidth: card.tag !== "" }
@@ -87,6 +91,7 @@ Rectangle {
                 visible: card.stat !== ""
                 text: card.stat
                 color: card.tint
+                font.family: Theme.fontMono
                 font.pixelSize: 12
                 font.bold: true
             }
@@ -98,6 +103,8 @@ Rectangle {
             font.pixelSize: 26
         }
     }
+
+    HudCorners { color: Theme.tint(card.tint, 0.4); arm: 8 }
 
     MouseArea {
         id: area

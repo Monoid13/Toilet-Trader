@@ -14,12 +14,12 @@ Rectangle {
 
     implicitWidth: size
     implicitHeight: size
-    radius: Math.round(size * 0.3)
+    radius: Math.round(size * 0.2)
     gradient: Gradient {
         GradientStop { position: 0; color: Theme.tint(icon.tint, 0.26) }
         GradientStop { position: 1; color: Theme.tint(icon.tint, 0.11) }
     }
-    border.color: Theme.tint(icon.tint, 0.32)
+    border.color: Theme.tint(icon.tint, 0.5)
 
     // The soft highlight: a light hairline just inside the top half of the edge.
     Item {

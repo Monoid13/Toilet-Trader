@@ -12,6 +12,7 @@ qt_add_executable(QuantPrep src/main.cpp)
 set(QUANTPREP_QML_FILES
     qml/Main.qml
     qml/Theme.qml
+    qml/HudCorners.qml
     qml/PageBackground.qml
     qml/HomePage.qml
     qml/ZetamacPage.qml
@@ -121,6 +122,8 @@ qt_add_qml_module(QuantPrep
         icons/icon.png
         fonts/DejaVuSans.ttf
         fonts/DejaVuSans-Bold.ttf
+        fonts/DejaVuSansMono.ttf
+        fonts/DejaVuSansMono-Bold.ttf
     SOURCES
         src/timedgame.h src/timedgame.cpp
         src/zetamacgame.h src/zetamacgame.cpp
