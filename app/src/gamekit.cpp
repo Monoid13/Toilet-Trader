@@ -1,6 +1,7 @@
 #include "gamekit.h"
 
 #include "quantcore/battery.hpp"
+#include "quantcore/challenge.hpp"
 #include "quantcore/fairprice.hpp"
 #include "quantcore/fermi.hpp"
 #include "quantcore/intervals.hpp"
@@ -12,6 +13,7 @@
 #include "quantcore/wholenumbers.hpp"
 
 #include <QRandomGenerator>
+#include <QStringList>
 
 #include <algorithm>
 #include <cmath>
@@ -36,6 +38,19 @@ QString text(const std::string& s)
 }
 
 } // namespace
+
+QVariantList GameKit::challengePaper(const QString& mode)
+{
+    QVariantList list;
+    for (const auto& q : qp::challengePaper(rng_, mode.toStdString())) {
+        QStringList choices;
+        for (const auto& choice : q.choices)
+            choices << text(choice);
+        list << QVariantMap{{"kind", text(q.kind)}, {"prompt", text(q.prompt)},
+                            {"choices", choices}, {"correct", q.correct}, {"working", text(q.working)}};
+    }
+    return list;
+}
 
 GameKit::GameKit(QObject* parent)
     : QObject(parent)

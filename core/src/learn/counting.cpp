@@ -72,7 +72,7 @@ LearnModule learnModuleCounting()
             "Dividing by k! when the order does matter.",
             "Double-counting in \"at least one\" questions: use the complement or inclusion–exclusion.",
         },
-        {"counting", "likelihood"},
+        {"counting", "likelihood", "routes", "samples"},
     });
 
     m.lessons.push_back(Lesson{

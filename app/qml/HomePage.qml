@@ -25,7 +25,8 @@ Page {
     readonly property int dueCount: MistakeDeck.revision >= 0 ? MistakeDeck.dueCount(StatsStore.today) : 0
     readonly property var deck: MistakeDeck.revision >= 0 ? MistakeDeck.summary(StatsStore.today) : ({})
 
-    readonly property var sectionNames: ["MENTAL MATHS", "PROBABILITY & RISK", "TRADING", "GAMES"]
+    readonly property var sectionNames: ["MENTAL MATHS", "PROBABILITY & RISK", "TRADING",
+                                         "REASONING", "MOCK ASSESSMENTS", "GAMES"]
 
     // Every destination on this tab (see GameCatalog).
     readonly property var games: GameCatalog.games
@@ -39,7 +40,7 @@ Page {
         return GameCatalog.find(key)
     }
 
-    // [{ title, items }]: the four sections.
+    // [{ title, items }] in launcher order.
     function groups() {
         return sectionNames.map(s => ({ title: s, items: games.filter(g => g.section === s) }))
     }
@@ -65,6 +66,9 @@ Page {
 
     // The stat line shown in a game's sheet. Callers read the stores' revisions so the text follows new scores.
     function statFor(key) {
+        const game = findGame(key)
+        if (game && game.page === "ChallengePage")
+            return StatsStore.hasScores(key) ? "Best: " + StatsStore.best(key).toFixed(0) + " / 10" : ""
         switch (key) {
         case "daily": {
             const d = StatsStore.dailySummary(StatsStore.today)
@@ -265,7 +269,7 @@ Page {
             }
             Label {
                 width: parent.width
-                text: cell.modelData.name
+                text: cell.modelData.shortName || cell.modelData.name
                 color: Theme.text
                 // A thin dark outline keeps the label clear over the bright parts of the background scene.
                 style: Text.Outline

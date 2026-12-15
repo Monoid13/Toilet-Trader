@@ -687,7 +687,7 @@ StatsQuestion distributions(Random& rng, int variant)
         NumberStyle style;
         style.allowNegative = true;
         StatsQuestion q = numeric(rng, cat,
-                                  "X is uniform between " + n(a) + " and " + n(b) + ". What is its variance?",
+                                  "X is uniformly distributed on the continuous interval [" + n(a) + ", " + n(b) + "]. What is its variance?",
                                   "A uniform on [a, b] has variance (b " + kMinus + " a)" + kSquared + " / 12 = " + n(w) + kSquared + " / 12 = "
                                       + n(w * w) + " / 12 = " + n(var) + ".",
                                   var, {w / 12.0, w * w / 4.0, w / std::sqrt(12.0), (a + b) / 2.0}, style);
@@ -741,10 +741,10 @@ StatsQuestion sampling(Random& rng, int variant)
         const int size = sizes[rng.uniformInt(0, 5)];
         const double root = std::sqrt(static_cast<double>(size));
         StatsQuestion q = numeric(rng, cat,
-                                  "A sample of " + n(size) + " has standard deviation " + n(sigma)
-                                      + ". What is the half-width of a 95% confidence interval for the mean? (Use 2 for 1.96.)",
-                                  "The standard error is " + n(sigma) + " / " + kRoot + n(size) + " = " + n(sigma / root) + ", and 95% is about 2 standard errors: "
-                                      + n(2 * sigma / root) + ".",
+                                  "A random sample of " + n(size) + " comes from a normal population with SD " + n(sigma)
+                                      + ". Find the half-width of a 95% confidence interval for the mean. Use 2 for 1.96 and round to two decimal places.",
+                                  "The half-width is about twice the standard error. Round only at the end: 2 " + kTimes + " "
+                                      + n(sigma) + " / " + kRoot + n(size) + " " + kAbout + " " + n(2 * sigma / root) + ".",
                                   2 * sigma / root, {sigma / root, 2.0 * sigma / size, 2.0 * sigma, 4 * sigma / root});
         q.params = {static_cast<double>(sigma), static_cast<double>(size)};
         return q;
@@ -780,7 +780,7 @@ StatsQuestion sampling(Random& rng, int variant)
         return q;
     }
     case 3: {
-        static const int polls[10][2] = {{50, 100}, {50, 400}, {50, 25}, {20, 100}, {80, 100},
+        static const int polls[10][2] = {{50, 100}, {50, 400}, {50, 64}, {20, 100}, {80, 100},
                                          {10, 100}, {90, 100}, {20, 400}, {10, 900}, {40, 600}};
         const int i = rng.uniformInt(0, 9);
         const int pc = polls[i][0], size = polls[i][1];
@@ -788,8 +788,8 @@ StatsQuestion sampling(Random& rng, int variant)
         const double se = 100 * std::sqrt(p * (1 - p) / size);
         StatsQuestion q = numeric(rng, cat,
                                   "In a poll of " + n(size) + " people, " + n(pc) + "% say yes. What is the standard error of that percentage?",
-                                  "SE = " + kRoot + "(p(1 " + kMinus + " p) / n) = " + kRoot + "(" + n(p) + " " + kTimes + " " + n(1 - p) + " / "
-                                      + n(size) + ") = " + n(se / 100) + ", or " + n(se) + "%.",
+                                  "In percentage points, SE = " + kRoot + "(p(100 " + kMinus + " p) / n) = " + kRoot + "("
+                                      + n(pc) + " " + kTimes + " " + n(100 - pc) + " / " + n(size) + ") = " + n(se) + ".",
                                   se, {2 * se, se / 2, 100 * std::sqrt(p / size), 100 * p * (1 - p) / std::sqrt(static_cast<double>(size))},
                                   percentStyle(0.01, 0.5));
         q.params = {p, static_cast<double>(size)};
@@ -906,13 +906,13 @@ StatsQuestion tradingStats(Random& rng, int variant)
         const int which = rng.uniformInt(0, 2);
         if (which == 0)
             return textChoices(rng, cat, "X and Y have zero correlation. Which is true?",
-                               "Correlation only measures straight-line dependence. If X is symmetric about 0 and Y = X" + kSquared
+                               "Correlation only measures straight-line dependence. If X is standard normal and Y = X" + kSquared
                                    + ", Y depends on X completely, yet their correlation is zero.",
                                "They can still be dependent",
                                {"They must be independent", "One of them must be constant", "Their covariance is positive",
                                 "Var(X + Y) > Var(X) + Var(Y)", "Y can't be a function of X"});
         if (which == 1)
-            return textChoices(rng, cat, "X and Y are independent. Which is true?",
+            return textChoices(rng, cat, "X and Y are independent with finite, positive variances. Which statement must be true?",
                                "Independence means E[XY] = E[X]E[Y], so the covariance, and with it the correlation, is zero. The converse fails.",
                                "Their correlation is zero",
                                {"Their correlation could be anything", "Var(X " + kMinus + " Y) = Var(X) " + kMinus + " Var(Y)",

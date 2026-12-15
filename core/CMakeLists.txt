@@ -26,6 +26,7 @@ add_library(quantcore STATIC
     include/quantcore/counting.hpp
     include/quantcore/position.hpp
     include/quantcore/chain.hpp
+    include/quantcore/challenge.hpp
     include/quantcore/tower.hpp
     include/quantcore/likelihood.hpp
     include/quantcore/intervals.hpp
@@ -62,6 +63,7 @@ add_library(quantcore STATIC
     src/counting.cpp
     src/position.cpp
     src/chain.cpp
+    src/challenge.cpp
     src/tower.cpp
     src/likelihood.cpp
     src/intervals.cpp

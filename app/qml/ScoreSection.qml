@@ -12,28 +12,23 @@ SectionCard {
     property var format: (v) => v.toFixed(0)
     property var formatAverage: (v) => v.toFixed(1)
 
-    readonly property bool hasAny: {
-        // Compiled bindings drop a bare `X.revision` statement, so it is read in a condition.
+    // Avoid creating charts and querying history for every unplayed mode.
+    readonly property var playedEntries: {
         if (StatsStore.revision < 0)
-            return false
-        for (const e of entries)
-            if (StatsStore.hasScores(e.key))
-                return true
-        return false
+            return []
+        return entries.filter(e => StatsStore.hasScores(e.key))
     }
 
     Label {
-        visible: !section.hasAny
+        visible: section.playedEntries.length === 0
         text: "Not played yet."
         color: Theme.textMuted
     }
     Repeater {
-        model: section.entries
+        model: section.playedEntries
         ColumnLayout {
             required property var modelData
-            readonly property bool has: StatsStore.revision >= 0 && StatsStore.hasScores(modelData.key)
             Layout.fillWidth: true
-            visible: has
             spacing: 8
             Label { visible: modelData.name !== ""; text: modelData.name; font.bold: true }
             RowLayout {

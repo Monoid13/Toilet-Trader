@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
+import QuantPrep
 
 // The top of every game's set-up screen: the game's icon (as on the Home tile), what it is about, then the
 // best, average and games-played tiles once there are scores.

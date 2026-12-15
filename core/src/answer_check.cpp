@@ -102,15 +102,23 @@ std::optional<Rational> parseNumber(const std::string& raw)
         return std::nullopt;
     // A comma is only a thousands separator when every group after it has three digits.
     std::string digits;
+    bool fractional = false;
+    std::size_t group = 0;
     for (std::size_t i = 0; i < text.size(); ++i) {
+        if (text[i] == '/')
+            fractional = false;
+        if (text[i] == '.')
+            fractional = true;
         if (text[i] == ',') {
             std::size_t run = 0;
             while (i + 1 + run < text.size() && std::isdigit(static_cast<unsigned char>(text[i + 1 + run])))
                 ++run;
-            if (run != 3 || i == 0 || !std::isdigit(static_cast<unsigned char>(text[i - 1])))
+            if (fractional || group == 0 || group > 3 || run != 3)
                 return std::nullopt;
+            group = 0;
             continue;
         }
+        group = std::isdigit(static_cast<unsigned char>(text[i])) ? group + 1 : 0;
         digits += text[i];
     }
     auto value = Rational::parse(digits);

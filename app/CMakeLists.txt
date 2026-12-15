@@ -85,6 +85,7 @@ set(QUANTPREP_QML_FILES
     qml/TypingCaret.qml
     qml/PositionPage.qml
     qml/ChainPage.qml
+    qml/ChallengePage.qml
     qml/TowerPage.qml
     qml/LikelihoodPage.qml
     qml/IntervalsPage.qml

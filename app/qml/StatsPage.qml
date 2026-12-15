@@ -204,6 +204,14 @@ Page {
             entries: [{ key: "tower", name: "", color: Theme.accent }]
         }
         ScoreSection {
+            title: "Reasoning"
+            entries: GameCatalog.scoreEntries("REASONING")
+        }
+        ScoreSection {
+            title: "Mock assessments"
+            entries: GameCatalog.scoreEntries("MOCK ASSESSMENTS")
+        }
+        ScoreSection {
             title: "Battery"
             entries: [{ key: "battery", name: "", color: Theme.blue }]
         }

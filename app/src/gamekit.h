@@ -75,6 +75,10 @@ public:
     Q_INVOKABLE QVariantList wholeNumbersPaper();
     Q_INVOKABLE int wholeNumbersSeconds() const;
 
+    // ---- Reasoning games and mixed assessments ----
+    // [{ kind, prompt, choices: [text], correct, working }]
+    Q_INVOKABLE QVariantList challengePaper(const QString& mode);
+
     // ---- Two Rules ----
     // [{ digit, rule, switched, answerLeft, incongruent }]
     Q_INVOKABLE QVariantList switchTrials(int phase, int count);
