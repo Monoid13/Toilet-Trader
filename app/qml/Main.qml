@@ -164,8 +164,8 @@ ApplicationWindow {
             anchors.left: parent.left
             anchors.right: parent.right
             anchors.top: parent.top
-            // The top of the page glow (see PageBackground) continues up behind the title.
-            Material.background: Theme.backgroundTop
+            // The page's background art (see PageBackground) continues up behind the title without a seam.
+            background: PageBackground { overlays: false }
             Material.elevation: 0
             // Keep the title clear of the status bar and any notch.
             implicitHeight: 56 + DeviceInsets.top

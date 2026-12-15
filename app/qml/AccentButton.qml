@@ -24,6 +24,9 @@ AbstractButton {
     implicitWidth: Math.max(variant === "text" ? 64 : 120, label.implicitWidth + (variant === "text" ? 24 : 40))
     horizontalPadding: variant === "text" ? 12 : 16
     Layout.fillWidth: true
+    // Presses in a little, like a physical key.
+    scale: down ? 0.97 : 1
+    Behavior on scale { enabled: Theme.animate; NumberAnimation { duration: Theme.motionFast; easing.type: Easing.OutCubic } }
     font.pixelSize: 16
     font.bold: true
     font.letterSpacing: 0.3

@@ -247,6 +247,12 @@ Type answers on the keyboard. Enter submits, Tab skips, Delete clears and Esc en
 switch tabs and Ctrl+, opens Settings. Settings › Display › On-screen keypad brings back the number pads on a
 touchscreen laptop.
 
+### Background art
+
+The night scene behind every page (golden temples on hills above water) is rendered offline by
+`tools/render_scene.py` (needs numpy and Pillow) into small images in `app/images/`. The app only moves and fades
+a few small images on top, so it stays smooth on slow phones. Settings › Reduce motion stills it.
+
 ### Android build
 
 Install the Android SDK and NDK through Qt Creator or the Qt Maintenance Tool, then from the command line:

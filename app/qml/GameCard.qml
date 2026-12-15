@@ -15,9 +15,18 @@ Rectangle {
     signal clicked()
 
     Layout.fillWidth: true
+
+    // Appears with a short fade and rise (instant with Settings › Reduce motion).
+    transform: Translate { id: rise; y: 0 }
+    Component.onCompleted: if (Theme.animate) enter.start()
+    ParallelAnimation {
+        id: enter
+        NumberAnimation { target: card; property: "opacity"; from: 0; to: 1; duration: Theme.motionEnter; easing.type: Easing.OutCubic }
+        NumberAnimation { target: rise; property: "y"; from: Theme.enterRise; to: 0; duration: Theme.motionEnter; easing.type: Easing.OutCubic }
+    }
     implicitHeight: row.implicitHeight + 28
     radius: Theme.radius
-    color: area.pressed ? Theme.surfaceHigh : Theme.surface
+    color: area.pressed ? Theme.surfaceHigh : Theme.card
     border.color: Theme.border
 
     RowLayout {
