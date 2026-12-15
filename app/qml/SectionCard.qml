@@ -11,12 +11,21 @@ Rectangle {
     property bool fillContent: false
 
     Layout.fillWidth: true
+
+    // Appears with a short fade and rise (instant with Settings › Reduce motion).
+    transform: Translate { id: rise; y: 0 }
+    Component.onCompleted: if (Theme.animate) enter.start()
+    ParallelAnimation {
+        id: enter
+        NumberAnimation { target: card; property: "opacity"; from: 0; to: 1; duration: Theme.motionEnter; easing.type: Easing.OutCubic }
+        NumberAnimation { target: rise; property: "y"; from: Theme.enterRise; to: 0; duration: Theme.motionEnter; easing.type: Easing.OutCubic }
+    }
     implicitHeight: column.implicitHeight + 32
     radius: Theme.radius
     // A gentle tonal fade from the top gives the card a little lift without a shadow.
     gradient: Gradient {
-        GradientStop { position: 0; color: Theme.surfaceTop }
-        GradientStop { position: Math.min(1, 120 / Math.max(1, card.height)); color: Theme.surface }
+        GradientStop { position: 0; color: Theme.cardTop }
+        GradientStop { position: Math.min(1, 120 / Math.max(1, card.height)); color: Theme.card }
     }
     border.color: Theme.border
 

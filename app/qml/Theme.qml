@@ -6,7 +6,7 @@ QtObject {
     // Tonal layers, darkest first. The top of each page (and the app bar) is lifted a little toward
     // backgroundTop, fading into the background; cards fade from surfaceTop into surface.
     readonly property color background: "#111A2E"
-    readonly property color backgroundTop: "#1A2742"
+    readonly property color backgroundTop: "#1C2B4B"
     readonly property color surface: "#17223A"
     readonly property color surfaceTop: "#1E2B47"
     readonly property color surfaceHigh: "#24324F"
@@ -21,14 +21,8 @@ QtObject {
     readonly property color orange: "#FFB454"
     readonly property color danger: "#FF5C7A"
     readonly property color warning: "#FFC861"
-    // The "terminal" look: a cyan for HUD lines and corner brackets, and the faint grid behind every page.
+    // The terminal accent: a cyan for HUD lines and corner brackets.
     readonly property color neon: "#38E1FF"
-    readonly property color gridLine: "#38E1FF"
-    readonly property real gridAlpha: 0.05
-    // Two soft colour glows that give the background depth: cyan at the top right, violet lower left.
-    readonly property color glowCool: "#2FA8D8"
-    readonly property color glowWarm: "#7A5CFF"
-    readonly property int gridStep: 28
     // Monospaced type for labels, tags, clocks and scores (digits keep their width as they change).
     readonly property string fontMono: "DejaVu Sans Mono"
 
@@ -85,6 +79,13 @@ QtObject {
     readonly property int gutter: 16
     // Content stops growing past this width on tablets, foldables and desktop windows.
     readonly property int maxContentWidth: 640
+
+    // Cards are slightly see-through, so the background art shows faintly behind them.
+    readonly property color cardTop: Qt.rgba(surfaceTop.r, surfaceTop.g, surfaceTop.b, 0.9)
+    readonly property color card: Qt.rgba(surface.r, surface.g, surface.b, 0.86)
+    // Cards and buttons: how far a card rises as it appears, and how much a pressed button shrinks.
+    readonly property int enterRise: reduceMotion ? 0 : 10
+    readonly property int motionEnter: reduceMotion ? 0 : 260
 
     function tint(c, alpha) {
         return Qt.rgba(c.r, c.g, c.b, alpha)

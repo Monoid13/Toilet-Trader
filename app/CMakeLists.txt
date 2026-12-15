@@ -120,6 +120,11 @@ qt_add_qml_module(QuantPrep
     RESOURCES
         data/questions.json
         icons/icon.png
+        images/scene-portrait.jpg
+        images/scene-landscape.jpg
+        images/mist.png
+        images/wave.png
+        images/glow.png
         fonts/DejaVuSans.ttf
         fonts/DejaVuSans-Bold.ttf
         fonts/DejaVuSansMono.ttf
