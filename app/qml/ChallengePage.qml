@@ -110,8 +110,8 @@ Page {
             page.submit(event.key - Qt.Key_1)
         else if (event.key === Qt.Key_Tab)
             page.submit(-1)
-        else if (event.key === Qt.Key_Escape)
-            page.finish()
+        // Let Main handle Escape like Back, including the optional leave dialog.
+        // Only End, timeout or completing the paper should save an attempt.
         else
             return
         event.accepted = true
