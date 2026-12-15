@@ -5,22 +5,29 @@ import QuantPrep
 QtObject {
     // Tonal layers, darkest first. The top of each page (and the app bar) is lifted a little toward
     // backgroundTop, fading into the background; cards fade from surfaceTop into surface.
-    readonly property color background: "#0D121B"
-    readonly property color backgroundTop: "#141D2C"
-    readonly property color surface: "#151C28"
-    readonly property color surfaceTop: "#1A2333"
-    readonly property color surfaceHigh: "#1E2736"
-    readonly property color border: "#263044"
+    readonly property color background: "#070B13"
+    readonly property color backgroundTop: "#0F1B2C"
+    readonly property color surface: "#0D1522"
+    readonly property color surfaceTop: "#132136"
+    readonly property color surfaceHigh: "#18253A"
+    readonly property color border: "#1C3248"
     // A faint light edge along the top of raised things (icons, cards); mostly transparent.
-    readonly property color sheen: "#14FFFFFF"
-    readonly property color text: "#E8EDF5"
-    readonly property color textMuted: "#8A97AC"
-    readonly property color accent: "#3DDC97"
-    readonly property color accentText: "#04130C"
-    readonly property color blue: "#5AA9FF"
+    readonly property color sheen: "#1AFFFFFF"
+    readonly property color text: "#E6F1FF"
+    readonly property color textMuted: "#8296B0"
+    readonly property color accent: "#34F5C5"
+    readonly property color accentText: "#02140F"
+    readonly property color blue: "#4DA8FF"
     readonly property color orange: "#FFB454"
-    readonly property color danger: "#FF6B6B"
+    readonly property color danger: "#FF5C7A"
     readonly property color warning: "#FFC861"
+    // The "terminal" look: a cyan for HUD lines and corner brackets, and the faint grid behind every page.
+    readonly property color neon: "#38E1FF"
+    readonly property color gridLine: "#38E1FF"
+    readonly property real gridAlpha: 0.06
+    readonly property int gridStep: 28
+    // Monospaced type for labels, tags, clocks and scores (digits keep their width as they change).
+    readonly property string fontMono: "DejaVu Sans Mono"
 
     // Highlighter colours: bright marker backgrounds with dark text, readable on the dark theme.
     readonly property var highlightColors: ["#F7D354", "#7EE2A8", "#8EC5FF", "#FF9FCB"]
@@ -32,10 +39,10 @@ QtObject {
     readonly property color paper: "#F4F1EA"
 
     // Corner radii: cards, small controls (fields, tiles), large cards and bottom sheets.
-    readonly property int radius: 16
-    readonly property int radiusSmall: 12
-    readonly property int radiusLarge: 20
-    readonly property int radiusSheet: 28
+    readonly property int radius: 12
+    readonly property int radiusSmall: 8
+    readonly property int radiusLarge: 16
+    readonly property int radiusSheet: 24
     // The minimum height of anything you tap.
     readonly property int tapTarget: 48
 
@@ -52,7 +59,7 @@ QtObject {
     readonly property real headingSpacing: -0.3
     readonly property real displaySpacing: -1.5
     // Small all-caps section labels.
-    readonly property real labelSpacing: 1.2
+    readonly property real labelSpacing: 1.6
 
     // How far the page-top glow reaches.
     readonly property int glowHeight: 280

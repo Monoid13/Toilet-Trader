@@ -2797,6 +2797,58 @@ void testStatsSprint()
           "drillFromStats");
 }
 
+// Independent of predictAttribute: complete the grid with each candidate value and test the finished 3 × 3 grid
+// against every rule written out directly. Returns how many values make the grid fit some rule.
+std::vector<int> matrixBruteForce(const std::array<int, 9>& grid, int attribute)
+{
+    const bool count = attribute == 1, turn = attribute == 4;
+    const int lo = count ? 1 : 0, domain = attribute == 0 ? 5 : attribute == 2 ? 3 : 4;
+    std::vector<int> fits;
+    for (int x = lo; x < lo + domain; ++x) {
+        std::array<int, 9> g = grid;
+        g[8] = x;
+        const auto at = [&](int r, int c) { return g[static_cast<std::size_t>(r * 3 + c)]; };
+        bool any = std::all_of(g.begin(), g.end(), [&](int v) { return v == g[0]; });
+        bool rows = true, cols = true;
+        for (int i = 0; i < 3; ++i) {
+            rows = rows && at(i, 0) == at(i, 1) && at(i, 1) == at(i, 2);
+            cols = cols && at(0, i) == at(1, i) && at(1, i) == at(2, i);
+        }
+        any = any || rows || cols;
+        if (!turn) {
+            // Latin: three different values, each once in every row and every column.
+            std::set<int> vals(g.begin(), g.end());
+            bool latin = vals.size() == 3;
+            for (int i = 0; latin && i < 3; ++i) {
+                latin = latin && std::set<int>{at(i, 0), at(i, 1), at(i, 2)}.size() == 3
+                        && std::set<int>{at(0, i), at(1, i), at(2, i)}.size() == 3;
+            }
+            any = any || latin;
+        }
+        if (count || turn) {
+            const auto diff = [&](int a, int b) { return turn ? ((b - a) % 4 + 4) % 4 : b - a; };
+            bool rs = diff(at(0, 0), at(0, 1)) != 0, cs = diff(at(0, 0), at(1, 0)) != 0;
+            for (int i = 0; i < 3; ++i)
+                for (int k = 0; k < 2; ++k) {
+                    rs = rs && diff(at(i, k), at(i, k + 1)) == diff(at(0, 0), at(0, 1));
+                    cs = cs && diff(at(k, i), at(k + 1, i)) == diff(at(0, 0), at(1, 0));
+                }
+            any = any || rs || cs;
+        }
+        if (count) {
+            bool rsum = true, csum = true;
+            for (int i = 0; i < 3; ++i) {
+                rsum = rsum && at(i, 2) == at(i, 0) + at(i, 1);
+                csum = csum && at(2, i) == at(0, i) + at(1, i);
+            }
+            any = any || rsum || csum;
+        }
+        if (any)
+            fits.push_back(x);
+    }
+    return fits;
+}
+
 void testMatrix()
 {
     using qp::MatrixFigure;
@@ -2808,7 +2860,8 @@ void testMatrix()
         return v;
     };
     qp::Random rng(31337);
-    for (int tier = 1; tier <= 3; ++tier) {
+    for (int tier = 1; tier <= 4; ++tier) {
+        bool brute = true, nearMiss = true;
         bool choicesOk = true, solved = true, varying = true, turning = true, domains = true, latin = true, explained = true;
         for (int i = 0; i < 300; ++i) {
             const qp::MatrixPuzzle p = qp::generateMatrixPuzzle(rng, tier);
@@ -2825,6 +2878,8 @@ void testMatrix()
                 std::copy(v.begin(), v.begin() + 8, known.begin());
                 const std::vector<int> predicted = qp::predictAttribute(known, qp::matrixAttributeDomain(a), a);
                 solved = solved && predicted.size() == 1 && predicted[0] == v[8];
+                const std::vector<int> fits = matrixBruteForce(v, a);
+                brute = brute && fits.size() == 1 && fits[0] == v[8];
                 const bool constant = std::all_of(v.begin(), v.end(), [&](int x) { return x == v[0]; });
                 changing += constant ? 0 : 1;
                 const int lo = a == 1 ? 1 : 0;
@@ -2845,10 +2900,22 @@ void testMatrix()
                 varying = varying && (p.rules[static_cast<std::size_t>(a)] == MatrixRule::Constant) == constant;
             }
             varying = varying && changing == tier;
+            // Every wrong choice differs from the answer in exactly one attribute, so none can be ruled out at a glance
+            // (the one exception allowed is the figure to the left of the gap).
+            for (std::size_t c = 0; c < p.choices.size(); ++c) {
+                if (static_cast<int>(c) == p.correct || p.choices[c] == p.cells[7])
+                    continue;
+                int differ = 0;
+                for (int a = 0; a < qp::kMatrixAttributeCount; ++a)
+                    differ += qp::matrixAttribute(p.choices[c], a) != qp::matrixAttribute(p.cells[8], a) ? 1 : 0;
+                nearMiss = nearMiss && differ == 1;
+            }
             explained = explained && static_cast<int>(p.explanation.size()) == tier + 1;
         }
         const std::string t = "matrix tier " + std::to_string(tier);
         check(choicesOk, t + ": five distinct choices, the answer in place");
+        check(brute, t + ": brute force over every value finds exactly one that fits, the answer");
+        check(nearMiss, t + ": wrong choices differ from the answer in one attribute");
         check(solved, t + ": every attribute has exactly one prediction, the answer's");
         check(varying, t + ": exactly `tier` attributes change, as the rules say");
         check(turning, t + ": only triangles turn");
@@ -2871,7 +2938,9 @@ void testMatrix()
     check(predict({4, 4, 4, 3, 3, 3, 2, 2}, 1) == std::vector<int>{2}, "matrix solver: steps down columns");
     check(predict({1, 1, 2, 2, 1, 3, 1, 3}, 1) == std::vector<int>{4}, "matrix solver: row sums");
     check(predict({3, 0, 1, 1, 2, 3, 2, 3}, 4) == std::vector<int>{0}, "matrix solver: turning wraps round");
-    check(predict({1, 2, 1, 3, 2, 1, 4, 4}, 1).empty(), "matrix solver: no rule fits");
+    check(predict({1, 2, 1, 3, 2, 1, 3, 4}, 1).empty(), "matrix solver: no rule fits");
+    check(predict({1, 2, 1, 1, 1, 2, 2, 3}, 1) == std::vector<int>{3}, "matrix solver: column sums");
+    check(qp::matrixPaperTiers(15) == std::array<int, 4>{2, 5, 5, 3}, "matrix paper: 2, 5, 5 and 3 puzzles a level");
 
     const auto paperOf = [](std::uint64_t seed) {
         qp::Random r(seed);
@@ -2882,8 +2951,9 @@ void testMatrix()
         const auto paper = paperOf(seed);
         levels = levels && paper.size() == 15;
         std::set<std::vector<int>> grids;
+        const int tierOf[15] = {1, 1, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 4, 4, 4};
         for (std::size_t i = 0; i < paper.size(); ++i) {
-            levels = levels && paper[i].tier == static_cast<int>(i / 5) + 1;
+            levels = levels && paper[i].tier == tierOf[i];
             std::vector<int> key;
             for (const auto& f : paper[i].cells)
                 for (int a = 0; a < qp::kMatrixAttributeCount; ++a)
@@ -2891,7 +2961,7 @@ void testMatrix()
             distinct = distinct && grids.insert(key).second;
         }
     }
-    check(levels, "matrix paper: five puzzles at each level, in order");
+    check(levels, "matrix paper: levels 1 to 4 in order");
     check(distinct, "matrix paper: no grid twice");
     const auto a = paperOf(7), b = paperOf(7);
     bool same = a.size() == b.size();

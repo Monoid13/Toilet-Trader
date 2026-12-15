@@ -43,6 +43,16 @@ Rectangle {
                 Layout.fillHeight: true
                 onClicked: bar.selected(index)
 
+                // A glowing line along the top edge of the current tab.
+                Rectangle {
+                    anchors.top: parent.top
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    width: tab.current ? 40 : 0
+                    height: 2
+                    color: Theme.accent
+                    Behavior on width { enabled: Theme.animate; NumberAnimation { duration: Theme.motionMedium; easing.type: Easing.OutCubic } }
+                }
+
                 contentItem: Item {
                     Column {
                         anchors.centerIn: parent
@@ -57,7 +67,7 @@ Rectangle {
                                 anchors.centerIn: parent
                                 width: tab.current || tab.down ? parent.width : 32
                                 height: parent.height
-                                radius: 16
+                                radius: 8
                                 color: tab.current ? Theme.tint(Theme.accent, 0.22)
                                                    : tab.down ? Theme.surfaceHigh : "transparent"
                                 border.color: tab.current ? Theme.tint(Theme.accent, 0.3) : "transparent"
@@ -77,7 +87,10 @@ Rectangle {
                             anchors.horizontalCenter: parent.horizontalCenter
                             text: tab.modelData.name
                             color: tab.current ? Theme.text : Theme.textMuted
-                            font.pixelSize: Theme.fontLabel
+                            font.family: Theme.fontMono
+                            font.pixelSize: Theme.fontCaption
+                            font.capitalization: Font.AllUppercase
+                            font.letterSpacing: 0.8
                             font.bold: tab.current
                             Behavior on color { enabled: Theme.animate; ColorAnimation { duration: Theme.motionMedium } }
                         }

@@ -20,6 +20,8 @@ Rectangle {
     }
     border.color: Theme.border
 
+    HudCorners { color: Theme.tint(Theme.neon, 0.35); arm: 10 }
+
     ColumnLayout {
         id: column
         anchors.left: parent.left
@@ -31,8 +33,10 @@ Rectangle {
 
         Label {
             visible: card.title !== ""
-            text: card.title
+            text: "<font color='" + Theme.accent + "'>›</font> " + card.title
+            textFormat: Text.StyledText
             color: Theme.textMuted
+            font.family: Theme.fontMono
             font.pixelSize: Theme.fontLabel
             font.bold: true
             font.letterSpacing: Theme.labelSpacing

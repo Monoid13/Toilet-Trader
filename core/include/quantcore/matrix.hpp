@@ -43,13 +43,14 @@ enum class MatrixRule {
     RowStep,     // goes up (or down) by the same step along each row
     ColStep,     // goes up (or down) by the same step down each column
     RowSum,      // counts only: the third in each row is the sum of the first two
+    ColSum,      // counts only: the third in each column is the sum of the first two
 };
 
 struct MatrixPuzzle {
     std::array<MatrixFigure, 9> cells; // row by row; cells[8] is the answer, hidden in play
     std::vector<MatrixFigure> choices; // five, distinct
     int correct = 0;                   // choices[correct] == cells[8]
-    int tier = 1;                      // how many attributes change across the grid
+    int tier = 1;                      // how many attributes change across the grid (1-4)
     std::array<MatrixRule, 5> rules{}; // per attribute
     std::vector<std::string> explanation; // one line per rule, then "Everything else stays the same."
 };
@@ -59,9 +60,12 @@ struct MatrixPuzzle {
 // one prediction.
 std::vector<int> predictAttribute(const std::array<int, 8>& known, int domain, int attribute);
 
-// A puzzle in which `tier` (1-3) attributes follow a rule and the rest stay the same.
+// A puzzle in which `tier` (1-4) attributes follow a rule and the rest stay the same. Higher tiers also lean
+// on the harder rules: Latin squares, and sums along rows or down columns.
 MatrixPuzzle generateMatrixPuzzle(Random& rng, int tier);
-// `count` puzzles, a third at each tier in order, without the same grid twice.
+// The number of puzzles at each tier (1-4) in a paper of `count`: 2, 5, 5 and 3 for 15.
+std::array<int, 4> matrixPaperTiers(int count);
+// `count` puzzles in tier order (see matrixPaperTiers), without the same grid twice.
 std::vector<MatrixPuzzle> generateMatrixPaper(Random& rng, int count = 15);
 
 } // namespace qp

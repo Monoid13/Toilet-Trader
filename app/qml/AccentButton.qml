@@ -12,8 +12,8 @@ AbstractButton {
     property color outlineTextColor: Theme.text
     property bool outlined: false
     property string variant: outlined ? "outlined" : "filled"
-    // Pill-shaped by default.
-    property real cornerRadius: Math.min(height / 2, 26)
+    // Squared-off corners, in keeping with the terminal look.
+    property real cornerRadius: Math.min(height / 2, 10)
 
     readonly property color labelColor: !enabled ? Theme.textMuted
                                        : variant === "filled" ? textColor
@@ -26,14 +26,15 @@ AbstractButton {
     Layout.fillWidth: true
     font.pixelSize: 16
     font.bold: true
+    font.letterSpacing: 0.3
 
     background: Rectangle {
         radius: control.cornerRadius
         color: control.variant === "filled" ? (control.enabled ? control.fill : Theme.surfaceHigh)
              : control.variant === "tonal" ? (control.enabled ? Theme.tint(control.fill, 0.18) : Theme.surfaceHigh)
              : "transparent"
-        border.width: control.variant === "outlined" ? 1 : 0
-        border.color: Theme.border
+        border.width: control.variant === "outlined" || (control.variant === "filled" && control.enabled) ? 1 : 0
+        border.color: control.variant === "filled" ? Qt.lighter(control.fill, 1.25) : Theme.border
 
         // Pressed state: a light layer in the label's colour.
         Rectangle {

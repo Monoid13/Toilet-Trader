@@ -45,6 +45,7 @@ ColumnLayout {
             visible: playHeader.progressText !== ""
             text: playHeader.progressText
             color: Theme.textMuted
+            font.family: Theme.fontMono
             font.pixelSize: Theme.fontBodySmall
             elide: Text.ElideRight
         }
@@ -52,6 +53,7 @@ ColumnLayout {
             visible: playHeader.timed
             text: Theme.clock(playHeader.timeLeft)
             color: playHeader.urgent ? Theme.danger : Theme.text
+            font.family: Theme.fontMono
             font.pixelSize: 18
             font.bold: true
         }
@@ -64,12 +66,14 @@ ColumnLayout {
             visible: playHeader.scoreLabel !== "" && playHeader.scoreText !== ""
             text: playHeader.scoreLabel
             color: Theme.textMuted
+            font.family: Theme.fontMono
             font.pixelSize: Theme.fontBodySmall
         }
         Label {
             visible: playHeader.scoreText !== ""
             text: playHeader.scoreText
             color: playHeader.scoreColor
+            font.family: Theme.fontMono
             font.pixelSize: 20
             font.bold: true
         }
@@ -90,16 +94,25 @@ ColumnLayout {
     Rectangle {
         Layout.fillWidth: true
         visible: playHeader.timed || playHeader.progress >= 0
-        implicitHeight: 4
-        radius: 2
+        implicitHeight: 3
+        radius: 0
         color: Theme.surfaceHigh
         Rectangle {
             width: parent.width * Math.max(0, Math.min(1, playHeader.timed
                                                        ? playHeader.timeLeft / playHeader.timeTotal
                                                        : playHeader.progress))
             height: parent.height
-            radius: 2
+            radius: 0
             color: playHeader.urgent ? Theme.danger : Theme.accent
+            // A bright tip on the bar, like a scan line.
+            Rectangle {
+                anchors.right: parent.right
+                anchors.verticalCenter: parent.verticalCenter
+                width: 6
+                height: 7
+                visible: parent.width > 8
+                color: Qt.lighter(parent.color, 1.35)
+            }
             Behavior on width { enabled: Theme.animate; NumberAnimation { duration: Theme.motionMedium; easing.type: Easing.OutCubic } }
             Behavior on color { enabled: Theme.animate; ColorAnimation { duration: Theme.motionMedium } }
         }

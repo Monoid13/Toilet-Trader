@@ -95,7 +95,7 @@ Page {
                 format: v => v.toFixed(0) + " / " + game.total
                 description: "15 picture puzzles in 10 minutes, like the abstract-reasoning tests in online assessments. "
                              + "Each is a 3 × 3 grid of figures with the last one missing: work out the rules and pick "
-                             + "it from five. Five puzzles at each of three levels."
+                             + "it from five. Four levels, getting harder as you go."
             }
 
             SectionCard {
@@ -104,8 +104,9 @@ Page {
                     model: [
                         "A figure has a shape, a number of copies (1 to 4), a fill (solid, outline or striped) and a colour. Triangles can also point different ways.",
                         "Each of these follows its own rule along the rows or down the columns, and the rest stay the same.",
-                        "Rules: the same along each row (or column); one of each in every row and column; going up or down by one; turning 90° at a time; or the third being the sum of the first two.",
-                        "Level 1 changes one thing, level 2 two and level 3 three. Every puzzle has exactly one answer that fits all the rules."
+                        "Rules: the same along each row (or column); one of each in every row and column; going up or down by one; turning 90° at a time; or the third being the sum of the first two, along a row or down a column.",
+                        "Level 1 (2 puzzles) changes one thing, level 2 (5) two, level 3 (5) three and level 4 (3) four. From level 3 the harder rules turn up more often.",
+                        "Every wrong choice differs from the answer in just one way, so check each rule. Every puzzle has exactly one answer that fits all of them."
                     ]
                     Label {
                         required property string modelData
@@ -252,7 +253,8 @@ Page {
                         Layout.fillWidth: true
                         Layout.fillHeight: !Theme.desktop
                         Layout.preferredHeight: Theme.desktop ? play.choiceRow + 8 + 44 : -1
-                        Layout.maximumWidth: Theme.desktop ? Math.max(520, Math.min(play.boardSide * 1.4, play.choiceRow * 6.5)) : 520
+                        // Never wider than the page: a narrow desktop window would otherwise push the board off the side.
+                        Layout.maximumWidth: Theme.desktop ? Math.min(play.width - 2 * Theme.gutter, Math.max(520, Math.min(play.boardSide * 1.4, play.choiceRow * 6.5))) : 520
                         Layout.preferredWidth: Theme.desktop ? Layout.maximumWidth : -1
                         Layout.alignment: Qt.AlignHCenter | (Theme.desktop ? Qt.AlignBottom : Qt.AlignTop)
                         spacing: 8

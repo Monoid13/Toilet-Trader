@@ -122,7 +122,7 @@ the games, grouped into sections. Touch and hold a game for its description and 
 - **Memory:** remember lit squares on a grid, or a run of digits.
 - **Look Back:** tap when a letter matches the one N places back.
 - **Split Focus:** check equations and keep gauges in their bands at the same time.
-- **Pattern Matrix:** 15 picture puzzles in 10 minutes.
+- **Pattern Matrix:** 15 picture puzzles in 10 minutes, over four levels.
 - **Tower:** rebuild a target from three towers of floors in as few moves as you can.
 - **Battery:** five short games back to back, each out of 100.
 - **Arrow Game:** answer the way the centre arrow points, ignoring the rest.
