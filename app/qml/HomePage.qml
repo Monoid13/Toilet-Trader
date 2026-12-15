@@ -159,6 +159,32 @@ Page {
             return StatsStore.hasScores("reaction") ? "Best: " + StatsStore.best("reaction").toFixed(0) + " / 100" : ""
         case "matrix":
             return StatsStore.hasScores("matrix") ? "Best: " + StatsStore.best("matrix").toFixed(0) + " / 15" : ""
+        case "sizeup": {
+            if (!StatsStore.hasScores("sizeup"))
+                return ""
+            const b = Math.round(StatsStore.best("sizeup"))
+            return "Best: " + (b < 0 ? "−" : "") + Math.abs(b) + " / 40"
+        }
+        case "wholenumbers":
+            return StatsStore.hasScores("wholenumbers") ? "Best: " + StatsStore.best("wholenumbers").toFixed(0) + " / 15" : ""
+        case "fairprice": {
+            const parts = []
+            if (StatsStore.hasScores("fairprice")) {
+                const b = Math.round(StatsStore.best("fairprice"))
+                parts.push("Best: " + (b < 0 ? "−" : "") + Math.abs(b) + " / 20")
+            }
+            if (StatsStore.hasScores("fairprice-nopenalty"))
+                parts.push("No penalty: " + StatsStore.best("fairprice-nopenalty").toFixed(0) + " / 20")
+            return parts.join("  ·  ")
+        }
+        case "tworules": {
+            if (!StatsStore.hasScores("tworules"))
+                return ""
+            const b = Math.round(StatsStore.best("tworules"))
+            return "Best: " + (b < 0 ? "−" : "") + Math.abs(b)
+        }
+        case "lookback":
+            return StatsStore.hasScores("lookback") ? "Best: " + StatsStore.best("lookback").toFixed(0) + " / 100" : ""
         case "multitask": {
             if (!StatsStore.hasScores("multitask"))
                 return ""

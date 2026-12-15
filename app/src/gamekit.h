@@ -9,8 +9,9 @@
 #include "quantcore/random.hpp"
 
 // The generators and scoring rules of the assessment-style games (Tower, Likelihood List, Intervals, Battery,
-// Arrow Game and Reaction Time), handed to QML as plain lists and maps. The pages run the play itself: these
-// games are about taps and timing, which QML's timers and handlers already do.
+// Arrow Game, Reaction Time, Size Up, Fair Price, Whole Numbers, Two Rules and Look Back), handed to QML as plain
+// lists and maps. The pages run the play itself: these games are about taps and timing, which QML's timers and
+// handlers already do.
 class GameKit : public QObject {
     Q_OBJECT
     QML_ELEMENT
@@ -58,6 +59,31 @@ public:
     Q_INVOKABLE QVariantList arrowTrials(int count);
     Q_INVOKABLE int reactionDelay();
     Q_INVOKABLE int reactionPoints(double averageMs) const;
+
+    // ---- Size Up ----
+    // [{ tier, leftText, rightText, leftBigger, working }]
+    Q_INVOKABLE QVariantList sizeUpPairs();
+    Q_INVOKABLE int sizeUpSeconds() const;
+
+    // ---- Fair Price ----
+    // [{ tier, kind, kindName, prompt, choices: [text], correct, fair, working, mistakes: [text] }]
+    Q_INVOKABLE QVariantList fairPricePaper();
+    Q_INVOKABLE int fairPriceSeconds() const;
+
+    // ---- Whole Numbers ----
+    // [{ tier, kind, kindName, prompt, answer, working }]
+    Q_INVOKABLE QVariantList wholeNumbersPaper();
+    Q_INVOKABLE int wholeNumbersSeconds() const;
+
+    // ---- Two Rules ----
+    // [{ digit, rule, switched, answerLeft, incongruent }]
+    Q_INVOKABLE QVariantList switchTrials(int phase, int count);
+    Q_INVOKABLE int twoRulesSeconds() const;
+
+    // ---- Look Back ----
+    // [{ n, letters: [text], target: [bool], lure: [bool] }]
+    Q_INVOKABLE QVariantList lookBackBlocks();
+    Q_INVOKABLE int lookBackScore(int hits, int falseAlarms, int targets) const;
 
 private:
     qp::Random rng_;

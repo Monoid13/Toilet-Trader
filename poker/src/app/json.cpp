@@ -1,13 +1,80 @@
 #include "app/json.hpp"
 
+#include <charconv>
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
+#include <iomanip>
+#include <locale>
+#include <sstream>
 
 namespace hl {
 
 namespace {
 const Json kNull;
+
+// Numbers are read and written the same way whatever the user's locale is: with strtod and printf, a locale
+// with a decimal comma (German, French, ...) wrote "1,5" and read "1.5" as 1, so the files broke. std::to_chars
+// and std::from_chars ignore the locale; where the library lacks them for doubles (libc++ before 20, used by
+// the Android NDK), streams in the classic "C" locale do the same job.
+#if defined(__cpp_lib_to_chars) && !defined(HL_JSON_NO_CHARCONV)
+#define HL_JSON_CHARCONV 1
+#endif
+
+// End of the JSON number starting at `i` (-?digits[.digits][(e|E)[+-]digits]), or `i` if there is none.
+size_t numberEnd(const std::string& s, size_t i) {
+  const size_t start = i;
+  auto digits = [&] {
+    const size_t from = i;
+    while (i < s.size() && s[i] >= '0' && s[i] <= '9') ++i;
+    return i > from;
+  };
+  if (i < s.size() && s[i] == '-') ++i;
+  if (!digits()) return start;
+  if (i < s.size() && s[i] == '.') {
+    ++i;
+    if (!digits()) return start;
+  }
+  if (i < s.size() && (s[i] == 'e' || s[i] == 'E')) {
+    ++i;
+    if (i < s.size() && (s[i] == '+' || s[i] == '-')) ++i;
+    if (!digits()) return start;
+  }
+  return i;
+}
+
+// Converts a JSON number token. One out of a double's range reads as 0 rather than failing the whole file.
+double readNumber(const std::string& token) {
+  double d = 0;
+#ifdef HL_JSON_CHARCONV
+  const auto r = std::from_chars(token.data(), token.data() + token.size(), d);
+  const bool ok = r.ec == std::errc() && r.ptr == token.data() + token.size();
+#else
+  std::istringstream in(token);
+  in.imbue(std::locale::classic());
+  in >> d;
+  const bool ok = !in.fail();
+#endif
+  return ok && std::isfinite(d) ? d : 0.0;
+}
+
+// The shortest text that reads back as the same double.
+std::string writeNumber(double d) {
+#ifdef HL_JSON_CHARCONV
+  char buf[64];
+  const auto r = std::to_chars(buf, buf + sizeof buf, d);
+  if (r.ec == std::errc()) return std::string(buf, r.ptr);
+#endif
+  std::string text;
+  for (int precision = 15; precision <= 17; ++precision) {
+    std::ostringstream out;
+    out.imbue(std::locale::classic());
+    out << std::setprecision(precision) << d;
+    text = out.str();
+    if (readNumber(text) == d) break;
+  }
+  return text;
+}
 
 struct Parser {
   const std::string& s;
@@ -134,13 +201,13 @@ struct Parser {
     if (lit("true")) return Json(true);
     if (lit("false")) return Json(false);
     if (lit("null")) return Json();
-    char* end = nullptr;
-    double d = std::strtod(s.c_str() + i, &end);
-    if (end == s.c_str() + i) {
+    size_t end = numberEnd(s, i);
+    if (end == i) {
       ok = false;
       return {};
     }
-    i = static_cast<size_t>(end - s.c_str());
+    double d = readNumber(s.substr(i, end - i));
+    i = end;
     return Json(d);
   }
 };
@@ -213,11 +280,9 @@ void Json::dumpTo(std::string& out) const {
     case Type::Bool: out += b_ ? "true" : "false"; break;
     case Type::Number: {
       if (std::isfinite(n_) && n_ == std::floor(n_) && std::fabs(n_) < 1e15) out += std::to_string(static_cast<long long>(n_));
-      else if (std::isfinite(n_)) {
-        char buf[32];
-        std::snprintf(buf, sizeof buf, "%.6g", n_);
-        out += buf;
-      } else
+      else if (std::isfinite(n_) && std::fabs(n_) >= 1e-300)
+        out += writeNumber(n_);
+      else
         out += "0";
       break;
     }

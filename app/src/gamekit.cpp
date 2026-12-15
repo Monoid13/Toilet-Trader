@@ -1,11 +1,15 @@
 #include "gamekit.h"
 
 #include "quantcore/battery.hpp"
+#include "quantcore/fairprice.hpp"
 #include "quantcore/fermi.hpp"
 #include "quantcore/intervals.hpp"
 #include "quantcore/likelihood.hpp"
 #include "quantcore/reflex.hpp"
+#include "quantcore/sizeup.hpp"
+#include "quantcore/switching.hpp"
 #include "quantcore/tower.hpp"
+#include "quantcore/wholenumbers.hpp"
 
 #include <QRandomGenerator>
 
@@ -247,4 +251,116 @@ int GameKit::reactionDelay()
 int GameKit::reactionPoints(double averageMs) const
 {
     return qp::reactionPoints(averageMs);
+}
+
+QVariantList GameKit::sizeUpPairs()
+{
+    QVariantList list;
+    for (const qp::SizePair& p : qp::generateSizeUpPairs(rng_))
+        list << QVariantMap{
+            {QStringLiteral("tier"), p.tier},
+            {QStringLiteral("leftText"), text(p.a.text)},
+            {QStringLiteral("rightText"), text(p.b.text)},
+            {QStringLiteral("leftBigger"), p.leftBigger},
+            {QStringLiteral("working"), text(p.working)},
+        };
+    return list;
+}
+
+int GameKit::sizeUpSeconds() const
+{
+    return qp::kSizeUpSeconds;
+}
+
+QVariantList GameKit::fairPricePaper()
+{
+    QVariantList paper;
+    for (const qp::FairBet& b : qp::generateFairPricePaper(rng_)) {
+        QVariantList choices, mistakes;
+        for (const qp::Rational& c : b.choices)
+            choices << text(qp::formatFairPrice(c));
+        for (const std::string& m : b.mistakes)
+            mistakes << text(m);
+        paper << QVariantMap{
+            {QStringLiteral("tier"), b.tier},
+            {QStringLiteral("kind"), static_cast<int>(b.kind)},
+            {QStringLiteral("kindName"), QString::fromLatin1(qp::fairKindName(b.kind))},
+            {QStringLiteral("prompt"), text(b.prompt)},
+            {QStringLiteral("choices"), choices},
+            {QStringLiteral("correct"), b.correct},
+            {QStringLiteral("fair"), text(qp::formatFairPrice(b.fair))},
+            {QStringLiteral("working"), text(b.working)},
+            {QStringLiteral("mistakes"), mistakes},
+        };
+    }
+    return paper;
+}
+
+int GameKit::fairPriceSeconds() const
+{
+    return qp::kFairPriceSeconds;
+}
+
+QVariantList GameKit::wholeNumbersPaper()
+{
+    QVariantList paper;
+    for (const qp::WholePuzzle& w : qp::generateWholeNumbersPaper(rng_))
+        paper << QVariantMap{
+            {QStringLiteral("tier"), w.tier},
+            {QStringLiteral("kind"), static_cast<int>(w.kind)},
+            {QStringLiteral("kindName"), QString::fromLatin1(qp::wholeKindName(w.kind))},
+            {QStringLiteral("prompt"), text(w.prompt)},
+            {QStringLiteral("answer"), QString::number(w.answer)},
+            {QStringLiteral("working"), text(w.working)},
+        };
+    return paper;
+}
+
+int GameKit::wholeNumbersSeconds() const
+{
+    return qp::kWholeSeconds;
+}
+
+QVariantList GameKit::switchTrials(int phase, int count)
+{
+    QVariantList list;
+    for (const qp::SwitchTrial& t : qp::generateSwitchTrials(rng_, phase, std::max(0, std::min(count, 2000))))
+        list << QVariantMap{
+            {QStringLiteral("digit"), t.digit},
+            {QStringLiteral("rule"), t.rule},
+            {QStringLiteral("switched"), t.switched},
+            {QStringLiteral("answerLeft"), t.answerLeft},
+            {QStringLiteral("incongruent"), t.incongruent},
+        };
+    return list;
+}
+
+int GameKit::twoRulesSeconds() const
+{
+    return qp::kTwoRulesSeconds;
+}
+
+QVariantList GameKit::lookBackBlocks()
+{
+    QVariantList blocks;
+    for (const qp::BackBlock& b : qp::generateLookBack(rng_)) {
+        QVariantList letters, target, lure;
+        for (std::size_t i = 0; i < b.letters.size(); ++i) {
+            letters << QString::fromLatin1(qp::lookBackLetter(b.letters[i]));
+            target << bool(b.target[i]);
+            lure << bool(b.lure[i]);
+        }
+        blocks << QVariantMap{
+            {QStringLiteral("n"), b.n},
+            {QStringLiteral("letters"), letters},
+            {QStringLiteral("target"), target},
+            {QStringLiteral("lure"), lure},
+        };
+    }
+    return blocks;
+}
+
+int GameKit::lookBackScore(int hits, int falseAlarms, int targets) const
+{
+    return qp::lookBackScore(hits, falseAlarms, targets);
 }

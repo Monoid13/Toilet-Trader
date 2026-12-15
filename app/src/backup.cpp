@@ -2,6 +2,7 @@
 
 #include "appsettings.h"
 #include "mistakedeck.h"
+#include "persist.h"
 #include "pokerdata.h"
 #include "questionbank.h"
 #include "statsstore.h"
@@ -43,6 +44,19 @@ bool safeRelativePath(const QString& path)
 bool deviceLocal(const QString& key)
 {
     return key.startsWith(QLatin1String("desktop/"));
+}
+
+// Empties a folder of the data folder, except for the copies of files that could not be read.
+void removeAllBut(const QString& path)
+{
+    const QDir folder(path);
+    for (const QFileInfo& entry : folder.entryInfoList(QDir::AllEntries | QDir::Hidden | QDir::NoDotAndDotDot)) {
+        if (entry.isDir())
+            removeAllBut(entry.absoluteFilePath());
+        else if (!persist::isUnreadableCopy(entry.fileName()))
+            QFile::remove(entry.absoluteFilePath());
+    }
+    folder.rmdir(path); // only if nothing was kept
 }
 
 QString openablePath(const QUrl& url)
@@ -96,7 +110,8 @@ QByteArray Backup::build() const
     while (it.hasNext()) {
         const QString path = it.next();
         const QString rel = root.relativeFilePath(path);
-        if (!safeRelativePath(rel))
+        // The .bak and .unreadable- safety copies stay on this device.
+        if (!safeRelativePath(rel) || persist::isSafetyFile(it.fileName()))
             continue;
         QFile f(path);
         if (f.open(QIODevice::ReadOnly))
@@ -243,6 +258,9 @@ QVariantMap Backup::restore(const QByteArray& bytes, bool keepSafetyCopy)
     for (auto it = files.begin(); it != files.end(); ++it) {
         if (!safeRelativePath(it.key()) || !it.value().isString())
             return {{QStringLiteral("ok"), false}, {QStringLiteral("error"), QStringLiteral("The backup is damaged: it has an invalid file entry.")}};
+        // Safety copies are made on each device; one in a backup would only shadow the restored data.
+        if (persist::isSafetyFile(QFileInfo(it.key()).fileName()))
+            continue;
         decoded.insert(it.key(), QByteArray::fromBase64(it.value().toString().toLatin1()));
     }
 
@@ -255,14 +273,15 @@ QVariantMap Backup::restore(const QByteArray& bytes, bool keepSafetyCopy)
             return {{QStringLiteral("ok"), false}, {QStringLiteral("error"), QStringLiteral("Could not keep a safety copy of the current data, so nothing was changed.")}};
     }
 
-    // Replace the data folder's contents, keeping the safety copy.
+    // Replace the data folder's contents, keeping the safety copy and any copies of files that could not be
+    // read. The .bak copies go too: they belong to the data being replaced.
     const QDir folder(dir);
     for (const QFileInfo& entry : folder.entryInfoList(QDir::AllEntries | QDir::Hidden | QDir::NoDotAndDotDot)) {
         if (entry.fileName() == kSafetyDir)
             continue;
         if (entry.isDir())
-            QDir(entry.absoluteFilePath()).removeRecursively();
-        else
+            removeAllBut(entry.absoluteFilePath());
+        else if (!persist::isUnreadableCopy(entry.fileName()))
             QFile::remove(entry.absoluteFilePath());
     }
     for (auto it = decoded.begin(); it != decoded.end(); ++it) {
