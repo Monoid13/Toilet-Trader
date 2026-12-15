@@ -1,5 +1,7 @@
 #include "pokerdata.h"
 
+#include "persist.h"
+
 #include "bots/profiles.hpp"
 #include "coach/coach.hpp"
 #include "core/cards.hpp"
@@ -59,6 +61,17 @@ PokerData::PokerData(QObject* parent)
     const QString dir = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation) + QStringLiteral("/poker");
     QDir().mkpath(dir);
     hl::setDataDir(dir.toStdString());
+    // Read and write the poker files like every other store: retried, with .bak copies, never over a file
+    // that could not be read.
+    hl::setFileIO(
+        [](const std::string& path, std::string& text) {
+            const persist::ReadResult read = persist::readJson(QString::fromStdString(path));
+            text = read.bytes.toStdString();
+            return read.status == persist::ReadStatus::Ok;
+        },
+        [](const std::string& path, const std::string& text) {
+            return persist::writeJson(QString::fromStdString(path), QByteArray::fromStdString(text));
+        });
     settingsData = hl::Settings::load();
     progress.load();
     history.load();

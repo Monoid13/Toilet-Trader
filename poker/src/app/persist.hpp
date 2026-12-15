@@ -2,6 +2,7 @@
 // Saved data: settings, long-term progress, hand histories and HUD stats (JSON files in the user's data dir).
 
 #include <array>
+#include <functional>
 #include <map>
 #include <set>
 #include <string>
@@ -18,6 +19,11 @@ std::string dataDir();
 void setDataDir(const std::string& path);  // e.g. Android's private app folder
 Json loadJson(const std::string& name);
 bool saveJson(const std::string& name, const Json& j);
+// Lets the host app route these files through its own storage layer (retries, .bak copies). The path is
+// dataDir() + "/" + name + ".json" as UTF-8. The reader returns false when there is nothing usable to load.
+using FileReader = std::function<bool(const std::string& path, std::string& text)>;
+using FileWriter = std::function<bool(const std::string& path, const std::string& text)>;
+void setFileIO(FileReader reader, FileWriter writer);
 void clearAllData();
 
 // ---------- settings ----------

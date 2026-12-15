@@ -36,9 +36,10 @@ ApplicationWindow {
     }
 
     // The tabs of the bottom navigation bar; each is the root page of the stack while it is selected
-    // (Practice is the home page below).
+    // (Practice is the home page below). Learn is the Learning Zone's notes; Study is your own questions.
     readonly property var tabs: [
         { name: "Practice", glyph: "▦" },
+        { name: "Learn", glyph: "∫", page: "LearnPage" },
         { name: "Study", glyph: "?", page: "QuestionBankPage" },
         { name: "Progress", glyph: "↗", page: "StatsPage" }
     ]
@@ -87,7 +88,7 @@ ApplicationWindow {
     }
 
     // Android's system back button arrives as a close request: navigate back instead of exiting.
-    // From Study or Progress it goes to Practice first.
+    // From Learn, Study or Progress it goes to Practice first.
     onClosing: (close) => {
         if (Qt.platform.os === "android" && goBack())
             close.accepted = false
@@ -337,6 +338,11 @@ ApplicationWindow {
         sequence: "Ctrl+3"
         enabled: !window.mobile && window.outOfGame
         onActivated: window.selectTab(2)
+    }
+    Shortcut {
+        sequence: "Ctrl+4"
+        enabled: !window.mobile && window.outOfGame
+        onActivated: window.selectTab(3)
     }
     Shortcut {
         sequence: "Ctrl+,"

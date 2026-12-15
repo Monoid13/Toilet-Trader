@@ -108,8 +108,25 @@ Page {
             entries: [{ key: "chain", name: "", color: Theme.accent }]
         }
         ScoreSection {
+            title: "Size Up"
+            entries: [{ key: "sizeup", name: "", color: Theme.blue }]
+            format: (v) => (Math.round(v) < 0 ? "−" : "") + Math.abs(Math.round(v))
+            formatAverage: (v) => { const r = Math.round(v * 10) / 10; return (r < 0 ? "−" : "") + Math.abs(r).toFixed(1) }
+        }
+        ScoreSection {
+            title: "Whole Numbers"
+            entries: [{ key: "wholenumbers", name: "", color: Theme.orange }]
+        }
+        ScoreSection {
             title: "Probability & EV"
             entries: [{ key: "probability", name: "", color: Theme.accent }]
+        }
+        ScoreSection {
+            title: "Fair Price"
+            entries: [{ key: "fairprice", name: "Negative marking", color: Theme.accent },
+                      { key: "fairprice-nopenalty", name: "No penalty", color: Theme.blue }]
+            format: (v) => (Math.round(v) < 0 ? "−" : "") + Math.abs(Math.round(v))
+            formatAverage: (v) => { const r = Math.round(v * 10) / 10; return (r < 0 ? "−" : "") + Math.abs(r).toFixed(1) }
         }
         ScoreSection {
             title: "Stats sprint"
@@ -163,6 +180,10 @@ Page {
                       { key: "memory-digits", name: "Digit span", color: Theme.blue }]
         }
         ScoreSection {
+            title: "Look Back"
+            entries: [{ key: "lookback", name: "", color: Theme.orange }]
+        }
+        ScoreSection {
             title: "Pattern matrix"
             entries: [{ key: "matrix", name: "", color: Theme.orange }]
         }
@@ -189,6 +210,12 @@ Page {
         ScoreSection {
             title: "Arrow Game"
             entries: [{ key: "arrows", name: "", color: Theme.danger }]
+        }
+        ScoreSection {
+            title: "Two Rules"
+            entries: [{ key: "tworules", name: "", color: Theme.blue }]
+            format: (v) => (Math.round(v) < 0 ? "−" : "") + Math.abs(Math.round(v))
+            formatAverage: (v) => { const r = Math.round(v * 10) / 10; return (r < 0 ? "−" : "") + Math.abs(r).toFixed(1) }
         }
         ScoreSection {
             title: "Reaction Time (points)"

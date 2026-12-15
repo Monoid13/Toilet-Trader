@@ -3,6 +3,8 @@
 #include "quantcore/answer_check.hpp"
 #include "quantcore/highlights.hpp"
 
+#include "persist.h"
+
 #include <QClipboard>
 #include <QCryptographicHash>
 #include <QDir>
@@ -16,7 +18,6 @@
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QRandomGenerator>
-#include <QSaveFile>
 #include <QSet>
 #include <QStandardPaths>
 
@@ -271,12 +272,12 @@ void QuestionBank::reload()
     // Forget deletions of built-in questions that no longer ship with the app.
     deleted_.intersect(bundledIds);
 
-    QFile user(storagePath());
-    if (user.open(QIODevice::ReadOnly)) {
+    const persist::ReadResult user = persist::readJson(storagePath());
+    if (user.status == persist::ReadStatus::Ok) {
         QSet<QString> seen;
         for (const QuestionItem& q : items_)
             seen.insert(q.id);
-        for (const QuestionItem& q : parseQuestions(user.readAll(), true, nullptr))
+        for (const QuestionItem& q : parseQuestions(user.bytes, true, nullptr))
             if (!seen.contains(q.id))
                 items_.push_back(q);
     }
@@ -810,11 +811,7 @@ QString QuestionBank::clipboardText() const
 
 void QuestionBank::saveUserQuestions() const
 {
-    QSaveFile file(storagePath());
-    if (!file.open(QIODevice::WriteOnly))
-        return;
-    file.write(exportJson(true).toUtf8());
-    file.commit();
+    persist::writeJson(storagePath(), exportJson(true).toUtf8());
 }
 
 void QuestionBank::recordChanged(const QString& id, const QVector<int>& roles)
@@ -978,10 +975,10 @@ void QuestionBank::loadProgress()
 {
     records_.clear();
     deleted_.clear();
-    QFile file(dataDir() + QStringLiteral("/progress.json"));
-    if (!file.open(QIODevice::ReadOnly))
+    const auto isObject = [](const QJsonDocument& doc) { return doc.isObject(); };
+    const QJsonObject root = persist::readJson(dataDir() + QStringLiteral("/progress.json"), isObject).doc.object();
+    if (root.isEmpty())
         return;
-    const QJsonObject root = QJsonDocument::fromJson(file.readAll()).object();
 
     // Version 1 was a flat { id: status } map.
     if (!root.contains(QStringLiteral("version"))) {
@@ -1060,9 +1057,5 @@ void QuestionBank::saveProgress() const
     }
     root[QStringLiteral("questions")] = questions;
 
-    QSaveFile file(dataDir() + QStringLiteral("/progress.json"));
-    if (!file.open(QIODevice::WriteOnly))
-        return;
-    file.write(QJsonDocument(root).toJson(QJsonDocument::Compact));
-    file.commit();
+    persist::writeJson(dataDir() + QStringLiteral("/progress.json"), QJsonDocument(root).toJson(QJsonDocument::Compact));
 }

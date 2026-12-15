@@ -18,6 +18,7 @@
 #include "train/drills.hpp"
 #include "app/controller.hpp"
 #include "app/persist.hpp"
+#include <clocale>
 #include <cstdlib>
 
 using namespace hl;
@@ -367,6 +368,45 @@ TEST(controller_cash_and_tournament_games) {
   CHECK(c.st.gameOver.active);
   CHECK(c.st.level > 0);
   clearAllData();
+}
+
+// Saved numbers must not depend on the user's locale: a decimal comma once made the files invalid.
+TEST(json_numbers_ignore_locale) {
+  const std::vector<double> values = {1.5, -0.125, 0.1, 2.0 / 3.0, 12345.678901234567, -98765.4321, 1e-7, 1e20, 3.141592653589793, 6.02214076e23, 1.234e-250};
+  auto roundTrips = [&] {
+    Json a = Json::array();
+    for (double v : values) a.push(Json(v));
+    const std::string text = a.dump();
+    // Plain JSON: digits, '.', '-', '+', 'e', and ',' only between array elements.
+    size_t commas = 0;
+    for (char ch : text) {
+      CHECK(std::string("[]0123456789.-+e,").find(ch) != std::string::npos);
+      if (ch == ',') ++commas;
+    }
+    CHECK_EQ(commas, values.size() - 1);
+    const Json back = Json::parse(text);
+    CHECK_EQ(back.size(), values.size());
+    for (size_t i = 0; i < values.size() && i < back.size(); ++i) CHECK(back.arr()[i].asNum() == values[i]);
+    CHECK(Json(1.5).dump() == "1.5");
+    CHECK(Json::parse("{\"x\":-2.25e+2}")["x"].asNum() == -225.0);
+  };
+  roundTrips();
+  const char* names[] = {"de_DE.UTF-8", "de_DE.utf8", "de_DE", "fr_FR.UTF-8", "fr_FR.utf8", "de-DE", "German_Germany.1252"};
+  const char* found = nullptr;
+  for (const char* n : names)
+    if (std::setlocale(LC_ALL, n)) {
+      found = n;
+      break;
+    }
+  if (found) {
+    char probe[16];
+    std::snprintf(probe, sizeof probe, "%.1f", 1.5);
+    std::printf("    locale %s writes 1.5 as %s\n", found, probe);
+    roundTrips();
+    std::setlocale(LC_ALL, "C");
+  } else {
+    std::printf("    no decimal-comma locale installed; checked the C locale only\n");
+  }
 }
 
 int main() {

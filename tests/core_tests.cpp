@@ -29,6 +29,10 @@
 #include "quantcore/intervals.hpp"
 #include "quantcore/battery.hpp"
 #include "quantcore/reflex.hpp"
+#include "quantcore/sizeup.hpp"
+#include "quantcore/switching.hpp"
+#include "quantcore/wholenumbers.hpp"
+#include "quantcore/fairprice.hpp"
 
 #include <algorithm>
 #include <array>
@@ -4296,6 +4300,898 @@ void testReflex()
           "reaction points from the average");
 }
 
+// ---- Exact helpers for the new games' tests: written here, separately from the code under test. ----
+
+// A non-negative whole number of any size, base 10⁹, least significant limb first.
+struct TestBig {
+    std::vector<std::uint32_t> limbs; // empty means zero
+
+    static TestBig of(unsigned long long v)
+    {
+        TestBig b;
+        while (v > 0) {
+            b.limbs.push_back(static_cast<std::uint32_t>(v % 1000000000ULL));
+            v /= 1000000000ULL;
+        }
+        return b;
+    }
+
+    friend TestBig operator*(const TestBig& x, const TestBig& y)
+    {
+        TestBig r;
+        if (x.limbs.empty() || y.limbs.empty())
+            return r;
+        std::vector<unsigned long long> acc(x.limbs.size() + y.limbs.size() + 1, 0);
+        for (std::size_t i = 0; i < x.limbs.size(); ++i) {
+            unsigned long long carry = 0;
+            for (std::size_t j = 0; j < y.limbs.size(); ++j) {
+                const unsigned long long cur = acc[i + j] + static_cast<unsigned long long>(x.limbs[i]) * y.limbs[j] + carry;
+                acc[i + j] = cur % 1000000000ULL;
+                carry = cur / 1000000000ULL;
+            }
+            std::size_t k = i + y.limbs.size();
+            while (carry > 0) {
+                const unsigned long long cur = acc[k] + carry;
+                acc[k] = cur % 1000000000ULL;
+                carry = cur / 1000000000ULL;
+                ++k;
+            }
+        }
+        while (!acc.empty() && acc.back() == 0)
+            acc.pop_back();
+        for (unsigned long long v : acc)
+            r.limbs.push_back(static_cast<std::uint32_t>(v));
+        return r;
+    }
+
+    TestBig pow(long long e) const
+    {
+        TestBig r = of(1);
+        for (long long i = 0; i < e; ++i)
+            r = r * *this;
+        return r;
+    }
+
+    // -1, 0 or 1.
+    static int compare(const TestBig& x, const TestBig& y)
+    {
+        if (x.limbs.size() != y.limbs.size())
+            return x.limbs.size() < y.limbs.size() ? -1 : 1;
+        for (std::size_t i = x.limbs.size(); i-- > 0;)
+            if (x.limbs[i] != y.limbs[i])
+                return x.limbs[i] < y.limbs[i] ? -1 : 1;
+        return 0;
+    }
+};
+
+// Code points in a UTF-8 string.
+std::size_t codePoints(const std::string& s)
+{
+    std::size_t n = 0;
+    for (unsigned char c : s)
+        n += (c & 0xC0) != 0x80;
+    return n;
+}
+
+// The test's own reading of a Size Up expression: the value is (num ÷ den)^(1/root).
+struct SizeValue {
+    int root = 1;
+    TestBig num, den;
+};
+
+SizeValue sizeValueOf(qp::SizeForm form, const std::vector<long long>& a)
+{
+    using F = qp::SizeForm;
+    auto B = [](long long v) { return TestBig::of(static_cast<unsigned long long>(v)); };
+    SizeValue v;
+    v.den = B(1);
+    switch (form) {
+    case F::Product: v.num = B(a[0]) * B(a[1]); break;
+    case F::TripleProduct: v.num = B(a[0]) * B(a[1]) * B(a[2]); break;
+    case F::Fraction: v.num = B(a[0]); v.den = B(a[1]); break;
+    case F::FractionOf: v.num = B(a[0]) * B(a[2]); v.den = B(a[1]); break;
+    case F::Decimal: v.num = B(a[0]); v.den = B(10).pow(a[1]); break;
+    case F::PercentOf: v.num = B(a[0]) * B(a[1]); v.den = B(1000); break;
+    case F::Quotient: v.num = B(a[0]); v.den = B(a[1]); break;
+    case F::Power: v.num = B(a[0]).pow(a[1]); break;
+    case F::SquareRoot: v.num = B(a[0]); v.root = 2; break;
+    case F::CubeRoot: v.num = B(a[0]); v.root = 3; break;
+    case F::Factorial: {
+        v.num = B(1);
+        for (long long k = 2; k <= a[0]; ++k)
+            v.num = v.num * B(k);
+        break;
+    }
+    case F::Growth: v.num = B(a[0]).pow(a[1]); v.den = B(100).pow(a[1]); break;
+    }
+    return v;
+}
+
+// Compares x × rn ÷ rd with y, exactly: -1, 0 or 1. With rn = rd = 1 it compares x with y.
+int compareScaled(const SizeValue& x, const SizeValue& y, long long rn, long long rd)
+{
+    const int L = x.root * y.root / (x.root % y.root == 0 ? y.root : y.root % x.root == 0 ? x.root : 1);
+    const long long px = L / x.root, py = L / y.root;
+    // (xn/xd)^px × (rn/rd)^L  vs  (yn/yd)^py
+    const TestBig lhs = x.num.pow(px) * y.den.pow(py) * TestBig::of(static_cast<unsigned long long>(rn)).pow(L);
+    const TestBig rhs = y.num.pow(py) * x.den.pow(px) * TestBig::of(static_cast<unsigned long long>(rd)).pow(L);
+    return TestBig::compare(lhs, rhs);
+}
+
+// The test's own text for an expression.
+std::string sizeTextOf(qp::SizeForm form, const std::vector<long long>& a)
+{
+    using F = qp::SizeForm;
+    auto sup = [](long long n) {
+        const char* const d[10] = {"\xE2\x81\xB0", "\xC2\xB9", "\xC2\xB2", "\xC2\xB3", "\xE2\x81\xB4",
+                                   "\xE2\x81\xB5", "\xE2\x81\xB6", "\xE2\x81\xB7", "\xE2\x81\xB8", "\xE2\x81\xB9"};
+        std::string s;
+        for (char c : std::to_string(n))
+            s += d[c - '0'];
+        return s;
+    };
+    auto dec = [](long long scaled, long long places) {
+        // Exact decimal of scaled / 10^places, trailing zeros removed.
+        std::string s = std::to_string(scaled);
+        while (static_cast<long long>(s.size()) <= places)
+            s = "0" + s;
+        std::string whole = s.substr(0, s.size() - static_cast<std::size_t>(places));
+        std::string frac = s.substr(s.size() - static_cast<std::size_t>(places));
+        while (!frac.empty() && frac.back() == '0')
+            frac.pop_back();
+        return frac.empty() ? whole : whole + "." + frac;
+    };
+    auto n = [](long long v) { return std::to_string(v); };
+    switch (form) {
+    case F::Product: return n(a[0]) + " \xC3\x97 " + n(a[1]);
+    case F::TripleProduct: return n(a[0]) + " \xC3\x97 " + n(a[1]) + " \xC3\x97 " + n(a[2]);
+    case F::Fraction: return n(a[0]) + "/" + n(a[1]);
+    case F::FractionOf: return n(a[0]) + "/" + n(a[1]) + " of " + n(a[2]);
+    case F::Decimal: return dec(a[0], a[1]);
+    case F::PercentOf: return dec(a[0], 1) + "% of " + n(a[1]);
+    case F::Quotient: return n(a[0]) + " \xC3\xB7 " + n(a[1]);
+    case F::Power: return n(a[0]) + sup(a[1]);
+    case F::SquareRoot: return "\xE2\x88\x9A" + n(a[0]);
+    case F::CubeRoot: return "\xE2\x88\x9B" + n(a[0]);
+    case F::Factorial: return n(a[0]) + "!";
+    case F::Growth: return dec(a[0], 2) + sup(a[1]);
+    }
+    return {};
+}
+
+void testSizeUp()
+{
+    bool order = true, gaps = true, texts = true, lengths = true, runs = true, balance = true, tiers = true;
+    bool caret = true, formsOk = true, fresh = true;
+    int leftTotal = 0, pairsTotal = 0;
+    std::set<int> formsSeen;
+    for (std::uint64_t seed = 1; seed <= 300; ++seed) {
+        qp::Random rng(seed * 7919);
+        const auto pairs = qp::generateSizeUpPairs(rng);
+        if (pairs.size() != static_cast<std::size_t>(qp::kSizeUpPairs)) {
+            check(false, "size up: 40 pairs");
+            return;
+        }
+        int run = 0, left = 0;
+        bool last = false;
+        std::set<std::string> seen;
+        for (std::size_t i = 0; i < pairs.size(); ++i) {
+            const auto& p = pairs[i];
+            fresh = fresh && seen.insert(std::min(p.a.text, p.b.text) + "|" + std::max(p.a.text, p.b.text)).second;
+            const int expectTier = i < 14 ? 1 : i < 28 ? 2 : 3;
+            tiers = tiers && p.tier == expectTier;
+            for (const qp::SizeExpr* e : {&p.a, &p.b}) {
+                formsSeen.insert(static_cast<int>(e->form));
+                texts = texts && e->text == sizeTextOf(e->form, e->args);
+                lengths = lengths && codePoints(e->text) <= 14;
+                caret = caret && e->text.find('^') == std::string::npos;
+                for (long long v : e->args)
+                    formsOk = formsOk && v >= 0;
+            }
+            caret = caret && p.working.find('^') == std::string::npos;
+            const SizeValue va = sizeValueOf(p.a.form, p.a.args), vb = sizeValueOf(p.b.form, p.b.args);
+            const int cmp = compareScaled(va, vb, 1, 1);
+            order = order && cmp != 0 && (cmp > 0) == p.leftBigger;
+            // The tier's gap: bigger ≥ smaller × (1 + g).
+            const long long rn = expectTier == 1 ? 110 : expectTier == 2 ? 103 : 201;
+            const long long rd = expectTier == 3 ? 200 : 100;
+            const SizeValue& big = p.leftBigger ? va : vb;
+            const SizeValue& small = p.leftBigger ? vb : va;
+            gaps = gaps && compareScaled(small, big, rn, rd) <= 0;
+            run = (i == 0 || p.leftBigger != last) ? 1 : run + 1;
+            last = p.leftBigger;
+            runs = runs && run <= 4;
+            left += p.leftBigger;
+        }
+        balance = balance && left >= 14 && left <= 26;
+        leftTotal += left;
+        pairsTotal += static_cast<int>(pairs.size());
+    }
+    check(order, "size up: the bigger side matches exact big-number arithmetic");
+    check(gaps, "size up: each tier keeps its gap (10%, 3%, 0.5%), checked exactly");
+    check(texts, "size up: every expression reads as its form and numbers");
+    check(lengths, "size up: every expression fits in 14 characters");
+    check(caret && formsOk, "size up: superscripts, never ^");
+    check(runs, "size up: never more than four in a row on one side");
+    check(balance && std::abs(2 * leftTotal - pairsTotal) < pairsTotal / 20, "size up: about half are left-bigger");
+    check(tiers, "size up: tiers 14/14/12");
+    check(static_cast<int>(formsSeen.size()) == qp::kSizeForms, "size up: every form comes up");
+    check(fresh, "size up: no pair comes up twice in a game");
+}
+
+// A small exact fraction for the tests, separate from qp::Rational.
+struct TestFrac {
+    long long n = 0, d = 1;
+
+    static long long g(long long a, long long b)
+    {
+        a = a < 0 ? -a : a;
+        b = b < 0 ? -b : b;
+        while (b != 0) {
+            const long long t = a % b;
+            a = b;
+            b = t;
+        }
+        return a == 0 ? 1 : a;
+    }
+    TestFrac() = default;
+    TestFrac(long long num, long long den = 1)
+    {
+        if (den < 0) {
+            num = -num;
+            den = -den;
+        }
+        const long long k = g(num, den);
+        n = num / k;
+        d = den / k;
+    }
+    friend TestFrac operator+(const TestFrac& a, const TestFrac& b) { return TestFrac(a.n * (b.d / g(a.d, b.d)) + b.n * (a.d / g(a.d, b.d)), a.d / g(a.d, b.d) * b.d); }
+    friend TestFrac operator-(const TestFrac& a, const TestFrac& b) { return a + TestFrac(-b.n, b.d); }
+    friend TestFrac operator*(const TestFrac& a, const TestFrac& b)
+    {
+        const TestFrac x(a.n, b.d), y(b.n, a.d);
+        return TestFrac(x.n * y.n, x.d * y.d);
+    }
+    friend TestFrac operator/(const TestFrac& a, const TestFrac& b) { return a * TestFrac(b.d, b.n); }
+    friend bool operator==(const TestFrac& a, const TestFrac& b) { return a.n == b.n && a.d == b.d; }
+    friend bool operator<(const TestFrac& a, const TestFrac& b) { return a.n * b.d < b.n * a.d; }
+    TestFrac abs() const { return TestFrac(n < 0 ? -n : n, d); }
+    double value() const { return static_cast<double>(n) / static_cast<double>(d); }
+};
+
+// Every roll of `count` dice with `sides` sides, in turn.
+void forEachRoll(int count, int sides, const std::function<void(const std::vector<int>&)>& visit)
+{
+    std::vector<int> roll(static_cast<std::size_t>(count), 1);
+    for (;;) {
+        visit(roll);
+        int i = 0;
+        while (i < count && roll[static_cast<std::size_t>(i)] == sides)
+            roll[static_cast<std::size_t>(i++)] = 1;
+        if (i == count)
+            return;
+        ++roll[static_cast<std::size_t>(i)];
+    }
+}
+
+// Average of payoff over every roll of `count` dice.
+TestFrac averageOverRolls(int count, int sides, const std::function<TestFrac(const std::vector<int>&)>& payoff)
+{
+    TestFrac total(0);
+    long long rolls = 0;
+    forEachRoll(count, sides, [&](const std::vector<int>& r) {
+        total = total + payoff(r);
+        ++rolls;
+    });
+    return total / TestFrac(rolls);
+}
+
+// Cards 0..51: rank 1 (ace) to 13 (king), suit 0 hearts, 1 diamonds, 2 clubs, 3 spades.
+int cardRank(int c) { return c % 13 + 1; }
+int cardSuit(int c) { return c / 13; }
+bool cardRed(int c) { return cardSuit(c) < 2; }
+bool cardFace(int c) { return cardRank(c) >= 11; }
+
+// Average of payoff over every ordered pair of different cards from the top of the deck.
+TestFrac averageOverTwoCards(const std::function<TestFrac(int, int)>& payoff)
+{
+    TestFrac total(0);
+    for (int a = 0; a < 52; ++a)
+        for (int b = 0; b < 52; ++b)
+            if (a != b)
+                total = total + payoff(a, b);
+    return total / TestFrac(52 * 51);
+}
+
+TestFrac averageOverOneCard(const std::function<TestFrac(int)>& payoff)
+{
+    TestFrac total(0);
+    for (int a = 0; a < 52; ++a)
+        total = total + payoff(a);
+    return total / TestFrac(52);
+}
+
+// The fair price of a bet, worked out again from its kind and params by enumeration or exact recursion.
+TestFrac bruteFairPrice(const qp::FairBet& bet)
+{
+    using K = qp::FairKind;
+    const std::vector<int>& p = bet.params;
+    auto pays = [](bool win, int P) { return TestFrac(win ? P : 0); };
+    switch (bet.kind) {
+    case K::DiceThreshold:
+        return averageOverRolls(2, 6, [&](const std::vector<int>& r) { return pays(r[0] + r[1] >= p[1], p[0]); });
+    case K::CardPair:
+        return averageOverTwoCards([&](int a, int b) {
+            const bool same = p[1] == 0 ? cardRed(a) == cardRed(b) : p[1] == 1 ? cardSuit(a) == cardSuit(b)
+                                                                               : cardRank(a) == cardRank(b);
+            return pays(same, p[0]);
+        });
+    case K::CoinsExactly: {
+        TestFrac total(0);
+        for (int mask = 0; mask < (1 << p[1]); ++mask) {
+            int heads = 0;
+            for (int i = 0; i < p[1]; ++i)
+                heads += (mask >> i) & 1;
+            total = total + pays(heads == p[2], p[0]);
+        }
+        return total / TestFrac(1LL << p[1]);
+    }
+    case K::CardUnion:
+        return averageOverOneCard([&](int c) {
+            const int r = cardRank(c);
+            const bool inGroup = p[1] == 0 ? cardFace(c) : p[1] == 1 ? r == 1 : p[1] == 2 ? (r == 1 || cardFace(c))
+                                                                                        : (r <= 10 && r % 2 == 0);
+            return pays(inGroup || cardSuit(c) == p[2], p[0]);
+        });
+    case K::AnyFace:
+        return averageOverRolls(p[1], 6, [&](const std::vector<int>& r) {
+            return pays(std::find(r.begin(), r.end(), p[2]) != r.end(), p[0]);
+        });
+    case K::ThreeDiceTotal:
+        return averageOverRolls(3, 6, [&](const std::vector<int>& r) { return pays(r[0] + r[1] + r[2] == p[1], p[0]); });
+    case K::BothFromGroup:
+        return averageOverTwoCards([&](int a, int b) {
+            auto in = [&](int c) {
+                return p[1] == 0 ? cardFace(c) : p[1] == 1 ? cardRank(c) == 1 : p[1] == 2 ? cardSuit(c) == 0
+                                                                                        : (cardRank(c) == 1 || cardFace(c));
+            };
+            return pays(in(a) && in(b), p[0]);
+        });
+    case K::DiceProduct:
+        return averageOverRolls(2, 6, [&](const std::vector<int>& r) { return pays(r[0] * r[1] >= p[1], p[0]); });
+    case K::DiceDifference:
+        return averageOverRolls(2, p[1], [&](const std::vector<int>& r) { return TestFrac(p[0] * std::abs(r[0] - r[1])); });
+    case K::DiceMinMax:
+        return averageOverRolls(2, p[1], [&](const std::vector<int>& r) {
+            return TestFrac(p[0] * (p[2] == 0 ? std::min(r[0], r[1]) : std::max(r[0], r[1])));
+        });
+    case K::DistinctFaces:
+        return averageOverRolls(p[1], 6, [&](const std::vector<int>& r) {
+            return TestFrac(p[0] * static_cast<long long>(std::set<int>(r.begin(), r.end()).size()));
+        });
+    case K::DiceCall:
+        return averageOverRolls(2, 6, [&](const std::vector<int>& r) { return TestFrac(p[0] * std::max(r[0] + r[1] - p[1], 0)); });
+    case K::DiePut:
+        return averageOverRolls(1, p[2], [&](const std::vector<int>& r) { return TestFrac(p[0] * std::max(p[1] - r[0], 0)); });
+    case K::TwoSided:
+        return averageOverOneCard([&](int c) {
+            const bool win = p[2] == 0 ? cardRed(c) : p[2] == 1 ? cardSuit(c) == 0 : (cardRed(c) && cardFace(c));
+            const bool lose = p[3] == 0 ? cardSuit(c) == 2 : p[3] == 1 ? (!cardRed(c) && cardRank(c) == 1)
+                                                         : p[3] == 2 ? cardSuit(c) == 3 : !cardRed(c);
+            return TestFrac((win ? p[0] : 0) - (lose ? p[1] : 0));
+        });
+    case K::UrnPair: {
+        TestFrac total(0);
+        long long draws = 0;
+        for (int a = 1; a <= p[1]; ++a)
+            for (int b = 1; b <= p[1]; ++b)
+                if (a != b) {
+                    total = total + TestFrac(p[0] * (p[2] == 0 ? std::max(a, b) : std::min(a, b)));
+                    ++draws;
+                }
+        return total / TestFrac(draws);
+    }
+    case K::CardPoints:
+        return averageOverOneCard([&](int c) {
+            const int r = cardRank(c);
+            return TestFrac(p[0] * (r == 1 ? p[1] : r >= 11 ? p[2] : r));
+        });
+    case K::CallAfterReveal:
+        return averageOverRolls(1, 6, [&](const std::vector<int>& r) { return TestFrac(p[0] * std::max(p[2] + r[0] - p[1], 0)); });
+    case K::KeepOrTake:
+        // Backward induction: after the roll, take whichever is worth more.
+        return averageOverRolls(1, p[2], [&](const std::vector<int>& r) { return TestFrac(std::max(p[0] * r[0], p[1])); });
+    case K::UntilAce: {
+        // Every placement of the aces among the n cards is equally likely.
+        TestFrac total(0);
+        long long placements = 0;
+        for (int mask = 0; mask < (1 << p[1]); ++mask) {
+            int bits = 0;
+            for (int i = 0; i < p[1]; ++i)
+                bits += (mask >> i) & 1;
+            if (bits != p[2])
+                continue;
+            int first = 0;
+            while (((mask >> first) & 1) == 0)
+                ++first;
+            total = total + TestFrac(p[0] * (first + 1));
+            ++placements;
+        }
+        return total / TestFrac(placements);
+    }
+    case K::UntilHigh: {
+        // E = Σ_{f<t} (f + E)/s + Σ_{f≥t} f/s, so E × (s − t + 1)/s = (1 + … + s)/s.
+        const int s = p[2], t = p[1];
+        TestFrac all(0);
+        for (int f = 1; f <= s; ++f)
+            all = all + TestFrac(f, s);
+        const TestFrac e = all / TestFrac(s - t + 1, s);
+        return TestFrac(p[0]) * e;
+    }
+    case K::RerollFee: {
+        // The second roll is final; the first is kept only when it beats the reroll's value less the fee.
+        const int m = p[0], c = p[1], s = p[2];
+        const TestFrac second = averageOverRolls(1, s, [&](const std::vector<int>& r) { return TestFrac(m * r[0]); });
+        const TestFrac reroll = second - TestFrac(c);
+        return averageOverRolls(1, s, [&](const std::vector<int>& r) {
+            const TestFrac keep(m * r[0]);
+            return keep < reroll ? reroll : keep;
+        });
+    }
+    case K::AtLeastOneGiven: {
+        TestFrac total(0);
+        long long kept = 0;
+        forEachRoll(2, 6, [&](const std::vector<int>& r) {
+            if (r[0] == p[1] || r[1] == p[1]) {
+                total = total + TestFrac(p[0] * (r[0] + r[1]));
+                ++kept;
+            }
+        });
+        return total / TestFrac(kept);
+    }
+    }
+    return TestFrac(-999999);
+}
+
+// Whether a bet's prompt names the numbers and groups that bruteFairPrice reads from its params.
+bool fairPromptStates(const qp::FairBet& bet)
+{
+    using K = qp::FairKind;
+    const std::vector<int>& p = bet.params;
+    auto has = [&](const std::string& s) { return bet.prompt.find(s) != std::string::npos; };
+    auto num = [&](int i) { return has(std::to_string(p[static_cast<std::size_t>(i)])); };
+    auto dollars = [&](int i) { return has("$" + std::to_string(p[static_cast<std::size_t>(i)])); };
+    static const char* const suits[] = {"heart", "diamond", "club", "spade"};
+    switch (bet.kind) {
+    case K::DiceThreshold: return dollars(0) && has("two dice total " + std::to_string(p[1]) + " or more");
+    case K::CardPair: {
+        static const char* const rel[] = {"same colour", "same suit", "same rank"};
+        return dollars(0) && has(rel[p[1]]);
+    }
+    case K::CoinsExactly: return dollars(0) && has(std::to_string(p[1]) + " coins show exactly " + std::to_string(p[2]) + " head");
+    case K::CardUnion: {
+        static const char* const g[] = {"is a face card,", "is an ace,", "is an ace or face card,", "is an even number card,"};
+        return dollars(0) && has(g[p[1]]) && has(std::string("or a ") + suits[p[2]] + ".");
+    }
+    case K::AnyFace: return dollars(0) && has("at least one of " + std::to_string(p[1]) + " dice shows a " + std::to_string(p[2]));
+    case K::ThreeDiceTotal: return dollars(0) && has("three dice total exactly " + std::to_string(p[1]) + ".");
+    case K::BothFromGroup: {
+        static const char* const g[] = {"both face cards.", "both aces.", "both hearts.", "both aces or face cards"};
+        return dollars(0) && has(g[p[1]]);
+    }
+    case K::DiceProduct: return dollars(0) && has("product of two dice is " + std::to_string(p[1]) + " or more");
+    case K::DiceDifference: return has("Two " + std::to_string(p[1]) + "-sided") && dollars(0) && has("difference");
+    case K::DiceMinMax:
+        return has("Two " + std::to_string(p[1]) + "-sided") && dollars(0) && has(p[2] == 0 ? "the smaller" : "the larger");
+    case K::DistinctFaces: return has("Roll " + std::to_string(p[1]) + " dice") && dollars(0) && has("different number");
+    case K::DiceCall: return has("Two dice") && dollars(0) && has("total is above " + std::to_string(p[1]));
+    case K::DiePut: return has(std::to_string(p[2]) + "-sided") && dollars(0) && has("below " + std::to_string(p[1]));
+    case K::TwoSided: {
+        static const char* const win[] = {"if it is red,", "if it is a heart,", "if it is a red face card,"};
+        static const char* const lose[] = {"if it is a club.", "if it is a black ace.", "if it is a spade.", "if it is black."};
+        return has("win $" + std::to_string(p[0]) + " " + win[p[2]]) && has("lose $" + std::to_string(p[1]) + " " + lose[p[3]]);
+    }
+    case K::UrnPair:
+        return has("1 to " + std::to_string(p[1])) && has("without replacement") && dollars(0)
+               && has(p[2] == 0 ? "the larger" : "the smaller");
+    case K::CardPoints:
+        return dollars(0) && has("Ace " + std::to_string(p[1]) + ",") && has("K " + std::to_string(p[2]) + " each");
+    case K::CallAfterReveal:
+        return has("first shows " + std::to_string(p[2])) && dollars(0) && has("above " + std::to_string(p[1]));
+    case K::KeepOrTake:
+        return has(std::to_string(p[2]) + "-sided") && dollars(0) && has("fixed $" + std::to_string(p[1]));
+    case K::UntilAce:
+        return has(std::to_string(p[1]) + " cards, " + std::to_string(p[2]) + " of them") && dollars(0) && has("ace included");
+    case K::UntilHigh:
+        return has(std::to_string(p[2]) + "-sided") && has("shows " + std::to_string(p[1]) + " or more") && dollars(0);
+    case K::RerollFee:
+        return has(std::to_string(p[2]) + "-sided") && dollars(0) && has("pay $" + std::to_string(p[1]) + " once to reroll");
+    case K::AtLeastOneGiven: return has("at least one shows a " + std::to_string(p[1])) && dollars(0) && has("the total");
+    }
+    return false;
+}
+
+void testFairPrice()
+{
+    bool fairOk = true, correctOk = true, gapOk = true, labelsOk = true, promptsOk = true, tierOk = true;
+    bool statesOk = true, rerollOk = true;
+    std::string badPrompt;
+    std::string firstBad;
+    for (int kind = 0; kind < qp::kFairKinds; ++kind) {
+        for (std::uint64_t seed = 1; seed <= 40; ++seed) {
+            qp::Random rng(seed * 131 + static_cast<std::uint64_t>(kind));
+            const qp::FairBet bet = qp::generateFairBet(rng, static_cast<qp::FairKind>(kind));
+            const TestFrac truth = bruteFairPrice(bet);
+            const bool ok = bet.fair.num() == truth.n && bet.fair.den() == truth.d;
+            if (!ok && firstBad.empty())
+                firstBad = std::string(qp::fairKindName(bet.kind)) + ": " + bet.prompt + " core " + bet.fair.toString()
+                           + " vs " + std::to_string(truth.n) + "/" + std::to_string(truth.d);
+            fairOk = fairOk && ok;
+            correctOk = correctOk && bet.choices.size() == 5 && bet.correct >= 0 && bet.correct < 5
+                        && bet.choices[static_cast<std::size_t>(bet.correct)] == bet.fair;
+            for (std::size_t i = 0; i < bet.choices.size(); ++i)
+                for (std::size_t j = i + 1; j < bet.choices.size(); ++j) {
+                    const TestFrac a(bet.choices[i].num(), bet.choices[i].den());
+                    const TestFrac b(bet.choices[j].num(), bet.choices[j].den());
+                    const TestFrac gap = (a - b).abs();
+                    const TestFrac big = a.abs() < b.abs() ? b.abs() : a.abs();
+                    gapOk = gapOk && !(gap < TestFrac(1, 4)) && !(gap * TestFrac(100) < big * TestFrac(8))
+                            && qp::formatFairPrice(bet.choices[i]) != qp::formatFairPrice(bet.choices[j]);
+                }
+            int empty = 0;
+            for (const std::string& m : bet.mistakes)
+                empty += m.empty();
+            labelsOk = labelsOk && bet.mistakes.size() == 5 && empty == 1
+                       && bet.mistakes[static_cast<std::size_t>(bet.correct)].empty() && !bet.working.empty();
+            promptsOk = promptsOk && codePoints(bet.prompt) <= 140 && bet.prompt.find('^') == std::string::npos
+                        && bet.working.find('^') == std::string::npos;
+            tierOk = tierOk && bet.tier == (kind < 8 ? 1 : kind < 16 ? 2 : 3);
+            if (!fairPromptStates(bet)) {
+                statesOk = false;
+                if (badPrompt.empty())
+                    badPrompt = " (" + bet.prompt + ")";
+            }
+            // A reroll for a fee must beat keeping the lowest roll, or there is no choice to make.
+            if (bet.kind == qp::FairKind::RerollFee)
+                rerollOk = rerollOk && TestFrac(bet.params[0]) < TestFrac(bet.params[0] * (bet.params[2] + 1), 2) - TestFrac(bet.params[1]);
+        }
+    }
+    check(fairOk, "fair price: every kind matches enumeration or exact recursion" + (firstBad.empty() ? "" : " (" + firstBad + ")"));
+    check(correctOk, "fair price: the marked choice is the fair price");
+    check(gapOk, "fair price: choices at least $0.25 and 8% apart, and distinct to the cent");
+    check(labelsOk, "fair price: every wrong choice names its mistake");
+    check(promptsOk, "fair price: prompts fit a phone (140 characters) and use no ^");
+    check(tierOk, "fair price: kinds 1–8 tier 1, 9–16 tier 2, 17–22 tier 3");
+    check(statesOk, "fair price: every prompt states the numbers and groups its game is priced on" + badPrompt);
+    check(rerollOk, "fair price: a paid reroll always beats keeping the lowest roll");
+
+    // The until-high recursion against a long truncated series: P(stop at roll r) × E[total | stop at r].
+    bool series = true;
+    for (int s : {6, 8})
+        for (int t = 2; t <= s; ++t) {
+            qp::FairBet bet;
+            bet.kind = qp::FairKind::UntilHigh;
+            bet.params = {1, t, s};
+            const double exact = bruteFairPrice(bet).value();
+            const double q = static_cast<double>(t - 1) / s, pStop = 1.0 - q;
+            const double missMean = (t - 1) / 2.0 + 0.5, hitMean = (t + s) / 2.0;
+            double sum = 0, weight = pStop;
+            for (int r = 1; r < 4000; ++r) {
+                sum += weight * ((r - 1) * (t > 1 ? missMean : 0.0) + hitMean);
+                weight *= q;
+            }
+            series = series && std::fabs(sum - exact) < 1e-9;
+        }
+    check(series, "fair price: roll-until recursion agrees with the summed series");
+
+    bool papers = true;
+    for (std::uint64_t seed = 1; seed <= 100; ++seed) {
+        qp::Random rng(seed * 977);
+        const auto paper = qp::generateFairPricePaper(rng);
+        std::set<int> kinds;
+        int counts[4] = {0, 0, 0, 0};
+        int lastTier = 1;
+        for (const auto& b : paper) {
+            kinds.insert(static_cast<int>(b.kind));
+            ++counts[b.tier];
+            papers = papers && b.tier >= lastTier;
+            lastTier = b.tier;
+        }
+        papers = papers && paper.size() == static_cast<std::size_t>(qp::kFairPriceQuestions) && kinds.size() == paper.size()
+                 && counts[1] == 7 && counts[2] == 7 && counts[3] == 6;
+    }
+    check(papers, "fair price: papers run 7/7/6 by tier, no kind twice");
+    check(qp::formatFairPrice(qp::Rational(25, 6)) == "$4.17" && qp::formatFairPrice(qp::Rational(-3, 2)) == "\xE2\x88\x92$1.50"
+              && qp::formatFairPrice(qp::Rational(7)) == "$7.00",
+          "fair price: prices print to the cent with a real minus sign");
+}
+
+// Every answer a Whole Numbers puzzle allows, found by brute force over generous bounds from its params alone.
+// For "largest" and "smallest" puzzles the list holds every candidate; the test then takes the extreme.
+std::vector<long long> bruteWholeAnswers(const qp::WholePuzzle& w)
+{
+    using K = qp::WholeKind;
+    const std::vector<long long>& p = w.params;
+    std::vector<long long> out;
+    const long long big = 1000;
+    switch (w.kind) {
+    case K::CountAndCost:
+        for (long long x = 0; x <= big; ++x)
+            for (long long y = 0; y <= big; ++y)
+                if (x >= 1 && y >= 1 && x + y == p[2] && p[0] * x + p[1] * y == p[3])
+                    out.push_back(x);
+        break;
+    case K::SumProduct:
+        for (long long a = 0; a <= big; ++a)
+            for (long long b = a; b <= big; ++b)
+                if (a + b == p[0] && a * b == p[1])
+                    out.push_back(b);
+        break;
+    case K::Ages:
+        for (long long b = 0; b <= big; ++b) {
+            const long long a = p[0] * b;
+            if (a + p[1] == p[2] * (b + p[1]))
+                out.push_back(a);
+        }
+        break;
+    case K::ConsecutiveSum:
+        for (long long s = 0; s <= big; ++s) {
+            long long t = 0;
+            for (long long i = 0; i < p[0]; ++i)
+                t += s + i;
+            if (t == p[1])
+                out.push_back(p[2] == 0 ? s + p[0] - 1 : s);
+        }
+        break;
+    case K::RatioSplit:
+        for (long long x = 0; x <= p[2]; ++x) {
+            const long long y = p[2] - x;
+            if (p[1] * x == p[0] * y)
+                out.push_back(y);
+        }
+        break;
+    case K::TwoTermDiophantine:
+        for (long long x = 1; x <= big; ++x)
+            for (long long y = 1; y <= big; ++y)
+                if (p[0] * x + p[1] * y == p[2])
+                    out.push_back(x);
+        break;
+    case K::DigitRelation:
+        for (long long n = 10; n <= 99; ++n) {
+            const long long t = n / 10, u = n % 10;
+            if (n == p[0] * (t + u) && (t > u ? t - u : u - t) == p[1])
+                out.push_back(n);
+        }
+        break;
+    case K::DivisibilityDigit: {
+        long long place = 1;
+        for (long long i = 0; i < p[1]; ++i)
+            place *= 10;
+        const bool leading = p[0] / place < 10; // the blank is the first digit
+        for (long long d = 0; d <= 9; ++d)
+            if (!(leading && d == 0) && (p[0] + d * place) % p[2] == 0)
+                out.push_back(d);
+        break;
+    }
+    case K::Remainders:
+        for (long long n = 1; n <= 100000; ++n)
+            if (n % p[0] == p[1] && n % p[2] == p[3])
+                out.push_back(n);
+        break;
+    case K::DigitReverse:
+        for (long long n = 10; n <= 99; ++n) {
+            const long long rev = (n % 10) * 10 + n / 10;
+            if (rev - n == p[0] && n / 10 + n % 10 == p[1])
+                out.push_back(n);
+        }
+        break;
+    case K::ThreeCoins:
+        for (long long x = 1; x <= big; ++x)
+            for (long long y = 1; x + y < p[3]; ++y) {
+                const long long z = p[3] - x - y;
+                bool extra = true;
+                switch (p[5]) {
+                case 1: extra = x > y; break;
+                case 2: extra = x < y; break;
+                case 3: extra = y > z; break;
+                case 4: extra = y < z; break;
+                default: break;
+                }
+                if (extra && p[0] * x + p[1] * y + p[2] * z == p[4])
+                    out.push_back(z);
+            }
+        break;
+    case K::DifferenceOfSquares:
+        for (long long x = 2; x <= big; ++x)
+            for (long long y = 1; y < x; ++y)
+                if (x * x - y * y == p[0])
+                    out.push_back(x);
+        break;
+    case K::Cryptarithm:
+        for (long long a = 0; a <= 9; ++a)
+            for (long long b = 0; b <= 9; ++b) {
+                if (a < 1 || b < 1)
+                    continue;
+                const bool rel = p[1] == 0 ? a - b == p[2] : (a * b == p[2] && a > b);
+                if ((10 * a + b) + (10 * b + a) == p[0] && rel)
+                    out.push_back(10 * a + b);
+            }
+        break;
+    case K::CountSolutions: {
+        long long count = 0;
+        for (long long x = 1; x <= big; ++x)
+            for (long long y = 1; y <= big; ++y)
+                count += p[0] * x + p[1] * y == p[2];
+        out.push_back(count);
+        break;
+    }
+    case K::DivisibleCount: {
+        long long count = 0;
+        for (long long n = 1; n <= p[0]; ++n)
+            count += n % p[1] == 0 || n % p[2] == 0;
+        out.push_back(count);
+        break;
+    }
+    }
+    return out;
+}
+
+void testWholeNumbers()
+{
+    using K = qp::WholeKind;
+    bool answers = true, unique = true, prompts = true, tiers = true, papers = true;
+    std::string firstBad;
+    for (int kind = 0; kind < qp::kWholeKinds; ++kind) {
+        for (std::uint64_t seed = 1; seed <= 30; ++seed) {
+            qp::Random rng(seed * 4099 + static_cast<std::uint64_t>(kind));
+            const qp::WholePuzzle w = qp::generateWholePuzzle(rng, static_cast<K>(kind));
+            const std::vector<long long> all = bruteWholeAnswers(w);
+            long long truth = -1;
+            bool one = false;
+            if (w.kind == K::DifferenceOfSquares) {
+                // "The largest x": there are at least two, and the answer is the largest.
+                one = all.size() >= 2;
+                truth = all.empty() ? -1 : *std::max_element(all.begin(), all.end());
+            } else if (w.kind == K::Remainders) {
+                // "The smallest": the first one found.
+                one = !all.empty();
+                truth = all.empty() ? -1 : all.front();
+            } else {
+                one = all.size() == 1;
+                truth = all.empty() ? -1 : all.front();
+            }
+            if ((!one || truth != w.answer) && firstBad.empty())
+                firstBad = std::string(qp::wholeKindName(w.kind)) + ": " + w.prompt + " answer " + std::to_string(w.answer)
+                           + ", found " + std::to_string(all.size());
+            unique = unique && one;
+            answers = answers && truth == w.answer;
+            // The prompt carries the numbers it depends on.
+            bool hasNumbers = true;
+            auto has = [&](long long v) { return w.prompt.find(std::to_string(v)) != std::string::npos; };
+            switch (w.kind) {
+            case K::CountAndCost: hasNumbers = has(w.params[0]) && has(w.params[1]) && has(w.params[2]) && has(w.params[3]); break;
+            case K::TwoTermDiophantine:
+            case K::CountSolutions: hasNumbers = has(w.params[0]) && has(w.params[1]) && has(w.params[2]); break;
+            case K::DifferenceOfSquares: hasNumbers = has(w.params[0]); break;
+            case K::DivisibilityDigit: hasNumbers = has(w.params[2]) && w.prompt.find("\xE2\x96\xA1") != std::string::npos; break;
+            case K::DivisibleCount: hasNumbers = has(w.params[0]) && has(w.params[1]) && has(w.params[2]); break;
+            case K::Remainders: hasNumbers = has(w.params[0]) && has(w.params[1]) && has(w.params[2]) && has(w.params[3]); break;
+            default: hasNumbers = has(w.params[0]); break;
+            }
+            prompts = prompts && hasNumbers && codePoints(w.prompt) <= 170 && !w.working.empty()
+                      && w.prompt.find('^') == std::string::npos;
+            tiers = tiers && w.tier == kind / 5 + 1;
+        }
+    }
+    check(answers, "whole numbers: every answer matches brute force" + (firstBad.empty() ? "" : " (" + firstBad + ")"));
+    check(unique, "whole numbers: exactly one answer (or the asked extreme of several)");
+    check(prompts, "whole numbers: prompts carry their numbers and use no ^");
+    check(tiers, "whole numbers: five kinds to a tier");
+    for (std::uint64_t seed = 1; seed <= 60; ++seed) {
+        qp::Random rng(seed * 61);
+        const auto paper = qp::generateWholeNumbersPaper(rng);
+        std::set<int> kinds;
+        int lastTier = 1;
+        for (const auto& w : paper) {
+            kinds.insert(static_cast<int>(w.kind));
+            papers = papers && w.tier >= lastTier;
+            lastTier = w.tier;
+        }
+        papers = papers && paper.size() == static_cast<std::size_t>(qp::kWholeQuestions) && kinds.size() == paper.size();
+    }
+    check(papers, "whole numbers: 15 puzzles, five a tier in order, each kind once");
+}
+
+void testSwitching()
+{
+    // The test's own rule tables for 1–9 without 5.
+    const std::set<int> odd = {1, 3, 7, 9}, low = {1, 2, 3, 4}, prime = {2, 3, 7};
+    auto left = [&](int rule, int d) {
+        return rule == 0 ? odd.count(d) > 0 : rule == 1 ? low.count(d) > 0 : prime.count(d) > 0;
+    };
+    for (int phase = 0; phase < qp::kTwoRulesPhases; ++phase) {
+        qp::Random rng(5150 + static_cast<std::uint64_t>(phase));
+        const int count = 3000;
+        const auto trials = qp::generateSwitchTrials(rng, phase, count);
+        bool flags = trials.size() == static_cast<std::size_t>(count), digits = true, pattern = true;
+        int switches = 0, incongruent = 0, run = 0, longest = 0, rule2 = 0;
+        for (std::size_t i = 0; i < trials.size(); ++i) {
+            const auto& t = trials[i];
+            digits = digits && t.digit >= 1 && t.digit <= 9 && t.digit != 5 && t.rule >= 0 && t.rule <= (phase == 2 ? 2 : 1);
+            const bool answer = left(t.rule, t.digit);
+            const int other = t.rule == 0 ? 1 : 0;
+            const bool incong = answer != left(other, t.digit);
+            const bool sw = i > 0 && t.rule != trials[i - 1].rule;
+            flags = flags && t.answerLeft == answer && t.incongruent == incong && t.switched == sw
+                    && qp::switchAnswerLeft(t.rule, t.digit) == answer;
+            switches += sw;
+            incongruent += incong;
+            rule2 += t.rule == 2;
+            run = (i > 0 && answer == left(trials[i - 1].rule, trials[i - 1].digit)) ? run + 1 : 1;
+            longest = std::max(longest, run);
+            if (phase == 0)
+                pattern = pattern && t.rule == static_cast<int>((i / 2) % 2);
+        }
+        const std::string tag = " (phase " + std::to_string(phase) + ")";
+        check(flags && digits, "two rules: answers, switches and incongruence match the test's own tables" + tag);
+        const double rate = static_cast<double>(switches) / (count - 1);
+        const double target = phase == 2 ? 0.6 : 0.5; // as the rules say
+        check(std::fabs(rate - target) <= 0.05 && std::fabs(qp::switchRate(phase) - target) < 1e-12, "two rules: switch rate on target" + tag);
+        check(std::fabs(static_cast<double>(incongruent) / count - 0.5) <= 0.05, "two rules: about half incongruent" + tag);
+        check(longest <= 4, "two rules: never five answers in a row on one side" + tag);
+        if (phase == 0)
+            check(pattern, "two rules: phase 0 runs AABB");
+        if (phase == 2)
+            check(rule2 > count / 4 && rule2 < count / 2, "two rules: phase 2 brings in the prime rule");
+        if (phase < 2)
+            check(rule2 == 0, "two rules: no prime rule before phase 2" + tag);
+    }
+}
+
+void testLookBack()
+{
+    // Rescan each block with a ring buffer of the last n + 1 letters.
+    bool flagsOk = true, firstOk = true, sharesOk = true, sizesOk = true, lettersOk = true;
+    for (std::uint64_t seed = 1; seed <= 300; ++seed) {
+        qp::Random rng(seed * 313);
+        const auto blocks = qp::generateLookBack(rng);
+        sizesOk = sizesOk && blocks.size() == static_cast<std::size_t>(qp::kLookBackBlocks);
+        for (std::size_t bi = 0; bi < blocks.size(); ++bi) {
+            const auto& b = blocks[bi];
+            const int n = b.n;
+            sizesOk = sizesOk && n == static_cast<int>(bi) + 1 && b.letters.size() == static_cast<std::size_t>(qp::kLookBackItems + n)
+                      && b.target.size() == b.letters.size() && b.lure.size() == b.letters.size();
+            std::vector<int> ring(static_cast<std::size_t>(n + 2), -1); // ring[k] = the letter k back
+            int targets = 0, lures = 0;
+            for (std::size_t i = 0; i < b.letters.size(); ++i) {
+                const int c = b.letters[i];
+                lettersOk = lettersOk && c >= 0 && c < qp::kLookBackLetterCount;
+                for (std::size_t k = ring.size() - 1; k > 0; --k)
+                    ring[k] = ring[k - 1];
+                ring[0] = c;
+                const bool isTarget = ring[static_cast<std::size_t>(n)] == c;
+                const bool nearMiss = (n >= 2 && ring[static_cast<std::size_t>(n - 1)] == c) || ring[static_cast<std::size_t>(n + 1)] == c;
+                const bool isLure = !isTarget && nearMiss;
+                flagsOk = flagsOk && b.target[i] == isTarget && b.lure[i] == isLure;
+                if (static_cast<int>(i) < n)
+                    firstOk = firstOk && !b.target[i];
+                targets += isTarget;
+                lures += isLure;
+            }
+            const double t = static_cast<double>(targets) / qp::kLookBackItems, l = static_cast<double>(lures) / qp::kLookBackItems;
+            sharesOk = sharesOk && t >= 0.25 && t <= 0.35 && l >= 0.10 && targets == qp::kLookBackTargets && lures == qp::kLookBackLures;
+        }
+    }
+    check(sizesOk && lettersOk, "look back: blocks 1-, 2- and 3-back of 20 + N letters");
+    check(flagsOk, "look back: target and lure flags match a rescan (no accidental targets)");
+    check(firstOk, "look back: the first N letters are never targets");
+    check(sharesOk, "look back: 30% targets and 15% lures");
+    check(qp::lookBackScore(0, 0, 0) == 0 && qp::lookBackScore(3, 5, 18) == 0 && qp::lookBackScore(18, 0, 18) == 100
+              && qp::lookBackScore(12, 3, 18) == 50 && qp::lookBackScore(10, 0, 18) == 56,
+          "look back: score = 100 × (hits − false alarms) / targets, floored at 0");
+    check(std::string(qp::lookBackLetter(0)) == "B" && std::string(qp::lookBackLetter(7)) == "H", "look back: letter set");
+}
+
 } // namespace
 
 int main()
@@ -4342,6 +5238,11 @@ int main()
     testIntervals();
     testBattery();
     testReflex();
+    testSizeUp();
+    testFairPrice();
+    testWholeNumbers();
+    testSwitching();
+    testLookBack();
     std::cout << checks - failures << "/" << checks << " checks passed\n";
     return failures == 0 ? 0 : 1;
 }

@@ -10,6 +10,8 @@ Rectangle {
     property string glyph: ""
     property string stat: ""
     property color tint: Theme.accent
+    // Long titles wrap onto a second line instead of being cut off (lesson titles in Learn).
+    property bool wrapTitle: false
     signal clicked()
 
     Layout.fillWidth: true
@@ -51,7 +53,8 @@ Rectangle {
                     color: Theme.text
                     font.pixelSize: 17
                     font.bold: true
-                    elide: Text.ElideRight
+                    elide: card.wrapTitle ? Text.ElideNone : Text.ElideRight
+                    wrapMode: card.wrapTitle ? Text.WordWrap : Text.NoWrap
                     Layout.fillWidth: card.tag === ""
                 }
                 Rectangle {

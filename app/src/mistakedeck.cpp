@@ -2,6 +2,7 @@
 
 #include "bookview.h"
 #include "dayclock.h"
+#include "persist.h"
 
 #include <QDir>
 #include <QFile>
@@ -10,7 +11,6 @@
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QQmlEngine>
-#include <QSaveFile>
 #include <QSettings>
 #include <QStandardPaths>
 #include <QtDebug>
@@ -159,21 +159,18 @@ void MistakeDeck::load()
 {
     cards_.clear();
     const QString path = filePath();
-    QFile file(path);
-    if (!file.open(QIODevice::ReadOnly))
-        return; // no deck yet: it is created with the first mistake
-    QJsonParseError err;
-    const QJsonDocument doc = QJsonDocument::fromJson(file.readAll(), &err);
-    file.close();
-    const QJsonObject root = doc.object();
-    if (err.error != QJsonParseError::NoError || !doc.isObject() || root.value(QStringLiteral("format")).toString() != kFormat) {
-        // Keep the damaged file for inspection and start afresh.
-        const QString aside = QFileInfo(path).absolutePath() + QStringLiteral("/review.corrupt.json");
-        QFile::remove(aside);
-        QFile::rename(path, aside);
-        qWarning("The mistake deck could not be read; it was moved to review.corrupt.json and a new one started.");
-        return;
+    const persist::ReadResult read = persist::readJson(path, [](const QJsonDocument& doc) {
+        return doc.isObject() && doc.object().value(QStringLiteral("format")).toString() == kFormat;
+    });
+    if (!read.asidePath.isEmpty()) {
+        // The damaged deck is also kept under its old name, review.corrupt.json, for inspection.
+        const QString corrupt = QFileInfo(path).absolutePath() + QStringLiteral("/review.corrupt.json");
+        QFile::remove(corrupt);
+        QFile::copy(read.asidePath, corrupt);
     }
+    if (read.status != persist::ReadStatus::Ok)
+        return; // no deck yet (it is created with the first mistake), or none could be read
+    const QJsonObject root = read.doc.object();
     // A newer version keeps the fields this one knows.
     const int today = localDayNumber();
     std::set<QString> seen;
@@ -188,9 +185,6 @@ void MistakeDeck::load()
 
 void MistakeDeck::save() const
 {
-    QSaveFile file(filePath());
-    if (!file.open(QIODevice::WriteOnly))
-        return;
     QJsonArray cards;
     for (const Card& c : cards_)
         cards.append(toJson(c));
@@ -198,8 +192,7 @@ void MistakeDeck::save() const
     root[QStringLiteral("format")] = kFormat;
     root[QStringLiteral("version")] = kVersion;
     root[QStringLiteral("cards")] = cards;
-    file.write(QJsonDocument(root).toJson(QJsonDocument::Compact));
-    file.commit();
+    persist::writeJson(filePath(), QJsonDocument(root).toJson(QJsonDocument::Compact));
 }
 
 void MistakeDeck::touch()

@@ -1,16 +1,15 @@
 #include "statsstore.h"
 
 #include "dayclock.h"
+#include "persist.h"
 
 #include "quantcore/calendar.hpp"
 
 #include <QDateTime>
 #include <QDir>
-#include <QFile>
 #include <QGuiApplication>
 #include <QJsonArray>
 #include <QJsonDocument>
-#include <QSaveFile>
 #include <QStandardPaths>
 
 #include <algorithm>
@@ -54,23 +53,16 @@ QString StatsStore::filePath() const
 
 void StatsStore::load()
 {
-    QFile file(filePath());
-    if (!file.open(QIODevice::ReadOnly))
-        return;
-    const QJsonDocument doc = QJsonDocument::fromJson(file.readAll());
-    games_ = doc.object().value(QStringLiteral("games")).toObject();
+    const persist::ReadResult read = persist::readJson(filePath(), [](const QJsonDocument& doc) { return doc.isObject(); });
+    games_ = read.doc.object().value(QStringLiteral("games")).toObject();
 }
 
 void StatsStore::save() const
 {
-    QSaveFile file(filePath());
-    if (!file.open(QIODevice::WriteOnly))
-        return;
     QJsonObject root;
     root[QStringLiteral("version")] = 1;
     root[QStringLiteral("games")] = games_;
-    file.write(QJsonDocument(root).toJson(QJsonDocument::Compact));
-    file.commit();
+    persist::writeJson(filePath(), QJsonDocument(root).toJson(QJsonDocument::Compact));
 }
 
 bool StatsStore::record(const QString& game, double score, const QVariantMap& details)

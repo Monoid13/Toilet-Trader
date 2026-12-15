@@ -20,6 +20,9 @@ set(QUANTPREP_QML_FILES
     qml/QuestionEditPage.qml
     qml/ImportPage.qml
     qml/StatsPage.qml
+    qml/LearnPage.qml
+    qml/LearnModulePage.qml
+    qml/LessonPage.qml
     qml/GameCard.qml
     qml/AppIcon.qml
     qml/NavigationBar.qml
@@ -87,6 +90,11 @@ set(QUANTPREP_QML_FILES
     qml/BatteryPage.qml
     qml/ArrowPage.qml
     qml/ReactionPage.qml
+    qml/SizeUpPage.qml
+    qml/FairPricePage.qml
+    qml/WholeNumbersPage.qml
+    qml/TwoRulesPage.qml
+    qml/LookBackPage.qml
 )
 if(Qt6Multimedia_FOUND)
     list(APPEND QUANTPREP_QML_FILES qml/CameraPage.qml)
@@ -128,6 +136,7 @@ qt_add_qml_module(QuantPrep
         src/marketmaker.h src/marketmaker.cpp
         src/etftrader.h src/etftrader.cpp
         src/backup.h src/backup.cpp
+        src/persist.h src/persist.cpp
         src/optionsgame.h src/optionsgame.cpp
         src/bettinggame.h src/bettinggame.cpp
         src/multitaskgame.h src/multitaskgame.cpp
@@ -144,6 +153,7 @@ qt_add_qml_module(QuantPrep
         src/dailyworkout.h src/dailyworkout.cpp
         src/appsettings.h src/appsettings.cpp
         src/desktopwindow.h src/desktopwindow.cpp
+        src/learnzone.h src/learnzone.cpp
         src/positiongame.h src/positiongame.cpp
         src/chaingame.h src/chaingame.cpp
         src/gamekit.h src/gamekit.cpp

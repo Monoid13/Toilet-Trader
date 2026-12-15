@@ -273,7 +273,7 @@ Page {
                 model: [
                     ["Enter", "Start, or play again"],
                     ["Esc", "Back (in a game: end it)"],
-                    ["Ctrl 1 / 2 / 3", "Practice, Study, Progress"],
+                    ["Ctrl 1–4", "Practice, Learn, Study, Progress"],
                     ["Ctrl ,", "Settings"],
                     ["Ctrl + / − / 0", "Bigger, smaller, Auto size"],
                     ["Alt ←", "Back"],
@@ -281,7 +281,11 @@ Page {
                     ["In games", "Type answers; Enter submits, Tab skips, Del clears, Esc ends"],
                     ["Market Making", "↑ ↓ move the quote by 1 (Shift 5, Ctrl 0.5), ← → tighter or wider, Enter quotes"],
                     ["ETF Arbitrage", "↑ ↓ or 1–4 pick a row, B buys, S sells"],
-                    ["Position Tracker", "Tab or ↑ ↓ switch between position and P&L, − flips the sign"]
+                    ["Position Tracker", "Tab or ↑ ↓ switch between position and P&L, − flips the sign"],
+                    ["Size Up", "← → or A D pick the left or right side"],
+                    ["Two Rules", "← → or A D answer left or right"],
+                    ["Fair Price", "1–5 or A–E pick a price, Tab or Space skips"],
+                    ["Look Back", "Space or M for a match, Enter starts each block"]
                 ]
                 RowLayout {
                     required property var modelData
@@ -412,6 +416,31 @@ Page {
                 visible: page.backupMessage !== ""
                 text: page.backupMessage
                 color: page.backupFailed ? Theme.danger : Theme.accent
+                font.pixelSize: 13
+                wrapMode: Text.WordWrap
+            }
+            Label {
+                Layout.fillWidth: true
+                text: "Storage: " + StorageStatus.dataFolder
+                      + (StorageStatus.lastSaved !== "" ? " · last saved " + StorageStatus.lastSaved : "")
+                color: Theme.textMuted
+                font.pixelSize: Theme.fontLabel
+                wrapMode: Text.WrapAnywhere
+            }
+            Label {
+                Layout.fillWidth: true
+                visible: StorageStatus.lastSaveError !== ""
+                text: "⚠ " + StorageStatus.lastSaveError
+                      + " The last good copy is kept. Export a backup to be safe."
+                color: Theme.danger
+                font.pixelSize: 13
+                wrapMode: Text.WordWrap
+            }
+            Label {
+                Layout.fillWidth: true
+                visible: StorageStatus.readProblem !== ""
+                text: "⚠ " + StorageStatus.readProblem
+                color: Theme.danger
                 font.pixelSize: 13
                 wrapMode: Text.WordWrap
             }

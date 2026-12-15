@@ -31,6 +31,11 @@ add_library(quantcore STATIC
     include/quantcore/intervals.hpp
     include/quantcore/battery.hpp
     include/quantcore/reflex.hpp
+    include/quantcore/sizeup.hpp
+    include/quantcore/switching.hpp
+    include/quantcore/wholenumbers.hpp
+    include/quantcore/fairprice.hpp
+    include/quantcore/learn.hpp
     src/rational.cpp
     src/arithmetic.cpp
     src/answer_check.cpp
@@ -62,6 +67,23 @@ add_library(quantcore STATIC
     src/intervals.cpp
     src/battery.cpp
     src/reflex.cpp
+    src/sizeup.cpp
+    src/switching.cpp
+    src/wholenumbers.cpp
+    src/fairprice.cpp
+    src/learn.cpp
+    src/learn/modules.hpp
+    src/learn/start.cpp
+    src/learn/mental.cpp
+    src/learn/counting.cpp
+    src/learn/prob.cpp
+    src/learn/ev.cpp
+    src/learn/stats.cpp
+    src/learn/process.cpp
+    src/learn/betting.cpp
+    src/learn/markets.cpp
+    src/learn/options.cpp
+    src/learn/puzzles.cpp
 )
 
 target_include_directories(quantcore PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)

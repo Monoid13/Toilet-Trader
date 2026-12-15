@@ -5,6 +5,7 @@
 #include <filesystem>
 #include <fstream>
 #include <sstream>
+#include <utility>
 
 namespace fs = std::filesystem;
 
@@ -33,7 +34,21 @@ std::string dataDir() {
   return p.string();
 }
 
+static FileReader g_reader;
+static FileWriter g_writer;
+
+void setFileIO(FileReader reader, FileWriter writer) {
+  g_reader = std::move(reader);
+  g_writer = std::move(writer);
+}
+
+static std::string jsonPath(const std::string& name) { return dataDir() + "/" + name + ".json"; }
+
 Json loadJson(const std::string& name) {
+  if (g_reader) {
+    std::string text;
+    return g_reader(jsonPath(name), text) ? Json::parse(text) : Json{};
+  }
   std::ifstream in(fs::path(dataDir()) / (name + ".json"), std::ios::binary);
   if (!in) return {};
   std::stringstream ss;
@@ -42,6 +57,7 @@ Json loadJson(const std::string& name) {
 }
 
 bool saveJson(const std::string& name, const Json& j) {
+  if (g_writer) return g_writer(jsonPath(name), j.dump());
   std::error_code ec;
   fs::create_directories(dataDir(), ec);
   fs::path final = fs::path(dataDir()) / (name + ".json");
@@ -63,7 +79,10 @@ bool saveJson(const std::string& name, const Json& j) {
 
 void clearAllData() {
   std::error_code ec;
-  for (const char* n : {"settings", "progress", "history", "stats"}) fs::remove(fs::path(dataDir()) / (std::string(n) + ".json"), ec);
+  for (const char* n : {"settings", "progress", "history", "stats"}) {
+    fs::remove(fs::path(dataDir()) / (std::string(n) + ".json"), ec);
+    fs::remove(fs::path(dataDir()) / (std::string(n) + ".json.bak"), ec);  // the host app's backup copy
+  }
 }
 
 // ---------- settings ----------
