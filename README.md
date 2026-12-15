@@ -7,10 +7,10 @@ Toilet Trader is a short-session practice app for quant trading interviews and o
 notes on the topics they test. It runs on Android and Windows.
 
 <p align="center">
-  <img src="docs/images/home.png" width="220" alt="Practice screen with the Daily Workout and the game launcher">
-  <img src="docs/images/learn.png" width="220" alt="Learn tab listing the Learning Zone modules">
-  <img src="docs/images/lesson.png" width="220" alt="A lesson with key ideas, formulas and worked examples">
-  <img src="docs/images/stats.png" width="220" alt="Progress screen with personal bests and score history">
+  <img src="docs/images/home.png" width="200" alt="Practice screen with the Daily Workout and the game launcher">
+  <img src="docs/images/learn.png" width="200" alt="Learn tab listing the Learning Zone modules">
+  <img src="docs/images/lesson.png" width="200" alt="A lesson with key ideas, formulas and worked examples">
+  <img src="docs/images/stats.png" width="200" alt="Progress screen with personal bests and score history">
 </p>
 
 ## Download
