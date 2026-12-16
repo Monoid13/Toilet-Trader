@@ -9,6 +9,7 @@ These are the project owner's standing instructions for anyone, human or AI, mak
 - Add no `Co-Authored-By`, `Generated with` or session-link lines to commit messages, pull request titles or
   descriptions, comments or code.
 - Don't name an AI tool or model in code comments, the README or release notes.
+- Don't need comments for commits, I won't read them.
 
 ## Workflow
 
