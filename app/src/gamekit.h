@@ -76,7 +76,8 @@ public:
     Q_INVOKABLE int wholeNumbersSeconds() const;
 
     // ---- Reasoning games and mixed assessments ----
-    // [{ kind, prompt, choices: [text], correct, working }]
+    Q_INVOKABLE QVariantMap challengePlan(const QString& mode) const;
+    // [{ kind, level, prompt, choices: [text], correct, working }]
     Q_INVOKABLE QVariantList challengePaper(const QString& mode);
 
     // ---- Two Rules ----

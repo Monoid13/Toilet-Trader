@@ -208,7 +208,8 @@ Page {
             entries: GameCatalog.scoreEntries("REASONING")
         }
         ScoreSection {
-            title: "Mock assessments"
+            title: "Mock assessments (out of 10)"
+            format: v => v.toFixed(1)
             entries: GameCatalog.scoreEntries("MOCK ASSESSMENTS")
         }
         ScoreSection {
