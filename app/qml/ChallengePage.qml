@@ -183,7 +183,7 @@ Page {
                 title: !page.mixed ? "How to solve it" : page.plan.discussion ? "Think aloud" : "Practice format"
                 Label {
                     Layout.fillWidth: true
-                    text: page.mixed ? page.game.subtitle
+                    text: page.mixed ? page.game.guidance
                                      : page.instructions[page.mode] || ""
                     color: Theme.text
                     wrapMode: Text.WordWrap
@@ -248,8 +248,8 @@ Page {
                                 width: page.width < 390 ? 5 : 10
                                 height: 7
                                 radius: 2
-                                readonly property bool skipped: index < page.answers.length && page.answers[index] < 0
-                                color: index < page.answers.length && !skipped ? page.accent : Theme.surfaceHigh
+                                readonly property bool skipped: page.answers[index] === -1
+                                color: page.answers[index] >= 0 ? page.accent : Theme.surfaceHigh
                                 border.color: skipped ? Theme.warning : index === page.answers.length ? Theme.text : "transparent"
                             }
                         }

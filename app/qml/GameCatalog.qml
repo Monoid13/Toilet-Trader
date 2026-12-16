@@ -1,14 +1,22 @@
 pragma Singleton
 import QtQuick
+import QuantPrep
 
 // Every game and destination on the Practice tab, in launcher order. `section` is empty for the two at the top
 // (they have their own cards). `statsKeys` are the StatsStore keys a game records its scores under.
 QtObject {
+    readonly property GameKit planner: GameKit {}
+
     function mock(key, firm, glyph, tint, topics, guidance) {
+        const plan = planner.challengePlan(key)
+        const seconds = plan.seconds + plan.secondSeconds
+        const time = seconds ? Theme.clock(seconds) + " total" : "Untimed"
+        const description = topics.join("  ·  ") + ". " + guidance
         return { key: key, name: firm + " Practice", shortName: firm, glyph: glyph, tint: tint,
                  section: "MOCK ASSESSMENTS", tag: "MOCK", page: "ChallengePage", props: { mode: key },
                  keywords: "online assessment " + topics.join(" "), statsKeys: [key], topics: topics,
-                 subtitle: topics.join("  ·  ") + ". " + guidance }
+                 seconds: seconds, guidance: description,
+                 subtitle: plan.count + " questions  ·  " + time + "\n" + description }
     }
 
     function scoreEntries(section) {
@@ -150,7 +158,7 @@ QtObject {
         { key: "samples", name: "Sample Space", glyph: "P", tint: Theme.accent, section: "REASONING",
           tag: "PROBABILITY", page: "ChallengePage", props: { mode: "samples" }, keywords: "draw without replacement estimate",
           statsKeys: ["samples"],
-          subtitle: "Find the probability of a particular draw without replacement estimate. Ten questions in 3 minutes." },
+          subtitle: "Estimate and calculate probabilities for draws without replacement. Ten questions in 3 minutes." },
         { key: "logic", name: "Logic Line", glyph: "A<B", tint: Theme.orange, section: "REASONING",
           tag: "DEDUCTION", page: "ChallengePage", props: { mode: "logic" }, keywords: "ordering clues positions",
           statsKeys: ["logic"],
@@ -163,7 +171,7 @@ QtObject {
           statsKeys: ["pattern"], subtitle: "Spot alternating steps and interleaved sequences. Ten puzzles in 3 minutes." },
         { key: "shift", name: "Data Shift", glyph: "μ", tint: Theme.orange, section: "REASONING",
           tag: "DATA", page: "ChallengePage", props: { mode: "shift" }, keywords: "mean average correction weighted estimate",
-          statsKeys: ["shift"], subtitle: "Update the mean after a correction. Ten questions in 3 minutes." },
+          statsKeys: ["shift"], subtitle: "Correct a mean or estimate a weighted average. Ten questions in 3 minutes." },
         { key: "trace", name: "Code Trace", glyph: "{ }", tint: Theme.accent, section: "REASONING",
           tag: "CODE", page: "ChallengePage", props: { mode: "trace" }, keywords: "loops parity algorithms",
           statsKeys: ["trace"], subtitle: "Follow a loop and find the final value. Ten questions in 3 minutes." },

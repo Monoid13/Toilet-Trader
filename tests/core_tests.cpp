@@ -5473,6 +5473,8 @@ std::string solveInference(const qp::ChallengeQuestion& q)
 // must be at least twice as far from the truth, even on a stretch item.
 std::string closestChoice(const qp::ChallengeQuestion& q, int total, int count, int low, int high, bool percent)
 {
+    if (low > high)
+        std::swap(low, high);
     std::string answer;
     int best = INT_MAX, second = INT_MAX;
     for (const auto& option : q.choices) {
@@ -5747,6 +5749,14 @@ std::string solveChallenge(const qp::ChallengeQuestion& q)
 
 void testChallenges()
 {
+    qp::ChallengeQuestion reversed;
+    reversed.kind = "Data Shift";
+    reversed.level = "Core";
+    reversed.prompt = "12 readings average 90, 28 average 20. Which estimate is closest to the overall mean?";
+    reversed.choices = {"35", "40", "45", "50"};
+    check(solveChallenge(reversed) == "40", "estimate works when the higher mean comes first");
+    reversed.prompt = "12 readings average 90, 28 average 21. Which estimate is closest to the overall mean?";
+    check(solveChallenge(reversed).empty(), "reject an estimate too close to the midpoint");
     qp::Random rng(971);
     check(qp::challengePaper(rng, "unknown").empty(), "no paper for an unknown mode");
     const std::set<std::string> single{"routes", "logic", "samples", "maths", "pattern", "trace", "shift"};
@@ -5834,9 +5844,11 @@ void testChallenges()
                 if (mode == "logic")
                     continue;
                 auto parseChoice = [](const std::string& option) {
-                    if (!option.empty() && option.back() == '%')
-                        return std::optional<qp::Rational>(qp::Rational(std::stoi(option), 100));
-                    return qp::Rational::parse(option);
+                    const bool percent = !option.empty() && option.back() == '%';
+                    auto value = qp::Rational::parse(percent ? option.substr(0, option.size() - 1) : option);
+                    if (value && percent)
+                        *value = *value / qp::Rational(100);
+                    return value;
                 };
                 std::set<qp::Rational> values;
                 for (const auto& option : q.choices) {
@@ -5846,7 +5858,7 @@ void testChallenges()
                 }
                 if (values.size() != 4) {
                     check(false, "invalid or equivalent answers: " + q.prompt);
-                    return;
+                    continue;
                 }
                 const auto answer = *parseChoice(q.choices[q.correct]);
                 ++ranks[i][std::distance(values.begin(), values.find(answer))];
