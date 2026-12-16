@@ -217,12 +217,12 @@ if(MSVC)
 endif()
 
 if(WIN32)
-    # The exe's icon (gold 13 on blue); see tools/make_icon.py.
+    # The exe's icon (gold 14); see tools/make_icon.py.
     target_sources(QuantPrep PRIVATE windows/QuantPrep.rc)
 endif()
 
 if(IOS)
-    # App icon (gold 13 on blue) as an Xcode asset catalog; see tools/make_icon.py.
+    # App icon (gold 13 on blue) as an Xcode asset catalog; see tools/make_ios_icon.py.
     target_sources(QuantPrep PRIVATE ios/Assets.xcassets)
     set_source_files_properties(ios/Assets.xcassets PROPERTIES MACOSX_PACKAGE_LOCATION Resources)
     set_target_properties(QuantPrep PROPERTIES
