@@ -13,6 +13,8 @@ These are the project owner's standing instructions for anyone, human or AI, mak
 ## Workflow
 
 - Plan the change, write the code, then debug and improve it before calling it done.
+- After you plan, tell me what you have planned.
+- Every response you give to me should be as simple as possible, no jargon, and should be similar to how humans communicate.
 - Open a pull request and merge it only when the owner asks. Write the description in plain words: what changed, and
   how it was checked.
 - Bump the version in the top-level `CMakeLists.txt` when a release adds features.
