@@ -68,7 +68,7 @@ Page {
     function statFor(key) {
         const game = findGame(key)
         if (game && game.page === "ChallengePage")
-            return StatsStore.hasScores(key) ? "Best: " + StatsStore.best(key).toFixed(0) + " / 10" : ""
+            return StatsStore.hasScores(key) ? "Best: " + scoreText(StatsStore.best(key)) + " / 10" : ""
         switch (key) {
         case "daily": {
             const d = StatsStore.dailySummary(StatsStore.today)

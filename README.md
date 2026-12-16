@@ -119,13 +119,17 @@ the games, grouped into sections. Touch and hold a game for its description and 
 
 ### Reasoning
 
-- **Route Count:** 10 grid path counting puzzles, including paths that visit or avoid a marked point, in 3 minutes.
-- **Sample Space:** 10 probability questions about draws without replacement in 3 minutes.
-- **Logic Line:** 10 ordering and deduction puzzles in 3 minutes.
-- **Exact Maths:** 10 calculations with products and percentages in 3 minutes.
-- **Number Pattern:** 10 alternating and interleaved sequences in 3 minutes.
-- **Data Shift:** 10 questions updating a mean after a correction in 3 minutes.
-- **Code Trace:** 10 loop-tracing questions finding the final value in 3 minutes.
+Each three-minute drill starts with two warm-ups, then four core and four stretch questions. The results
+show a score for each level. Levels reflect the steps needed to solve a question. Player success rates
+have yet to be measured.
+
+- **Route Count:** count paths through a checkpoint while avoiding another.
+- **Sample Space:** estimate percentages, then calculate conditional probabilities without replacement.
+- **Logic Line:** connect clues to order four to six runners.
+- **Exact Maths:** start with short products and work backwards through percentage increases.
+- **Number Pattern:** separate interleaved sequences and work out how their steps change.
+- **Data Shift:** estimate weighted means, correct readings and recover missing values.
+- **Code Trace:** follow conditional updates and use cycles to skip repeated steps.
 
 <table align="center">
   <tr>
@@ -138,37 +142,40 @@ the games, grouped into sections. Touch and hold a game for its description and 
     <td align="center"><img src="docs/images/games/pattern.png" width="180" alt="Number Pattern question screen"><br><b>Number Pattern</b></td>
     <td align="center"><img src="docs/images/games/shift.png" width="180" alt="Data Shift question screen"><br><b>Data Shift</b></td>
     <td align="center"><img src="docs/images/games/trace.png" width="180" alt="Code Trace question screen"><br><b>Code Trace</b></td>
+    <td align="center"><img src="docs/images/games/levels.png" width="180" alt="Drill review showing scores at three levels"><br><b>Drill review</b></td>
   </tr>
 </table>
 
 ### Mock assessments
 
-Each unofficial mock has two five-question rounds on one clock. Review your score for each round and
-work through every solution, including skipped questions. The exercises, topic pairings and scoring are
-original. The links below distinguish published screening topics from broader interview or role descriptions.
-Actual formats vary by role and location. Scores do not predict a hiring result.
+These 15 unofficial sets use original questions. The firm links describe roles or hiring processes.
+Where a format comes from a candidate account or prep guide, the table links that separately.
+Invitations can vary by region, role and year. Counts, wording and scoring are practice choices unless
+a source specifies them. Difficulty and pass marks have no employer calibration.
 
-| Firm and source | What the firm describes | Practice rounds | Time |
-| --- | --- | --- | ---: |
-| [IMC](https://www.imc.com/ap/articles/how-to-prepare-for-an-interview-at-imc) | Graduate online assessment and quantitative problem solving | Route Count · Logic Line | 2 min |
-| [SIG](https://careers.sig.com/jobs/11194?lang=en-us) | Sydney internship screening for quantitative problem solving | Sample Space · Route Count | 4 min |
-| [DRW](https://www.drw.com/work-at-drw/graduates) | Graduate challenge covering logic and probability | Logic Line · Sample Space | 3 min |
-| [Optiver](https://www.optiver.com/join-us/careers-in-focus/getting-hired/optiver-us-campus-recruiting-qa/) | Campus recruiting guidance and quantitative aptitude | Sample Space · Exact Maths | 2 min |
-| [Jane Street](https://www.janestreet.com/trading-interviews/) | Trading interviews covering probability and problem solving | Sample Space · Logic Line | 4 min |
-| [Citadel Securities](https://www.citadelsecurities.com/careers/career-perspectives/quantitative-trading-interview-process/) | First-round quantitative interview covering probability and statistics | Sample Space · Data Shift | 5 min |
-| [Hudson River Trading (HRT)](https://www.hudsonrivertrading.com/student-opportunities/) | Technical coding screen and algorithm development | Code Trace · Logic Line | 4 min |
-| [Jump Trading](https://www.jumptrading.com/fellowship-program) | Mathematics and statistics research interests only | Code Trace · Route Count | 4 min |
-| [Two Sigma](https://www.twosigma.com/interviewing-for-quantitative-research-modeling/) | Research interviews covering data analysis and statistics | Data Shift · Sample Space | 4 min |
-| [Akuna Capital](https://akunacapital.com/careers/job/7773141/junior-trader/?gh_jid=7773141) | Junior trader role requiring numerical fluency | Number Pattern · Exact Maths | 2 min |
-| [Flow Traders](https://www.flowtraders.com/careers/graduates) | Graduate numerical test covering mental maths and sequences | Exact Maths · Number Pattern | 80 sec |
-| [Maven Securities](https://www.mavensecurities.com/emerging-talent/) | Numerical and probability assessments | Exact Maths · Sample Space | 3 min |
-| [XTX Markets](https://www.xtxmarkets.com/careers/) | Quantitative research role involving statistical models | Data Shift · Code Trace | 5 min |
-| [Five Rings](https://fiverings.com/positions/) | Research internships involving statistical analysis and software | Code Trace · Data Shift | 3 min |
-| [D. E. Shaw](https://www.deshaw.com/careers/interviewing-guide) | Technical interviews covering maths and computer science | Logic Line · Code Trace | 5 min |
+| Firm | Practice focus | Questions and time | Basis for this format |
+| --- | --- | --- | --- |
+| [IMC](https://www.imc.com/eu/careers/recruitment-process) | Logic and mental maths | 8 + 7 in 15 min | Our mix at a [reported aptitude screen pace](https://www.calibrd.com/interview-prep/imc-trading-interview) |
+| [SIG](https://careers.sig.com/jobs/11194?lang=en-us) | Probability, inference and path counting | 10 + 7 in 60 min | [Reported problem-solving screen](https://www.tradermaths.com/trading-firms-prep/sig) |
+| [DRW](https://www.drw.com/work-at-drw/graduates) | Logic and probability | 3 + 3 in 45 min | Firm specifies topics, [prep guide estimates length](https://joinprepper.com/tests/drw-trader-assessment) |
+| [Optiver](https://www.optiver.com/join-us/careers-in-focus/getting-hired/optiver-europe-recruitment-faq) | Find the next term | 26 in 25 min | [Reported sequence stage](https://www.tradermaths.com/trading-firms-prep/optiver) only |
+| [Jane Street](https://www.janestreet.com/trading-interviews/) | Explain probability and logic problems | 4 + 4, untimed | Trading interview topics |
+| [Citadel Securities](https://www.citadelsecurities.com/careers/career-perspectives/quantitative-trading-interview-process/) | Probability and statistics | 5 + 5 in 45 min | First interview duration, our question count |
+| [Hudson River Trading](https://www.hudsonrivertrading.com/student-opportunities/) | Algorithms and code tracing | 5 + 5, untimed | Written reasoning for a coding screen |
+| [Jump Trading](https://www.jumptrading.com/ai-ml) | Inference and algorithms | 4 + 4, untimed | Research role skills |
+| [Two Sigma](https://www.twosigma.com/interviewing-for-quantitative-research-modeling/) | Data analysis and algorithms | 5 + 5, untimed | Quantitative research interview topics |
+| [Akuna Capital](https://akunacapital.com/careers/job/7773141/junior-trader/) | Sequences and probability | 30 + 30 in 28 min | [Reported September 2026 format](https://www.calibrd.com/interview-prep/akuna-capital-interview) |
+| [Flow Traders](https://www.flowtraders.com/careers/graduates) | Mental arithmetic | 75 in 10 min | [Published maths test length](https://www.flowtraders.com/careers/job-description/8094581) |
+| [Maven Securities](https://www.mavensecurities.com/emerging-talent/) | Arithmetic then probability | 50 in 5 min, then 20 in 10 min | Two stages from [US internship reports](https://www.tradinginterview.com/maven-securities-online-assessment/) |
+| [XTX Markets](https://www.xtxmarkets.com/careers/) | Data analysis and inference | 5 + 5, untimed | Statistical modelling role skills |
+| [Five Rings](https://fiverings.com/positions/) | Estimation and arithmetic | 5 + 5 in 5 min | Our pace based on [candidate accounts](https://www.glassdoor.com/Interview/Five-Rings-Interview-Questions-E375785.htm) |
+| [D. E. Shaw](https://www.deshaw.com/careers/interviewing-guide) | Logic and statistical inference | 4 + 4, untimed | Trading interview topics |
 
-A [Flow Traders graduate posting](https://www.flowtraders.com/careers/job-description/8094581) describes 75 questions
-in 10 minutes. The shorter mock uses that average pace of eight seconds per question. Other timers are practice
-targets. No mock has been calibrated against an employer's difficulty or pass mark.
+For discussion sets, work out an answer aloud or on paper before revealing the four options. The app
+checks the answer you select. It cannot grade your reasoning or run code. Each correct answer earns one
+point. Review shows the raw score, including a section breakdown for two-part sets. History scales
+the result to ten points so earlier scores keep their meaning. Maven starts a fresh clock after arithmetic.
+All other timed sets use one clock.
 
 <table align="center">
   <tr>

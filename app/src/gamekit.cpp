@@ -39,6 +39,13 @@ QString text(const std::string& s)
 
 } // namespace
 
+QVariantMap GameKit::challengePlan(const QString& mode) const
+{
+    const auto plan = qp::challengePlan(mode.toStdString());
+    return {{"count", plan.size()}, {"split", plan.firstCount}, {"seconds", plan.seconds},
+            {"secondSeconds", plan.secondSeconds}, {"discussion", plan.discussion}};
+}
+
 QVariantList GameKit::challengePaper(const QString& mode)
 {
     QVariantList list;
@@ -46,7 +53,7 @@ QVariantList GameKit::challengePaper(const QString& mode)
         QStringList choices;
         for (const auto& choice : q.choices)
             choices << text(choice);
-        list << QVariantMap{{"kind", text(q.kind)}, {"prompt", text(q.prompt)},
+        list << QVariantMap{{"kind", text(q.kind)}, {"level", text(q.level)}, {"prompt", text(q.prompt)},
                             {"choices", choices}, {"correct", q.correct}, {"working", text(q.working)}};
     }
     return list;
