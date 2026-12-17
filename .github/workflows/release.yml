@@ -150,6 +150,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
       - uses: ilammy/msvc-dev-cmd@v1
 
       - name: Install Qt
@@ -171,7 +176,8 @@ jobs:
       - name: Build and test
         shell: bash
         run: |
-          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH="$QT_DIR"
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH="$QT_DIR" \
+            -DJava_JAVA_EXECUTABLE="$(cygpath -m "$JAVA_HOME")/bin/java.exe"
           cmake --build build
           ctest --test-dir build --output-on-failure
 

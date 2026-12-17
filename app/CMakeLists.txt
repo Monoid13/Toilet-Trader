@@ -171,6 +171,12 @@ qt_add_qml_module(QuantPrep
         src/gamekit.h src/gamekit.cpp
 )
 
+# Qt can start copying resources before the executable's other dependencies.
+# Makefiles need this edge for a file produced in a sibling build directory.
+if(TARGET QuantPrep_copy_res)
+    add_dependencies(QuantPrep_copy_res practice_kotlin)
+endif()
+
 if(Qt6Multimedia_FOUND)
     target_link_libraries(QuantPrep PRIVATE Qt6::Multimedia)
     target_compile_definitions(QuantPrep PRIVATE QUANTPREP_HAS_CAMERA)
