@@ -24,6 +24,7 @@ internal fun countingLessons() = Course("counting", "Counting", "n!", "Arrangeme
             Block("tip", "Separate choices multiply: 2 men from 5 and 2 women from 4 is C(5, 2) × C(4, 2) = 10 × 6 = 60."),
         ), listOf(
             Example("count-choose-e1", "A committee", "How many committees of 3 can be chosen from 10 people?", "C(10, 3) = (10 × 9 × 8) ÷ (3 × 2 × 1) = 720 ÷ 6 = 120.", "120"),
+            Example("count-choose-e2", "Poker hands", "How many five-card hands can be dealt from 52 cards?", "C(52, 5) = (52 × 51 × 50 × 49 × 48) ÷ 120 = 311,875,200 ÷ 120 = 2,598,960.", "2,598,960"),
             Example("count-choose-e3", "Grid paths", "How many paths go 4 steps right and 3 steps up?", "Choose which 3 of the 7 steps go up: C(7, 3) = 35.", "35"),
             Example("count-choose-e4", "All hearts", "How many five-card hands are all hearts?", "Choose 5 of the 13 hearts: C(13, 5) = 1,287.", "1,287"),
         ), listOf(
@@ -64,5 +65,5 @@ internal fun countingLessons() = Course("counting", "Counting", "n!", "Arrangeme
         ), listOf(
             "Forgetting to add back the triple overlap.",
             "Rounding up: ⌊100/6⌋ is 16, not 17.",
-        ), listOf("counting")),
+        ), listOf("counting"))
 ))

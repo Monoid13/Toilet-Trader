@@ -91,5 +91,5 @@ internal fun mentalLessons() = Course("mental", "Mental maths", "×", "Multiplic
         ), listOf(
             "Stopping at the first rule that fits four terms: check it against every term.",
             "Missing two sequences interleaved.",
-        ), listOf("sequences", "sequences-hard", "pattern")),
+        ), listOf("sequences", "sequences-hard", "pattern"))
 ))

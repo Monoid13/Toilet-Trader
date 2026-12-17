@@ -71,5 +71,5 @@ internal fun probLessons() = Course("prob", "Probability", "½", "Equally likely
             Example("prob-symmetry-e4", "A semicircle", "Three points are placed at random on a circle. What is the chance they all lie in some semicircle?", "Name a point as the start of a half-circle going clockwise. The other two both land in that half with chance ¼. At most one point can be the start, so the three cases never overlap: 3 × ¼ = 3/4.", "3/4"),
         ), listOf(
             "Thinking earlier cards in the deal \"use up\" the aces before anyone has seen them.",
-        ), listOf("probability", "likelihood")),
+        ), listOf("probability", "likelihood"))
 ))

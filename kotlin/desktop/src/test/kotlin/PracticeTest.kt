@@ -8,7 +8,7 @@ class PracticeTest {
 
     @Test fun papersAndLessons() {
         assertEquals(55, modes.map { it.key }.toSet().size)
-        assertEquals(44, lessons.size)
+        assertEquals(48, lessons.size)
         assertEquals(lessons.size, lessons.distinctBy { it.id }.size)
         assertTrue(searchLessons("variance").isNotEmpty())
         for (name in formats.keys + listOf("daily", "matrix", "stats", "eighty", "orderbook", "options",

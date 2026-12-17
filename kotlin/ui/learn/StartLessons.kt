@@ -3,11 +3,11 @@ internal fun startLessons() = Course("start", "Start here", "★", "How trading 
         listOf(
             Block("para", "Most hiring processes for trading roles run in three stages: an online assessment (OA), then a phone or video screen, then final rounds, often a day of back-to-back interviews."),
             Block("heading", "What an online assessment contains"),
-            Block("bullets", "Speed arithmetic, for example 80 questions in 8 minutes.\nNumber sequences: find the next term.\nLogic and whole-number puzzles.\nReading data tables and charts.\nGame-based tests of memory, attention, task switching, planning and risk."),
+            Block("bullets", "Speed arithmetic, for example 80 questions in 8 minutes.\nNumber sequences: find the next term.\nQuick probability and bet pricing, often multiple choice.\nLogic and whole-number puzzles.\nReading data tables and charts.\nGame-based tests of memory, attention, task switching, planning and risk."),
             Block("heading", "What interviews contain"),
-            Block("bullets", "Mental maths out loud.\nProbability and expected-value puzzles.\n\"Make me a market\": quote a bid and an ask on something uncertain.\nFermi estimates and options basics."),
+            Block("bullets", "Mental maths out loud.\nProbability and expected-value puzzles.\n\"Make me a market\": quote a bid and an ask on something uncertain.\nBetting games, where you choose how much to risk.\nFermi estimates and options basics."),
             Block("heading", "What gets graded"),
-            Block("bullets", "Speed with accuracy.\nClear reasoning, said out loud.\nChanging your mind when new information arrives."),
+            Block("bullets", "Speed with accuracy.\nClear reasoning, said out loud.\nChanging your mind when new information arrives.\nSensible risk-taking: knowing when to bet big, small or not at all."),
             Block("tip", "Reading builds understanding; only timed practice builds speed. Pair every lesson with the games it links to."),
         ), listOf(
             Example("start-process-e1", "Planning a week", "You have about 30 minutes a day for a week before an online assessment. How should you spend it?", "Give each day 10 minutes of the Daily Workout and one lesson, then play the game the lesson links to for the rest of the time. Reading alone does not build speed: the timed games do.", "Workout, one lesson, then its game"),
@@ -33,16 +33,22 @@ internal fun startLessons() = Course("start", "Start here", "★", "How trading 
         ), listOf(
             "Treating \"I'm fairly sure\" as 90%: be honest about p.",
             "Letting one hard question eat the time of three easy ones.",
-        ), listOf("eighty", "daily")),
-    Lesson("start-games", "Game-based assessments", "What the short assessment games measure.", 6,
+        ), listOf("eighty", "fairprice", "daily")),
+    Lesson("start-games", "Game-based assessments", "What the short assessment games measure, and the maths of the balloon game.", 6,
         listOf(
             Block("para", "Many online assessments now include short games. Between them they measure:"),
             Block("bullets", "Working memory: digit span, grid memory and n-back (does this item match the one n steps back?).\nAttention: flanker arrows (answer the centre arrow and ignore its neighbours).\nTask switching: the rule changes, and the first answer after a switch is slow.\nPlanning: tower puzzles, solved in as few moves as you can.\nMultitasking, reaction time and risk taking."),
             Block("para", "Practice helps mainly through familiarity: know the rules and controls before the clock starts, so all your attention goes on the task."),
+            Block("heading", "Balloon risk"),
+            Block("para", "A balloon pops with chance p on each pump and is worth s if you bank it now. One more pump gains 1 with chance 1 − p and loses s with chance p. So pumping pays while:"),
+            Block("formula", "s < (1 − p) ÷ p"),
         ), listOf(
+            Example("start-games-e1", "Pop chance 0.3", "Each pump adds 1 point and pops the balloon with chance 0.3. At what size should you bank?", "(1 − p) ÷ p = 0.7 ÷ 0.3 ≈ 2.33.\nPump at sizes 0, 1 and 2; at 3 the rule says stop.\nCheck: stopping at n is worth n × 0.7ⁿ on average: 0.98 at n = 2, 1.029 at n = 3 and 0.960 at n = 4.", "Bank at 3"),
+            Example("start-games-e2", "Pop chance 0.15", "The same game with a pop chance of 0.15 per pump. At what size should you bank?", "(1 − p) ÷ p = 0.85 ÷ 0.15 ≈ 5.67, so pump up to 5 and bank at 6.\nCheck: n × 0.85ⁿ is 2.22 at n = 5, 2.26 at n = 6 and 2.24 at n = 7.", "Bank at 6"),
             Example("start-games-e3", "Spotting 2-back matches", "In a 2-back stream you see K, R, K, T, R, T. Which letters are matches?", "Compare each letter with the one two places before it.\n3rd: K vs K, a match.\n4th: T vs R, no.\n5th: R vs K, no.\n6th: T vs T, a match.", "The 3rd (K) and the 6th (T)"),
         ), listOf(
+            "Pumping \"one more\" after a lucky run: the pop chance does not change.",
             "Speeding up and making errors on flanker tests: wrong answers usually cost points.",
             "Learning the controls during the real test.",
-        ), listOf("battery", "memory", "lookback", "tworules", "multitask", "arrows")),
+        ), listOf("balloons", "battery", "memory", "lookback", "tworules", "multitask", "arrows"))
 ))

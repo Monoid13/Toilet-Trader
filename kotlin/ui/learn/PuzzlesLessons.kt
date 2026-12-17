@@ -76,5 +76,5 @@ internal fun puzzlesLessons() = Course("puzzles", "Fermi, puzzles & games", "♞
         ), listOf(
             "Missing solutions: check every case.",
             "Allowing 0 when the question says positive.",
-        ), listOf("wholenumbers", "eighty")),
+        ), listOf("wholenumbers", "eighty"))
 ))

@@ -91,5 +91,5 @@ internal fun statsLessons() = Course("stats", "Distributions & statistics", "σ"
         ), listOf(
             "Scaling volatility with time instead of √time.",
             "Annualising a daily Sharpe ratio with × 252 instead of × √252.",
-        ), listOf("stats")),
+        ), listOf("stats"))
 ))

@@ -12,7 +12,7 @@ internal data class Lesson(
 internal data class Course(val id: String, val title: String, val glyph: String, val summary: String, val lessons: List<Lesson>)
 internal val courses by lazy {
     listOf(startLessons(), mentalLessons(), countingLessons(), probLessons(), evLessons(),
-        statsLessons(), processLessons(), marketsLessons(), optionsLessons(), puzzlesLessons())
+        statsLessons(), processLessons(), bettingLessons(), marketsLessons(), optionsLessons(), puzzlesLessons())
 }
 internal val lessons by lazy { courses.flatMap { it.lessons } }
 internal fun searchLessons(query: String): List<Lesson> {

@@ -52,5 +52,5 @@ internal fun optionsLessons() = Course("options", "Options", "Δ", "Payoffs, put
         ), listOf(
             "Forgetting the contract multiplier.",
             "Getting the sign of a put's delta wrong.",
-        ), listOf("options")),
+        ), listOf("options"))
 ))

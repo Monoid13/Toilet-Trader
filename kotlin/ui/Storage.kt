@@ -17,7 +17,7 @@ internal class Notebook(private val file: File) {
         batching = true
         try {
             for (response in answers) {
-                if (reviewing) schedule(response.card.id, response.right)
+                if (reviewing) schedule(response.card.id, response.right, close = response.close)
                 else if (!response.right) store(response.card, false)
             }
         } finally {
@@ -62,7 +62,7 @@ internal class Notebook(private val file: File) {
         return data.stringPropertyNames().filter { it.startsWith(prefix) && it.endsWith(".prompt") }
             .map { it.removeSuffix(".prompt") }
             .filter { study || read("$it.box") != "4" && (early || read("$it.due") <= today.toString()) }
-            .sortedWith(compareBy({ read("$it.due") }, { it }))
+            .sortedWith(compareBy({ read("$it.due") }, { read("$it.box", "1").toIntOrNull() ?: 1 }, { it }))
             .map { id ->
                 val n = read("$id.count").toIntOrNull() ?: 0
                 Card(read("$id.topic"), read("$id.prompt"), read("$id.answer"), read("$id.why"),
@@ -84,9 +84,11 @@ internal class Notebook(private val file: File) {
         if (!study) schedule(id, false, today) else save()
     }
 
-    fun schedule(id: String, correct: Boolean, today: LocalDate = LocalDate.now()) {
+    // Leitner boxes: right moves a card up (back after 1, 3, 7 days, then retired), close keeps its box, wrong resets it.
+    fun schedule(id: String, correct: Boolean, today: LocalDate = LocalDate.now(), close: Boolean = false) {
         require(id.startsWith("mistake."))
-        val box = if (correct) minOf(4, read("$id.box", "1").toInt() + 1) else 1
+        val now = read("$id.box", "1").toInt().coerceIn(1, 3)
+        val box = if (correct) minOf(4, read("$id.box", "1").toInt() + 1) else if (close) now else 1
         data["$id.box"] = box.toString()
         put("$id.due", today.plusDays(listOf(1L, 3L, 7L, 0L)[box - 1]).toString())
     }

@@ -1,4 +1,22 @@
-internal fun processLessons() = Course("process", "Random processes", "↻", "Markov chains, \"who wins first\" and the coupon collector.", listOf(
+internal fun processLessons() = Course("process", "Random processes", "↻", "Gambler's ruin, random walks, Markov chains, \"who wins first\" and the coupon collector.", listOf(
+    Lesson("process-ruin", "Gambler's ruin and random walks", "The chance of reaching a target before going broke, and how long it takes.", 8,
+        listOf(
+            Block("para", "Bet \$1 at a time with a chance p of winning each bet (q = 1 − p of losing), starting with k and stopping at 0 or at N."),
+            Block("heading", "Fair game (p = ½)"),
+            Block("formula", "P(reach N before 0) = k ÷ N"),
+            Block("formula", "Expected number of bets = k × (N − k)"),
+            Block("para", "A fair game keeps your expected wealth at k, so k = P(reach N) × N, which gives k ÷ N."),
+            Block("heading", "Biased game"),
+            Block("formula", "P(reach N) = (1 − rᵏ) ÷ (1 − rᴺ), where r = q ÷ p"),
+        ), listOf(
+            Example("process-ruin-e1", "A fair game", "You start with \$3 and stop at \$10 or \$0 in a fair game. What is the chance of reaching \$10, and how many bets does it take on average?", "P = 3 ÷ 10 = 0.3.\nExpected bets = 3 × (10 − 3) = 21.", "0.3, after 21 bets on average"),
+            Example("process-ruin-e2", "A biased game", "You win each bet with chance 0.6. Starting at 2, what is the chance of reaching 4 before 0?", "r = 0.4 ÷ 0.6 = 2/3.\n(1 − (2/3)²) ÷ (1 − (2/3)⁴) = (5/9) ÷ (65/81) = 45/65 = 9/13 ≈ 0.69.", "9/13 ≈ 0.69"),
+            Example("process-ruin-e3", "From 5 to 20", "In a fair game, start at 5 and stop at 20 or 0. Find the chance of reaching 20 and the expected number of bets.", "P = 5 ÷ 20 = 1/4.\nExpected bets = 5 × 15 = 75.", "1/4, and 75 bets"),
+            Example("process-ruin-e4", "Reaching ±3", "A fair walk starts at 0 and stops at +3 or −3. How many steps does it take on average?", "Shift everything up by 3: start at 3 with ends 0 and 6.\n3 × (6 − 3) = 9.", "9"),
+        ), listOf(
+            "Using the fair formula when the game is biased.",
+            "Reading k(N − k) as the time to win: it is the time until either end is reached.",
+        ), listOf("probability", "intervals")),
     Lesson("process-markov", "Markov chains and \"who wins first\"", "Set up one equation per state, races between events and long-run shares.", 8,
         listOf(
             Block("bullets", "Write one unknown per state: the chance of winning, or the expected time, from there.\nWrite one equation per state by conditioning on the next step.\nSolve them, remembering that a state can lead back to itself."),
@@ -30,5 +48,5 @@ internal fun processLessons() = Course("process", "Random processes", "↻", "Ma
             Example("process-coupons-e4", "The first repeat", "A die is rolled until some face repeats. How many rolls does it take, on average?", "Add P(more than k rolls are needed) for k = 0, 1, 2, …:\n1 + 1 + 5/6 + 20/36 + 60/216 + 120/1296 + 120/7776 = 1223/324 ≈ 3.77.", "≈ 3.77"),
         ), listOf(
             "Using n ln n for small n: it is too rough (6 ln 6 ≈ 10.8, against 14.7).",
-        ), listOf("probability", "intervals")),
+        ), listOf("probability", "intervals"))
 ))

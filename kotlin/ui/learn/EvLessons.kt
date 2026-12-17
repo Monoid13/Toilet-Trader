@@ -6,14 +6,16 @@ internal fun evLessons() = Course("ev", "Expected value", "E", "Linearity, indic
             Block("para", "This holds always, even when X and Y depend on each other."),
             Block("formula", "E[XY] = E[X] × E[Y]"),
             Block("para", "This one holds only when X and Y are independent."),
+            Block("para", "The fair price of a bet is its expected payoff."),
         ), listOf(
             Example("ev-linearity-e1", "Dice and coins", "What is the expected value of one die, of the sum of 10 dice, and of the heads in 100 flips?", "One die: (1 + 2 + … + 6) ÷ 6 = 21/6 = 3.5.\nTen dice: 10 × 3.5 = 35, by linearity.\nHeads in 100 flips: 100 × ½ = 50.", "3.5, 35 and 50"),
             Example("ev-linearity-e2", "Paid the square", "A game rolls a die and pays the square of the face in dollars. What is its fair price?", "(1 + 4 + 9 + 16 + 25 + 36) ÷ 6 = 91/6 ≈ \$15.17. Note this is more than 3.5² = 12.25.", "\$15.17"),
             Example("ev-linearity-e3", "Product of two dice", "What is the expected product of two dice?", "The dice are independent, so E[XY] = E[X] × E[Y] = 3.5 × 3.5 = 12.25.", "12.25"),
+            Example("ev-linearity-e4", "A \$10 bet", "A bet pays \$10 if two dice total 10 or more. What is it worth?", "Totals of 10, 11 and 12 have 3 + 2 + 1 = 6 ways: chance 6/36 = 1/6.\n\$10 × 1/6 ≈ \$1.67.", "\$1.67"),
         ), listOf(
             "Thinking E[X²] = E[X]².",
             "Thinking linearity needs independence.",
-        ), listOf("probability")),
+        ), listOf("probability", "fairprice")),
     Lesson("ev-indicators", "Indicator variables", "Find expected counts without finding the distribution.", 7,
         listOf(
             Block("para", "To find an expected count, write it as a sum of 0/1 indicators, one for each thing that might be counted. The expected count is the sum of their probabilities."),
@@ -55,7 +57,7 @@ internal fun evLessons() = Course("ev", "Expected value", "E", "Linearity, indic
             Example("ev-stopping-e4", "A reroll that costs \$1", "One reroll is allowed, but it costs \$1. What is the game worth?", "Rerolling is worth 3.5 − 1 = 2.5, so keep 3 and above.\n(3 + 4 + 5 + 6) ÷ 6 + (2/6) × 2.5 = 18/6 + 5/6 = 23/6 ≈ 3.83.", "23/6 ≈ 3.83"),
         ), listOf(
             "Using 3.5 as the threshold when more than one reroll remains.",
-        ), listOf("probability")),
+        ), listOf("probability", "fairprice")),
     Lesson("ev-extremes", "Maximum, minimum and order statistics", "The largest and smallest of several dice or uniform draws.", 7,
         listOf(
             Block("formula", "n dice: P(max ≤ k) = (k/6)ⁿ"),
@@ -70,5 +72,5 @@ internal fun evLessons() = Course("ev", "Expected value", "E", "Linearity, indic
             Example("ev-extremes-e4", "Distance between two points", "Two points are dropped uniformly on [0, 1]. What is the expected distance between them?", "They split [0, 1] into 3 gaps that average 1/3 each. The distance is the middle gap: 1/3.", "1/3"),
         ), listOf(
             "Guessing an expected maximum instead of working it out from P(max ≤ k).",
-        ), listOf("intervals", "probability")),
+        ), listOf("intervals", "probability"))
 ))

@@ -53,5 +53,5 @@ internal fun marketsLessons() = Course("markets", "Markets & trading", "⇅", "B
         ), listOf(
             "Averaging prices without weighting them by size.",
             "Flipping the microprice weights: each price is weighted by the size on the other side.",
-        ), listOf("orderbook", "etf")),
+        ), listOf("orderbook", "etf"))
 ))
