@@ -99,7 +99,7 @@ Page {
         return sw > 0 && rep > 0 ? sw - rep : 0
     }
 
-    GameKit { id: kit }
+    readonly property var kit: Practice.practiceRandom()
 
     Timer {
         id: tick

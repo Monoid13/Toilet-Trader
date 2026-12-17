@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import QuantPrep
+import "Practice.mjs" as Practice
 
 Page {
     id: page
@@ -22,15 +23,44 @@ Page {
 
     function begin() {
         newBest = false
+        game.session = new Practice.EightySession(game.stream)
         game.start()
         page.forceActiveFocus()
     }
 
     EightyGame {
         id: game
-        onAnswered: (verdict) => {
+        readonly property var stream: Practice.practiceRandom()
+        property var session: null
+        readonly property int total: session ? session.total : 80
+        readonly property int index: session ? session.index : 0
+        readonly property string question: session ? session.question : ""
+        readonly property var choices: session ? session.choices : []
+        readonly property int correct: session ? session.correct : 0
+        readonly property int wrong: session ? session.wrong : 0
+        readonly property int skipped: session ? session.skipped : 0
+        readonly property int score: session ? session.score(negativeMarking) : 0
+        readonly property var breakdown: session ? session.breakdown : []
+        readonly property var mistakes: session ? session.mistakes : []
+
+        function skip() { choose(-1) }
+        function choose(choice) {
+            if (!running)
+                return
+            const prompt = session.question
+            const options = session.choices
+            const topic = session.categoryName
+            const answer = session.correctChoice
+            const verdict = session.submit(choice)
+            if (!verdict)
+                return
+            if (verdict === "wrong")
+                saveMistake(topic, prompt, options, answer, choice)
+            sessionChanged()
             feedbackFlash.color = verdict === "correct" ? Theme.accent : verdict === "wrong" ? Theme.danger : Theme.textMuted
             flash.restart()
+            if (index === total)
+                stop()
         }
         onGameOver: page.newBest = StatsStore.record(page.statsKey, score, {
             correct: correct, wrong: wrong, skipped: skipped, seconds: elapsedSeconds

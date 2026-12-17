@@ -49,20 +49,16 @@ Page {
 
     function begin() {
         newBest = false
-        levels = kit.towerGame()
+        levels = Practice.towerGame(kit)
         results = []
         phase = 1
         startLevel(0)
         page.forceActiveFocus()
     }
 
-    function copyTowers(t) {
-        return [t[0].slice(), t[1].slice(), t[2].slice()]
-    }
-
     function startLevel(i) {
         levelIndex = i
-        towers = copyTowers(levels[i].start)
+        towers = levels[i].start
         moves = 0
         selected = -1
         firstMoveMs = -1
@@ -70,17 +66,6 @@ Page {
         levelStartMs = Date.now()
         timeLeft = levels[i].seconds
         tick.restart()
-    }
-
-    function sameTowers(a, b) {
-        for (let t = 0; t < 3; ++t) {
-            if (a[t].length !== b[t].length)
-                return false
-            for (let k = 0; k < a[t].length; ++k)
-                if (a[t][k] !== b[t][k])
-                    return false
-        }
-        return true
     }
 
     // Tap a tower: the first tap picks up its top floor, the second puts it down on another tower.
@@ -101,14 +86,12 @@ Page {
             selected = towers[t].length > 0 ? t : -1
             return
         }
-        const next = copyTowers(towers)
-        next[t].push(next[selected].pop())
-        towers = next
+        towers = Practice.towerMove(towers, selected, t)
         selected = -1
         moves += 1
         if (firstMoveMs < 0)
             firstMoveMs = Date.now()
-        if (sameTowers(towers, level.target))
+        if (Practice.towerSolved(towers, level.target))
             finishLevel(true)
     }
 
@@ -158,7 +141,7 @@ Page {
         next()
     }
 
-    GameKit { id: kit }
+    readonly property var kit: Practice.practiceRandom()
 
     Timer {
         id: tick

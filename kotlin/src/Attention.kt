@@ -8,7 +8,7 @@ class Arrow(val centreLeft: Boolean, val flanksLeft: Boolean, val red: Boolean) 
 }
 
 @JsExport
-fun arrowTrials(stream: dynamic, count: Int): Array<Arrow> {
+fun arrowTrials(stream: PracticeRandom, count: Int): Array<Arrow> {
     val rng = Draws(stream)
     var redRun = 0
     return Array(count.coerceAtLeast(0)) {
@@ -21,7 +21,7 @@ fun arrowTrials(stream: dynamic, count: Int): Array<Arrow> {
 }
 
 @JsExport
-fun reactionDelay(stream: dynamic): Int = Draws(stream).int(1500, 5000)
+fun reactionDelay(stream: PracticeRandom): Int = Draws(stream).int(1500, 5000)
 
 @JsExport
 fun twoRulesSeconds(): Int = 90
@@ -37,7 +37,7 @@ private fun left(rule: Int, digit: Int): Boolean = when (rule) {
 }
 
 @JsExport
-fun switchTrials(stream: dynamic, phase: Int, count: Int): Array<SwitchTrial> {
+fun switchTrials(stream: PracticeRandom, phase: Int, count: Int): Array<SwitchTrial> {
     val rng = Draws(stream)
     val digits = listOf(1, 2, 3, 4, 6, 7, 8, 9)
     var previous: SwitchTrial? = null
@@ -97,7 +97,7 @@ private fun block(rng: Draws, n: Int): BackBlock {
 }
 
 @JsExport
-fun lookBackBlocks(stream: dynamic): Array<BackBlock> {
+fun lookBackBlocks(stream: PracticeRandom): Array<BackBlock> {
     val rng = Draws(stream)
     return Array(3) { block(rng, it + 1) }
 }

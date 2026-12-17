@@ -61,7 +61,7 @@ fun expireSection(answers: Array<Int>, split: Int): Array<Int> =
     Array(maxOf(answers.size, split)) { if (it < answers.size) answers[it] else -2 }
 
 @JsExport
-fun sectionScore(paper: dynamic, answers: Array<Int>, start: Int, end: Int, level: String): String {
+fun sectionScore(paper: Array<Question>, answers: Array<Int>, start: Int, end: Int, level: String): String {
     var correct = 0
     var total = 0
     for (i in start until end) {

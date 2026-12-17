@@ -80,7 +80,7 @@ Page {
         armRound()
     }
 
-    GameKit { id: kit }
+    readonly property var kit: Practice.practiceRandom()
 
     Timer {
         id: wait

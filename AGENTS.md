@@ -24,8 +24,10 @@ These are the project owner's standing instructions for anyone, human or AI, mak
 ## Kotlin migration
 
 - Edit practice logic in `kotlin/src/*.kt`. Qt loads the Kotlin/JS output as `Practice.mjs` on Windows
-  and Android. Keep generated files in the build tree. Leave declarative layouts in QML and use
-  `GameKit` for the shared random stream and the existing arithmetic and sequence banks.
+  and Android. Keep generated files in the build tree. The 22 assessment formats use Kotlin's
+  arithmetic and sequence banks directly. Keep a single `PracticeRandom` per page and pass it to
+  each section. Use a decimal seed string for replays to preserve all 64 bits. Use `drawReal` and
+  `drawNormal` for decimal and normal draws. Do not cache a second normal sample.
 - Put paper formats in `Assessments.kt`. The catalogue, setup page, timers and results must agree on
   the number of questions, split, clock lengths and discussion mode. Preserve the ten-point history
   scale, existing settings keys and the distinction between a skip (-1) and an unreached item (-2).
@@ -47,8 +49,8 @@ These are the project owner's standing instructions for anyone, human or AI, mak
   or fetches the checksum-pinned Kotlin 2.2.21 distribution into the build directory.
 - Run the Kotlin checks independently with
   `cmake -S kotlin -B build-kotlin && cmake --build build-kotlin && ctest --test-dir build-kotlin --output-on-failure`.
-  The arithmetic and sequence adapters use test data here. Check those four formats with real
-  `GameKit` inputs in Qt as well.
+  All 22 paper formats run without Qt. Check the Qt screens separately, including timed transitions,
+  80 in 8 mistake cards and Split Focus at each level.
 
 - The core library (`core/`, namespace `qp`) and its tests build without Qt:
   `cmake -S . -B build -DQUANTPREP_BUILD_APP=OFF && cmake --build build -j && ctest --test-dir build --output-on-failure`.

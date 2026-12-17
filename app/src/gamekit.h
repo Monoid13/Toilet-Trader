@@ -17,9 +17,6 @@ class GameKit : public QObject {
 public:
     explicit GameKit(QObject* parent = nullptr);
 
-    // ---- Tower ----
-    // [{ start: [[floor...] x3], target: [[...] x3], floors, minMoves, seconds }], floors bottom first.
-    Q_INVOKABLE QVariantList towerGame();
     // ---- Likelihood List ----
     // [{ tier, events: [{ text, probability, working }], ranking: [indices, most likely first] }]
     Q_INVOKABLE QVariantList likelihoodGame();
@@ -49,11 +46,6 @@ public:
     Q_INVOKABLE int batterySeconds(int part) const;
     Q_INVOKABLE QString batteryName(int part) const;
 
-    // ---- Size Up ----
-    // [{ tier, leftText, rightText, leftBigger, working }]
-    Q_INVOKABLE QVariantList sizeUpPairs();
-    Q_INVOKABLE int sizeUpSeconds() const;
-
     // ---- Fair Price ----
     // [{ tier, kind, kindName, prompt, choices: [text], correct, fair, working, mistakes: [text] }]
     Q_INVOKABLE QVariantList fairPricePaper();
@@ -63,13 +55,6 @@ public:
     // [{ tier, kind, kindName, prompt, answer, working }]
     Q_INVOKABLE QVariantList wholeNumbersPaper();
     Q_INVOKABLE int wholeNumbersSeconds() const;
-
-    // One stream per page, shared with the two native template banks.
-    Q_INVOKABLE int drawInt(int lo, int hi) { return rng_.uniformInt(lo, hi); }
-    Q_INVOKABLE bool drawChance(double probability) { return rng_.chance(probability); }
-    Q_INVOKABLE QVariantList arithmeticItems(int count);
-    Q_INVOKABLE QVariantMap extraArithmetic(int category);
-    Q_INVOKABLE QVariantList seriesItems(int count);
 
 private:
     qp::Random rng_;

@@ -152,7 +152,7 @@ qt_add_qml_module(QuantPrep
         src/persist.h src/persist.cpp
         src/optionsgame.h src/optionsgame.cpp
         src/bettinggame.h src/bettinggame.cpp
-        src/multitaskgame.h src/multitaskgame.cpp
+        src/frameclock.h
         src/orderbookgame.h src/orderbookgame.cpp
         src/fermigame.h src/fermigame.cpp
         src/estimationgame.h src/estimationgame.cpp

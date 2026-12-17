@@ -44,7 +44,7 @@ Page {
     readonly property bool compact: height < 390
     readonly property color accent: game ? game.tint : Theme.accent
 
-    GameKit { id: kit }
+    readonly property var kit: Practice.practiceRandom()
     function handleBack() {
         if (!inGame)
             return false

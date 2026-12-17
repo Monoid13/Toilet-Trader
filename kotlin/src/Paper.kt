@@ -50,24 +50,24 @@ internal fun Draws.choices(q: Question, answer: Int, total: Int, probability: Bo
     return q
 }
 
-private fun Draws.arithmetic(item: dynamic): Question {
+private fun Draws.arithmetic(item: ArithmeticItem): Question {
     val q = Question("Arithmetic", item.text, "${item.text} = ${item.answer}")
     q.level = item.categoryName
-    val correct = item.correct as Int
+    val correct = item.correct
     var omit = int(0, 3)
     if (omit >= correct) omit++
-    q.choices = Array(4) { item.choices[if (it < omit) it else it + 1] as String }
+    q.choices = Array(4) { item.choices[if (it < omit) it else it + 1] }
     q.correct = if (correct > omit) correct - 1 else correct
     return q
 }
 
-private fun Draws.sequence(item: dynamic): Question {
+private fun Draws.sequence(item: Series): Question {
     val shown = item.shown
-    val last = (shown.length as Int) - 1
-    val step = abs((shown[last] as Int) - (shown[last - 1] as Int))
-    val q = Question("Sequences", (shown.join(", ") as String) + ", ?", item.rule)
+    val last = shown.lastIndex
+    val step = abs(shown[last] - shown[last - 1])
+    val q = Question("Sequences", shown.joinToString(", ") + ", ?", item.rule)
     q.level = if (item.difficulty == 1) "Core" else "Stretch"
-    val answer = item.answer as Int
+    val answer = item.answer
     val gaps = mutableListOf(1, 2, 3, 5, 7, 10, maxOf(4, step))
     shuffle(gaps)
     q.correct = int(0, 3)
@@ -103,7 +103,7 @@ private fun Draws.reason(skill: Skill, slot: Int, index: Int, drill: Boolean): Q
 }
 
 @JsExport
-fun challengePaper(stream: dynamic, mode: String): Array<Question> {
+fun challengePaper(stream: PracticeRandom, mode: String): Array<Question> {
     val spec = formats[mode] ?: return emptyArray()
     val rng = Draws(stream)
     val plan = spec.plan
@@ -114,15 +114,15 @@ fun challengePaper(stream: dynamic, mode: String): Array<Question> {
     fun section(skill: Skill, count: Int) {
         when (skill) {
             Skill.Arithmetic -> {
-                val raw = stream.arithmeticItems(count)
+                val raw = rng.arithmeticItems(count)
                 for (i in 0 until count) {
                     var item = raw[i]
-                    while (!seen.add(item.text as String)) item = stream.extraArithmetic(item.category)
+                    while (!seen.add(item.text)) item = rng.arithmeticItem(item.category)
                     paper.add(rng.arithmetic(item))
                 }
             }
             Skill.Sequences -> {
-                val raw = stream.seriesItems(count)
+                val raw = rng.seriesItems(count)
                 for (i in 0 until count) paper.add(rng.sequence(raw[i]))
             }
             else -> for (i in 0 until count) {

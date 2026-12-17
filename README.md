@@ -266,9 +266,11 @@ Qt Quick Controls and Qt Qml. CMake downloads the checksum-pinned Kotlin 2.2.21 
 the first build. For an offline build, set `KOTLIN_HOME` to an extracted compiler directory
 containing `lib/kotlin-stdlib-js.klib`.
 
-The Kotlin migration is in progress. Kotlin/JS supplies practice papers and scoring to the
-existing Qt screens. The native host still provides the random stream, shared question banks,
-storage and other features. Java and Node.js are development tools only.
+Kotlin/JS generates and scores all seven reasoning drills and 15 company mocks. Its seeded
+random number generator, arithmetic templates and sequence rules run independently of Qt.
+The same Kotlin module powers 80 in 8, Split Focus, Size Up, Tower and parts of the attention
+and memory games. The app still uses Qt and C++ for screens, clocks, storage and other modes.
+Java and Node.js are development tools only.
 
 ```bash
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH=/path/to/Qt/6.8/gcc_64

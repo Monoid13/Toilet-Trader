@@ -77,7 +77,7 @@ Page {
     function averageMs(list) { return Practice.averageMs(list) }
     function accuracy(list) { return Practice.accuracy(list) }
 
-    GameKit { id: kit }
+    readonly property var kit: Practice.practiceRandom()
 
     Timer {
         id: tick
