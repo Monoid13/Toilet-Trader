@@ -47,6 +47,35 @@ class ScreenTest {
                 capture("study") { Study(data) }
                 capture("results") { Results(GameResult(3.0, "Round complete"), {}, {}) }
                 for (part in 0..4) capture("battery-$part") { Battery(PracticeRandom("7"), {}, part, "play") }
+                val lab = pokerData(data)
+                val nav = PokerNav()
+                for ((i, ready) in listOf(false, true).withIndex()) {
+                    val game = holdem.GameController(lab, holdem.Rng(21L + i))
+                    lab.settings.speed = "instant"
+                    game.newGame()
+                    var now = 0.0
+                    var acted = 0
+                    fun step() {
+                        now += 50
+                        game.update(now)
+                        if (game.st.awaitingHero && !(ready && acted >= 5)) {
+                            val l = game.table!!.legal()
+                            game.heroAct(holdem.Action(if (l.toCall > 0) holdem.Act.Call else holdem.Act.Check))
+                            acted++
+                        }
+                    }
+                    while (acted < 3 + i * 2) step()
+                    while (!(if (ready) game.st.awaitingHero else game.st.handOver)) step()
+                    lab.settings.speed = "normal"
+                    capture(if (ready) "poker-table" else "poker-hand-over") { PokerTable(lab, nav, preset = game) }
+                }
+                capture("poker-stats") { PokerStats(lab, nav) }
+                capture("poker-hand") { PokerHand(lab, lab.history.hands.size - 1) }
+                capture("poker-learn") { PokerLearn(lab, nav) }
+                capture("poker-chapter") { PokerChapter(lab, nav, 1) }
+                capture("poker-ranges") { PokerRanges() }
+                capture("poker-settings") { PokerSettings(lab, nav) }
+                for (k in holdem.DrillKind.entries) capture("poker-drill-${k.name.lowercase()}") { PokerDrill(lab, nav, holdem.drillInfo(k).key, holdem.Rng(5)) }
                 for (mode in modes) {
                     capture("setup-${mode.key}") { Setup(mode, data) {} }
                     capture(mode.key) { Play(mode, data) {} }

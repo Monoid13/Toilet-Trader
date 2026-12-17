@@ -265,9 +265,11 @@ See [More detail](#more-detail) for how to import questions.
 
 The standalone app in [kotlin](kotlin) uses Kotlin and Compose for its screens, navigation,
 timers, question selection, grading and local storage. It runs independently of Qt and C++.
-It has 52 practice entries including Daily and Review, 44 lessons with 164 worked examples,
-a personal question bank and score history. This preview keeps its data separate from the
-released app. On Windows, it uses %APPDATA%\QuantPrep\ToiletTraderKotlin.
+It has 56 practice entries including Daily and Review, 48 lessons with 185 worked examples,
+a personal question bank, score history and the full Hold'em Lab (table, coach, five drills,
+a 12-chapter course, opening ranges, stats and hand history). This preview keeps its data separate
+from the released app. On Windows, it uses %APPDATA%\QuantPrep\ToiletTraderKotlin, with poker
+data in its `poker` folder.
 
 From the repository root on Windows, use a full JDK 21 and run
 
@@ -286,18 +288,14 @@ The optional Android module uses SDK 36. Its debug build command is
 .\gradlew.bat -Pandroid :android:assembleDebug
 ~~~
 
-**Differences from the release**
+**Matching the release**
 
-- The seven reasoning drills and 15 mocks share the Kotlin generators with the Qt app.
-  Other modes use a mix of Kotlin generators and [4,291 saved question variants](kotlin/resources/papers)
-  from the original banks. The saved sets cover statistics, options, order books, counting,
-  probability, harder sequences, whole numbers, interval estimates, Fermi and matrix puzzles.
-  Repeat coverage, exact seeds, scoring and timing can differ from the release.
-- Market Making currently uses one scenario. Battery has four stages. Hold’em Lab, Edge & Sizing,
-  Fair Price and Balloon Risk are absent from this build.
-- The preview has its own study cards, notes and scores. Photos, text highlights, existing
-  backup imports and some display and game settings are still exclusive to the released app.
-  Keep the original app installed to access that data.
+Every question generator, game and the poker engine are ported from the C++ code. Given the same
+seed they produce the same questions, answers, explanations, bot decisions and coach grades as the
+native code; the tests in [kotlin/desktop/src/test](kotlin/desktop/src/test) check fingerprints of
+each against the C++ output. The preview has its own study cards, notes and scores. Photos, text
+highlights and existing backup imports are still exclusive to the released app, so keep the
+original app installed to access that data.
 
 ### Qt release build
 

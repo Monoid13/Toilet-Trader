@@ -52,6 +52,8 @@ internal val modes = listOf(
         "Two minutes of live quotes. Trade the ETF against its three stocks when it lags, and keep your delta hedged."),
     Mode("options", "Options Basics", "Options", "Δ", amber, "TRADING",
         "20 options questions in 10 minutes: payoffs, put-call parity, spreads, straddles, delta hedging and the Greeks. Starts easy, gets harder."),
+    Mode("poker", "Hold'em Lab", "Hold'em", "♠", blue, "TRADING",
+        "No-limit Texas Hold'em against bots, with a coach that grades every decision. Plus drills, a beginner's course and hand history."),
     Mode("routes", "Route Count", "Route Count", "→↑", blue, "REASONING",
         "Count paths that visit or avoid a marked point. Ten grid puzzles in 3 minutes."),
     Mode("samples", "Sample Space", "Sample Space", "P", mint, "REASONING",

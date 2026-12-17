@@ -6,6 +6,7 @@ import java.util.Properties
 import java.util.UUID
 
 internal class Notebook(private val file: File) {
+    val folder: File get() = file.absoluteFile.parentFile
     private val data = Properties()
     init {
         if (file.isFile) file.inputStream().buffered().use { data.load(it) }

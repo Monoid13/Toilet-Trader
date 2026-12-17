@@ -1,3 +1,4 @@
+import holdem.Rng
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
@@ -31,6 +32,7 @@ internal fun Entry(text: String, label: String, change: (String) -> Unit, enter:
 @Composable
 internal fun Setup(mode: Mode, data: Notebook, start: () -> Unit) {
     val key = mode.key
+    if (key == "poker") return PokerLab(data, remember { PokerNav() })
     val history = data.scores(key)
     val due = if (key == "review") data.cards(false).size else 0
     val early = key == "review" && due == 0
@@ -104,6 +106,7 @@ internal fun Play(mode: Mode, data: Notebook, done: Finish) {
         "battery" -> Battery(stream, done)
         "balloons" -> Balloons(stream, done)
         "betting" -> Betting(stream, data, done)
+        "poker" -> PokerTable(pokerData(data), null, Rng(7))
         else -> Quiz(name, stream, data, done)
     }
 }

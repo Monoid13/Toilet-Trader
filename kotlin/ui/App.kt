@@ -84,8 +84,10 @@ internal fun TraderApp(data: Notebook, image: (String) -> ImageBitmap,
     var confirm by remember { mutableStateOf(false) }
     var attempt by remember { mutableIntStateOf(0) }
     var results by remember { mutableStateOf<GameResult?>(null) }
+    val poker = remember { PokerNav() }
     val homeScroll = rememberScrollState()
     fun open(mode: Mode) {
+        poker.stack.clear()
         selected = mode
         playing = false
         results = null
@@ -97,6 +99,7 @@ internal fun TraderApp(data: Notebook, image: (String) -> ImageBitmap,
     }
     fun back() {
         when {
+            selected?.key == "poker" && poker.back() -> {}
             playing -> if (data.read("ask", "yes") == "yes") confirm = true else playing = false
             selected != null -> { selected = null; results = null }
             lesson != null -> lesson = null
@@ -113,7 +116,7 @@ internal fun TraderApp(data: Notebook, image: (String) -> ImageBitmap,
                     Row(Modifier.fillMaxWidth().background(base.copy(alpha = 0.9f)).height(54.dp).padding(horizontal = 12.dp),
                         verticalAlignment = Alignment.CenterVertically) {
                         if (nested) TextButton(::back, Modifier.width(48.dp)) { Text("‹", fontSize = 27.sp) }
-                        Text(selected?.title ?: lesson?.title ?: if (tab == "Practice") "Toilet Trader" else tab,
+                        Text((if (selected?.key == "poker") poker.stack.lastOrNull()?.title else null) ?: selected?.title ?: lesson?.title ?: if (tab == "Practice") "Toilet Trader" else tab,
                             Modifier.weight(1f), fontWeight = FontWeight.Bold, fontSize = 20.sp, maxLines = 1,
                             overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                         if (playing) TextButton(::back) { Text("End", color = muted) }
@@ -122,6 +125,7 @@ internal fun TraderApp(data: Notebook, image: (String) -> ImageBitmap,
                         val mode = selected
                         val result = results
                         when {
+                            mode != null && mode.key == "poker" -> PokerLab(data, poker)
                             mode != null && result != null -> Results(result, ::start, ::back)
                             mode != null && playing -> key(attempt) {
                                 Play(mode, data) { outcome ->

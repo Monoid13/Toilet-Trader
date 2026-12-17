@@ -9,12 +9,12 @@ android {
         applicationId = "io.github.quantprep.practice"
         minSdk = 26
         targetSdk = 36
-        versionCode = 1
-        versionName = "1.21.2-preview"
+        versionCode = 2
+        versionName = "1.22.0-preview"
     }
     buildFeatures { compose = true }
     sourceSets.getByName("main") {
-        kotlin.srcDirs("../ui", rootProject.layout.buildDirectory.dir("jvmEngine").get().asFile)
+        kotlin.srcDirs("../ui", "../holdem", rootProject.layout.buildDirectory.dir("jvmEngine").get().asFile)
         resources.srcDir("../resources")
         res.srcDir("../../app/android/res")
         assets.srcDir("../../app/images")

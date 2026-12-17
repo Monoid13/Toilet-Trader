@@ -6,7 +6,7 @@ plugins {
 kotlin {
     compilerOptions.jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
     sourceSets.main {
-        kotlin.srcDirs("../ui", rootProject.tasks.named("jvmEngine"))
+        kotlin.srcDirs("../ui", "../holdem", rootProject.tasks.named("jvmEngine"))
     }
 }
 java {
@@ -31,7 +31,7 @@ compose.desktop {
         nativeDistributions {
             targetFormats(org.jetbrains.compose.desktop.application.dsl.TargetFormat.Exe)
             packageName = "Toilet Trader"
-            packageVersion = "1.21.2"
+            packageVersion = "1.22.0"
             windows {
                 iconFile.set(project.file("../../app/windows/icon.ico"))
             }
