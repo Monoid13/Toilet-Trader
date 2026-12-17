@@ -148,62 +148,89 @@ internal fun Etf(stream: PracticeRandom, done: Finish) {
     }
 }
 
-internal class QuoteGame(private val rng: Draws) {
-    private val balls = MutableList(12) { it + 1 }.also { rng.shuffle(it) }
-    val seen = mutableStateListOf<Int>()
-    var cash = 0.0
-    var position = 0
-    var last = ""
-    fun quote(bid: Double, ask: Double) {
-        require(bid >= 0 && ask <= 78 && ask - bid in 0.5..3.0 && seen.size < 8)
-        seen.add(balls[seen.size])
-        val fills = mutableListOf<String>()
-        fun trade(q: Int) {
-            val price = if (q > 0) bid else ask
-            cash -= q * price
-            position += q
-            fills.add("$q @ $price")
-        }
-        val fair = seen.sum() + (8 - seen.size) * balls.drop(seen.size).average()
-        val view = fair + rng.normal(0.0, 1.0)
-        if (rng.chance(.6)) {
-            if (view > ask) trade(if (view - ask > 2) -2 else -1)
-            if (view < bid) trade(if (bid - view > 2) 2 else 1)
-        }
-        repeat(3) {
-            if (rng.chance(.85 * exp(-(ask - bid - .5)))) {
-                val qty = rng.int(1, 3)
-                trade(if (rng.chance()) -qty else qty)
-            }
-        }
-        last = fills.joinToString("   ").ifEmpty { "No fills" }
-    }
+private fun marketPrice(v: Double): String {
+    val r = Math.round(v * 2) / 2.0
+    return if (r % 1.0 == 0.0) r.toLong().toString().replace("-", "−") else cFixed(r, 1).replace("-", "−")
 }
 
+private fun marketMoney(v: Double): String {
+    val r = Math.round(v * 10) / 10.0
+    val s = if (r % 1.0 == 0.0) kotlin.math.abs(r).toLong().toString() else cFixed(kotlin.math.abs(r), 1)
+    return (if (r < 0) "−" else if (r > 0) "+" else "") + s
+}
+
+// Market Making: quote around fair value on a hidden total as it is revealed.
 @Composable
-internal fun Market(stream: PracticeRandom, done: Finish) {
-    val game = remember { QuoteGame(Draws(stream)) }
-    var bid by remember { mutableStateOf("") }
-    var ask by remember { mutableStateOf("") }
-    val b = bid.toDoubleOrNull()
-    val a = ask.toDoubleOrNull()
-    Scroll {
-        Label("REVEALED   ${game.seen.size} / 8", mint)
-        Heading("Sum of eight numbers drawn from 1–12 without replacement")
-        Sheet {
-            Text(game.seen.joinToString("   ").ifEmpty { "No numbers revealed" })
-            Text("Cash ${scoreText(game.cash)}    Position ${game.position}")
-            Text(game.last, color = muted)
-        }
-        Entry(bid, "Bid", { bid = it })
-        Entry(ask, "Ask", { ask = it })
-        Text("Use a spread of 0.5 to 3.0 and prices between 0 and 78.")
-        Action("Quote", primary = true, enabled = b != null && a != null && b >= 0 && a <= 78 && a - b in .5..3.0) {
-            game.quote(b!!, a!!)
-            bid = ""
-            ask = ""
-            if (game.seen.size == 8) done(GameResult(game.cash + game.position * game.seen.sum(),
-                "Final sum ${game.seen.sum()}   ·   ${game.position} lots", unit = "P&L"))
+internal fun Market(stream: PracticeRandom, data: Notebook, done: Finish) {
+    val game = remember { MarketGame(stream) }
+    val showFair = data.read("market.fair", "no") == "yes"
+    var version by remember { mutableIntStateOf(0) }
+    val halfTicks = maxOf(1, Math.round(game.maxWidth / 4 / game.tick).toInt())
+    var bid by remember { mutableDoubleStateOf(game.suggestedMid - halfTicks * game.tick) }
+    var ask by remember { mutableDoubleStateOf(game.suggestedMid + halfTicks * game.tick) }
+    val width = ask - bid
+    fun widen(delta: Double) {
+        val w = (width + delta).coerceIn(game.tick, game.maxWidth)
+        if (kotlin.math.abs(w - width) < 1e-9) return
+        val even = Math.round(width / game.tick) % 2 == 0L
+        if (delta > 0) { if (even) ask += game.tick else bid -= game.tick }
+        else { if (even) bid += game.tick else ask -= game.tick }
+    }
+    key(version) {
+        if (game.finished) {
+            LaunchedEffect(Unit) {
+                val rounds = game.history.mapIndexed { i, r ->
+                    "${i + 1}. " + marketPrice(r.bid) + " @ " + marketPrice(r.ask) + "  (fair " + marketPrice(r.fair) + ")  " +
+                        (if (r.trades.isEmpty()) "no trades" else r.trades.joinToString(", ") {
+                            it.who + " " + (if (it.quantity > 0) "sold you ${it.quantity}" else "bought ${-it.quantity}") + " @ " + marketPrice(it.price)
+                        }) + "  ·  then " + r.revealed
+                }
+                done(GameResult(Math.round(game.finalPnl * 10) / 10.0, game.title + ": the total was " + marketPrice(game.trueValue) +
+                    ". Position " + game.position + ", cash " + marketMoney(game.cash) + ", P&L " + marketMoney(game.finalPnl) + ".\n" +
+                    game.fairRule + "\n" + rounds.joinToString("\n"), unit = "P&L"))
+            }
+        } else Scroll {
+            Row {
+                Label("ROUND ${game.round + 1} / ${game.items}", mint)
+                Spacer(Modifier.weight(1f))
+                Label("POSITION ${game.position}   ·   CASH " + marketMoney(game.cash))
+            }
+            Sheet {
+                Heading(game.title)
+                Text(game.description, color = muted)
+                Label("REVEALED")
+                Text(game.revealed.joinToString("   ").ifEmpty { "Nothing yet" }, fontFamily = mono, fontSize = 18.sp)
+                if (showFair) Text("Fair value now " + marketPrice(game.fairValue), color = amber)
+                game.history.lastOrNull()?.let { r ->
+                    Text("Last round: " + (if (r.trades.isEmpty()) "no trades" else r.trades.joinToString(", ") {
+                        it.who + (if (it.quantity > 0) " sold you ${it.quantity}" else " bought ${-it.quantity}")
+                    }) + ", then " + r.revealed + " was revealed.", color = muted)
+                }
+            }
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Label("BID")
+                    Text(marketPrice(bid), fontSize = 34.sp, color = mint)
+                }
+                Text("   @   ", color = muted, fontSize = 22.sp)
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Label("ASK")
+                    Text(marketPrice(ask), fontSize = 34.sp, color = red)
+                }
+            }
+            Text("Width " + marketPrice(width) + "  (max " + marketPrice(game.maxWidth) + ")", color = muted,
+                modifier = Modifier.fillMaxWidth(), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+            Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                for (d in listOf(-5.0, -1.0, -0.5, 0.5, 1.0, 5.0))
+                    Chip((if (d > 0) "+" else "−") + marketPrice(kotlin.math.abs(d)), Modifier.weight(1f)) { bid += d; ask += d }
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Action("Tighter", Modifier.weight(1f), enabled = width > game.tick + 1e-9) { widen(-game.tick) }
+                Action("Wider", Modifier.weight(1f), enabled = width < game.maxWidth - 1e-9) { widen(game.tick) }
+            }
+            Action("Quote " + marketPrice(bid) + " @ " + marketPrice(ask), Modifier.fillMaxWidth(), true) {
+                if (game.quote(bid, ask)) version++
+            }
         }
     }
 }

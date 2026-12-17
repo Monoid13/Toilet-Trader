@@ -7,7 +7,7 @@ class PracticeTest {
     private val notebook = Notebook(File(createTempDirectory().toFile(), "test.properties"))
 
     @Test fun papersAndLessons() {
-        assertEquals(53, modes.map { it.key }.toSet().size)
+        assertEquals(55, modes.map { it.key }.toSet().size)
         assertEquals(44, lessons.size)
         assertEquals(lessons.size, lessons.distinctBy { it.id }.size)
         assertTrue(searchLessons("variance").isNotEmpty())

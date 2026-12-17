@@ -51,6 +51,25 @@ internal fun Setup(mode: Mode, data: Notebook, start: () -> Unit) {
             if (empty) Text("No mistakes to review. Missed questions will appear here.")
             if (early && !empty) Text("Nothing due today. You can review early.")
             if (key == "zetamac") ZetamacOptions(data)
+            if (key == "market") {
+                var fair by remember { mutableStateOf(data.read("market.fair", "no") == "yes") }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text("Show fair value while playing", Modifier.weight(1f))
+                    Switch(fair, { fair = it; data.put("market.fair", if (it) "yes" else "no") })
+                }
+                Text("A sharp trader who already knows the next item turns up most rounds and picks off quotes that are off " +
+                    "fair value. Customers trade at random, and less often the wider your spread: they are where you make money.",
+                    color = muted)
+            }
+            if (key == "betting") {
+                var clock by remember { mutableStateOf(data.read("betting.clock", "no") == "yes") }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text("20-second clock per offer", Modifier.weight(1f))
+                    Switch(clock, { clock = it; data.put("betting.clock", if (it) "yes" else "no") })
+                }
+                Text("Scored by the growth each stake gives your bankroll on average, against the Kelly stake. Kelly every " +
+                    "time scores 100%; passing everything scores 0%; betting far too much scores below 0.", color = muted)
+            }
             if (key == "eighty" || key == "sizeup" || key == "fairprice") Label("+1 right   −1 wrong   0 skipped")
             Action(if (early && !empty) "Review early" else "Start", Modifier.fillMaxWidth(), true, !empty, start)
         }
@@ -81,8 +100,10 @@ internal fun Play(mode: Mode, data: Notebook, done: Finish) {
         "likelihood" -> Likelihood(stream, done)
         "position" -> Position(stream, done, data)
         "etf" -> Etf(stream, done)
-        "market" -> Market(stream, done)
+        "market" -> Market(stream, data, done)
         "battery" -> Battery(stream, done)
+        "balloons" -> Balloons(stream, done)
+        "betting" -> Betting(stream, data, done)
         else -> Quiz(name, stream, data, done)
     }
 }

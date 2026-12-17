@@ -50,12 +50,21 @@ internal fun Heading(text: String) {
 
 @Composable
 internal fun Action(text: String, modifier: Modifier = Modifier, primary: Boolean = false, enabled: Boolean = true,
-                    onClick: () -> Unit) {
+                    onClick: () -> Unit) = PaddedAction(text, modifier, primary, enabled, 10.dp, onClick)
+
+// A button with less padding, for rows of short labels on a phone.
+@Composable
+internal fun Chip(text: String, modifier: Modifier = Modifier, primary: Boolean = false, enabled: Boolean = true,
+                  onClick: () -> Unit) = PaddedAction(text, modifier, primary, enabled, 2.dp, onClick)
+
+@Composable
+private fun PaddedAction(text: String, modifier: Modifier, primary: Boolean, enabled: Boolean,
+                         padding: androidx.compose.ui.unit.Dp, onClick: () -> Unit) {
     Button(onClick, modifier.heightIn(min = 50.dp), enabled, shape,
         colors = ButtonDefaults.buttonColors(containerColor = if (primary) mint else panel,
             contentColor = if (primary) base else ink), border = BorderStroke(1.dp, if (primary) mint else line),
-        contentPadding = PaddingValues(10.dp)) {
-        Text(text, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+        contentPadding = PaddingValues(padding)) {
+        Text(text, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, maxLines = if (padding < 10.dp) 1 else Int.MAX_VALUE)
     }
 }
 
