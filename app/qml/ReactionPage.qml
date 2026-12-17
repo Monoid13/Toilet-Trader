@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import QuantPrep
+import "Practice.mjs" as Practice
 
 // Reaction Time: the panel turns green after an unpredictable wait; tap (or press Space) as fast as you can.
 // Five rounds, averaged. Tapping before green restarts the round.
@@ -25,7 +26,7 @@ Page {
     property int falseStarts: 0
     property int lastMs: 0
     readonly property real average: times.length ? times.reduce((s, t) => s + t, 0) / times.length : 0
-    readonly property int points: kit.reactionPoints(average)
+    readonly property int points: Practice.reactionPoints(average)
 
     function handleBack() {
         if (phase === 1) {
@@ -48,7 +49,7 @@ Page {
 
     function armRound() {
         state_ = "wait"
-        wait.interval = kit.reactionDelay()
+        wait.interval = Practice.reactionDelay(kit)
         wait.restart()
     }
 
@@ -79,7 +80,7 @@ Page {
         armRound()
     }
 
-    GameKit { id: kit }
+    readonly property var kit: Practice.practiceRandom()
 
     Timer {
         id: wait

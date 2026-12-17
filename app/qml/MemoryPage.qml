@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import QuantPrep
+import "Practice.mjs" as Practice
 
 // Memory games in the style of game-based assessments: remember lit squares on a grid, or a string of
 // digits. Each success makes the next round longer; three mistakes end the game.
@@ -73,24 +74,14 @@ Page {
 
     function nextRound() {
         if (mode === "grid") {
-            const cells = []
-            for (let i = 0; i < gridSize * gridSize; ++i)
-                cells.push(i)
-            for (let i = cells.length - 1; i > 0; --i) {
-                const j = Math.floor(Math.random() * (i + 1))
-                const t = cells[i]; cells[i] = cells[j]; cells[j] = t
-            }
-            targets = cells.slice(0, Math.min(length, cells.length - 1))
+            targets = Practice.memoryCells(gridSize, length, Math.random)
             tapped = []
             wrongCell = -1
             phase = "show"
             showTimer.interval = 900 + 220 * targets.length
             showTimer.restart()
         } else {
-            let d = ""
-            for (let i = 0; i < length; ++i)
-                d += String(Math.floor(Math.random() * 10))
-            digits = d
+            digits = Practice.memoryDigits(length, Math.random)
             typed = ""
             shownDigit = -1
             phase = "show"
@@ -137,12 +128,7 @@ Page {
     function typeKey(key) {
         if (phase !== "recall")
             return
-        if (key === "back")
-            typed = typed.slice(0, -1)
-        else if (key === "clear")
-            typed = ""
-        else if (typed.length < digits.length)
-            typed += key
+        typed = Practice.memoryInput(typed, key, digits.length)
         if (typed.length === digits.length)
             finishRound(typed === digits)
     }

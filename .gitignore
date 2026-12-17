@@ -8,3 +8,7 @@ CMakeLists.txt.user*
 .DS_Store
 .vscode/
 .idea/
+
+.gradle/
+.kotlin/
+local.properties

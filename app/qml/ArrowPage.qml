@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import QuantPrep
+import "Practice.mjs" as Practice
 
 // Arrow Game: 60 seconds of five-arrow rows. Answer the way the centre arrow points and ignore the others;
 // when the arrows are red, answer the opposite way. +1 for a right answer, −1 for a wrong one.
@@ -42,7 +43,7 @@ Page {
 
     function begin() {
         newBest = false
-        trials = kit.arrowTrials(400)
+        trials = Practice.arrowTrials(kit, 400)
         index = 0
         answers = []
         startMs = Date.now()
@@ -73,16 +74,10 @@ Page {
         newBest = StatsStore.record(statsKey, score, { right: rightCount, wrong: wrongCount })
     }
 
-    function averageMs(list) {
-        const ok = list.filter(a => a.right)
-        return ok.length ? Math.round(ok.reduce((s, a) => s + a.ms, 0) / ok.length) : 0
-    }
+    function averageMs(list) { return Practice.averageMs(list) }
+    function accuracy(list) { return Practice.accuracy(list) }
 
-    function accuracy(list) {
-        return list.length ? Math.round(100 * list.filter(a => a.right).length / list.length) + "%" : "–"
-    }
-
-    GameKit { id: kit }
+    readonly property var kit: Practice.practiceRandom()
 
     Timer {
         id: tick

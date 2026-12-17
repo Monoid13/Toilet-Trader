@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import QuantPrep
+import "Practice.mjs" as Practice
 
 // Tower: rebuild the target from three towers of lettered floors, moving one top floor at a time, in as few
 // moves as you can. Ten levels from 2 moves to 9, each on its own clock.
@@ -12,7 +13,7 @@ Page {
 
     readonly property string statsKey: "tower"
     readonly property var floorColors: ["#4C7DFF", "#E07A1F", "#1FA971", "#A25BE0", "#E5484D", "#18A3B8"]
-    readonly property int capacity: kit.towerCapacity()
+    readonly property int capacity: Practice.towerCapacity()
 
     // 0 set-up, 1 playing, 2 results
     property int phase: 0
@@ -48,20 +49,16 @@ Page {
 
     function begin() {
         newBest = false
-        levels = kit.towerGame()
+        levels = Practice.towerGame(kit)
         results = []
         phase = 1
         startLevel(0)
         page.forceActiveFocus()
     }
 
-    function copyTowers(t) {
-        return [t[0].slice(), t[1].slice(), t[2].slice()]
-    }
-
     function startLevel(i) {
         levelIndex = i
-        towers = copyTowers(levels[i].start)
+        towers = levels[i].start
         moves = 0
         selected = -1
         firstMoveMs = -1
@@ -69,17 +66,6 @@ Page {
         levelStartMs = Date.now()
         timeLeft = levels[i].seconds
         tick.restart()
-    }
-
-    function sameTowers(a, b) {
-        for (let t = 0; t < 3; ++t) {
-            if (a[t].length !== b[t].length)
-                return false
-            for (let k = 0; k < a[t].length; ++k)
-                if (a[t][k] !== b[t][k])
-                    return false
-        }
-        return true
     }
 
     // Tap a tower: the first tap picks up its top floor, the second puts it down on another tower.
@@ -100,14 +86,12 @@ Page {
             selected = towers[t].length > 0 ? t : -1
             return
         }
-        const next = copyTowers(towers)
-        next[t].push(next[selected].pop())
-        towers = next
+        towers = Practice.towerMove(towers, selected, t)
         selected = -1
         moves += 1
         if (firstMoveMs < 0)
             firstMoveMs = Date.now()
-        if (sameTowers(towers, level.target))
+        if (Practice.towerSolved(towers, level.target))
             finishLevel(true)
     }
 
@@ -115,7 +99,7 @@ Page {
         tick.stop()
         const elapsed = (Date.now() - levelStartMs) / 1000
         const left = solved ? Math.max(0, level.seconds - elapsed) : 0
-        const points = kit.towerPoints(solved, moves, level.minMoves, left, level.seconds)
+        const points = Practice.towerPoints(solved, moves, level.minMoves, left, level.seconds)
         const r = results.slice()
         r.push({
             minMoves: level.minMoves, moves: moves, solved: solved, points: points, seconds: level.seconds,
@@ -157,7 +141,7 @@ Page {
         next()
     }
 
-    GameKit { id: kit }
+    readonly property var kit: Practice.practiceRandom()
 
     Timer {
         id: tick

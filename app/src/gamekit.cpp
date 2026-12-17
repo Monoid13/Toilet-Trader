@@ -1,15 +1,10 @@
 #include "gamekit.h"
 
 #include "quantcore/battery.hpp"
-#include "quantcore/challenge.hpp"
 #include "quantcore/fairprice.hpp"
 #include "quantcore/fermi.hpp"
 #include "quantcore/intervals.hpp"
 #include "quantcore/likelihood.hpp"
-#include "quantcore/reflex.hpp"
-#include "quantcore/sizeup.hpp"
-#include "quantcore/switching.hpp"
-#include "quantcore/tower.hpp"
 #include "quantcore/wholenumbers.hpp"
 
 #include <QRandomGenerator>
@@ -20,18 +15,6 @@
 
 namespace {
 
-QVariantList towers(const qp::TowerState& state)
-{
-    QVariantList list;
-    for (const auto& tower : state.towers) {
-        QVariantList floors;
-        for (int f : tower)
-            floors << f;
-        list << QVariant(floors);
-    }
-    return list;
-}
-
 QString text(const std::string& s)
 {
     return QString::fromStdString(s);
@@ -39,54 +22,10 @@ QString text(const std::string& s)
 
 } // namespace
 
-QVariantMap GameKit::challengePlan(const QString& mode) const
-{
-    const auto plan = qp::challengePlan(mode.toStdString());
-    return {{"count", plan.size()}, {"split", plan.firstCount}, {"seconds", plan.seconds},
-            {"secondSeconds", plan.secondSeconds}, {"discussion", plan.discussion}};
-}
-
-QVariantList GameKit::challengePaper(const QString& mode)
-{
-    QVariantList list;
-    for (const auto& q : qp::challengePaper(rng_, mode.toStdString())) {
-        QStringList choices;
-        for (const auto& choice : q.choices)
-            choices << text(choice);
-        list << QVariantMap{{"kind", text(q.kind)}, {"level", text(q.level)}, {"prompt", text(q.prompt)},
-                            {"choices", choices}, {"correct", q.correct}, {"working", text(q.working)}};
-    }
-    return list;
-}
-
 GameKit::GameKit(QObject* parent)
     : QObject(parent)
     , rng_(QRandomGenerator::global()->generate64())
 {
-}
-
-QVariantList GameKit::towerGame()
-{
-    QVariantList levels;
-    for (const qp::TowerLevel& level : qp::generateTowerGame(rng_))
-        levels << QVariantMap{
-            {QStringLiteral("start"), towers(level.start)},
-            {QStringLiteral("target"), towers(level.target)},
-            {QStringLiteral("floors"), level.floors},
-            {QStringLiteral("minMoves"), level.minMoves},
-            {QStringLiteral("seconds"), level.seconds},
-        };
-    return levels;
-}
-
-int GameKit::towerPoints(bool solved, int moves, int minMoves, double secondsLeft, int seconds) const
-{
-    return qp::towerLevelPoints(solved, moves, minMoves, secondsLeft, seconds);
-}
-
-int GameKit::towerCapacity() const
-{
-    return qp::kTowerCapacity;
 }
 
 QVariantList GameKit::likelihoodGame()
@@ -252,48 +191,6 @@ QString GameKit::batteryName(int part) const
     return QString::fromLatin1(qp::batteryPartName(static_cast<qp::BatteryPart>(part)));
 }
 
-QVariantList GameKit::arrowTrials(int count)
-{
-    QVariantList list;
-    for (const qp::ArrowTrial& t : qp::generateArrowTrials(rng_, count))
-        list << QVariantMap{
-            {QStringLiteral("centreLeft"), t.centreLeft},
-            {QStringLiteral("flanksLeft"), t.flanksLeft},
-            {QStringLiteral("red"), t.red},
-            {QStringLiteral("answerLeft"), t.answerLeft()},
-        };
-    return list;
-}
-
-int GameKit::reactionDelay()
-{
-    return qp::reactionDelayMs(rng_);
-}
-
-int GameKit::reactionPoints(double averageMs) const
-{
-    return qp::reactionPoints(averageMs);
-}
-
-QVariantList GameKit::sizeUpPairs()
-{
-    QVariantList list;
-    for (const qp::SizePair& p : qp::generateSizeUpPairs(rng_))
-        list << QVariantMap{
-            {QStringLiteral("tier"), p.tier},
-            {QStringLiteral("leftText"), text(p.a.text)},
-            {QStringLiteral("rightText"), text(p.b.text)},
-            {QStringLiteral("leftBigger"), p.leftBigger},
-            {QStringLiteral("working"), text(p.working)},
-        };
-    return list;
-}
-
-int GameKit::sizeUpSeconds() const
-{
-    return qp::kSizeUpSeconds;
-}
-
 QVariantList GameKit::fairPricePaper()
 {
     QVariantList paper;
@@ -341,48 +238,4 @@ QVariantList GameKit::wholeNumbersPaper()
 int GameKit::wholeNumbersSeconds() const
 {
     return qp::kWholeSeconds;
-}
-
-QVariantList GameKit::switchTrials(int phase, int count)
-{
-    QVariantList list;
-    for (const qp::SwitchTrial& t : qp::generateSwitchTrials(rng_, phase, std::max(0, std::min(count, 2000))))
-        list << QVariantMap{
-            {QStringLiteral("digit"), t.digit},
-            {QStringLiteral("rule"), t.rule},
-            {QStringLiteral("switched"), t.switched},
-            {QStringLiteral("answerLeft"), t.answerLeft},
-            {QStringLiteral("incongruent"), t.incongruent},
-        };
-    return list;
-}
-
-int GameKit::twoRulesSeconds() const
-{
-    return qp::kTwoRulesSeconds;
-}
-
-QVariantList GameKit::lookBackBlocks()
-{
-    QVariantList blocks;
-    for (const qp::BackBlock& b : qp::generateLookBack(rng_)) {
-        QVariantList letters, target, lure;
-        for (std::size_t i = 0; i < b.letters.size(); ++i) {
-            letters << QString::fromLatin1(qp::lookBackLetter(b.letters[i]));
-            target << bool(b.target[i]);
-            lure << bool(b.lure[i]);
-        }
-        blocks << QVariantMap{
-            {QStringLiteral("n"), b.n},
-            {QStringLiteral("letters"), letters},
-            {QStringLiteral("target"), target},
-            {QStringLiteral("lure"), lure},
-        };
-    }
-    return blocks;
-}
-
-int GameKit::lookBackScore(int hits, int falseAlarms, int targets) const
-{
-    return qp::lookBackScore(hits, falseAlarms, targets);
 }

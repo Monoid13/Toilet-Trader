@@ -261,7 +261,54 @@ See [More detail](#more-detail) for how to import questions.
 
 ## Build from source
 
-You need Qt 6.8 (Qt 6.4 is too old) with the Qt Quick, Qt Quick Controls and Qt Qml modules, and CMake 3.21 or later.
+### Kotlin desktop and Android preview
+
+The standalone app in [kotlin](kotlin) uses Kotlin and Compose for its screens, navigation,
+timers, question selection, grading and local storage. It runs independently of Qt and C++.
+It has 56 practice entries including Daily and Review, 48 lessons with 185 worked examples,
+a personal question bank, score history and the full Hold'em Lab (table, coach, five drills,
+a 12-chapter course, opening ranges, stats and hand history). This preview keeps its data separate
+from the released app. On Windows, it uses %APPDATA%\QuantPrep\ToiletTraderKotlin, with poker
+data in its `poker` folder.
+
+From the repository root on Windows, use a full JDK 21 and run
+
+~~~powershell
+cd kotlin
+.\gradlew.bat :desktop:test
+.\gradlew.bat :desktop:run
+.\gradlew.bat :desktop:createDistributable
+~~~
+
+The last command puts the executable and its bundled runtime under
+[kotlin/desktop/build/compose/binaries/main/app](kotlin/desktop/build/compose/binaries/main/app).
+Keep that folder together. On other platforms use ./gradlew in place of .\gradlew.bat.
+The optional Android module uses SDK 36. Its debug build command is
+~~~
+.\gradlew.bat -Pandroid :android:assembleDebug
+~~~
+
+**Matching the release**
+
+Every question generator, game and the poker engine are ported from the C++ code. Given the same
+seed they produce the same questions, answers, explanations, bot decisions and coach grades as the
+native code; the tests in [kotlin/desktop/src/test](kotlin/desktop/src/test) check fingerprints of
+each against the C++ output. The preview has its own study cards, notes and scores. Photos, text
+highlights and existing backup imports are still exclusive to the released app, so keep the
+original app installed to access that data.
+
+### Qt release build
+
+The application uses Qt 6.8.3, CMake 3.21 or newer and JDK 17 or newer. Install Qt Quick,
+Qt Quick Controls and Qt Qml. CMake downloads the checksum-pinned Kotlin 2.2.21 compiler on
+the first build. For an offline build, set `KOTLIN_HOME` to an extracted compiler directory
+containing `lib/kotlin-stdlib-js.klib`.
+
+Kotlin/JS generates and scores all seven reasoning drills and 15 company mocks. Its seeded
+random number generator, arithmetic templates and sequence rules run independently of Qt.
+The same Kotlin module powers 80 in 8, Chain Arithmetic, Split Focus, Size Up, Tower and parts
+of the attention and memory games. The app still uses Qt and C++ for screens, clocks, storage and other modes.
+Java and Node.js are development tools only.
 
 ```bash
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH=/path/to/Qt/6.8/gcc_64
@@ -269,7 +316,15 @@ cmake --build build -j
 ctest --test-dir build --output-on-failure
 ```
 
-The core library and its tests build without Qt:
+To build and test the Kotlin practice engine independently, install Node.js and run
+
+```bash
+cmake -S kotlin -B build-kotlin
+cmake --build build-kotlin
+ctest --test-dir build-kotlin --output-on-failure
+```
+
+The native core library and its tests build without Qt or Kotlin:
 
 ```bash
 cmake -S . -B build -DQUANTPREP_BUILD_APP=OFF && cmake --build build -j && ctest --test-dir build

@@ -111,6 +111,9 @@ endforeach()
 set_source_files_properties(qml/Theme.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
 set_source_files_properties(qml/GameCatalog.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
 
+# Load the compiler output alongside the QML views on every platform.
+add_dependencies(QuantPrep practice_kotlin)
+set_source_files_properties("${PRACTICE_MODULE}" PROPERTIES GENERATED TRUE QT_RESOURCE_ALIAS Practice.mjs)
 qt_add_qml_module(QuantPrep
     URI QuantPrep
     VERSION 1.0
@@ -119,6 +122,7 @@ qt_add_qml_module(QuantPrep
     OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/qml/QuantPrep
     QML_FILES ${QUANTPREP_QML_FILES}
     RESOURCES
+        "${PRACTICE_MODULE}"
         data/questions.json
         icons/icon.png
         images/scene-portrait.jpg
@@ -148,7 +152,7 @@ qt_add_qml_module(QuantPrep
         src/persist.h src/persist.cpp
         src/optionsgame.h src/optionsgame.cpp
         src/bettinggame.h src/bettinggame.cpp
-        src/multitaskgame.h src/multitaskgame.cpp
+        src/frameclock.h
         src/orderbookgame.h src/orderbookgame.cpp
         src/fermigame.h src/fermigame.cpp
         src/estimationgame.h src/estimationgame.cpp
@@ -164,9 +168,14 @@ qt_add_qml_module(QuantPrep
         src/desktopwindow.h src/desktopwindow.cpp
         src/learnzone.h src/learnzone.cpp
         src/positiongame.h src/positiongame.cpp
-        src/chaingame.h src/chaingame.cpp
         src/gamekit.h src/gamekit.cpp
 )
+
+# Qt can start copying resources before the executable's other dependencies.
+# Makefiles need this edge for a file produced in a sibling build directory.
+if(TARGET QuantPrep_copy_res)
+    add_dependencies(QuantPrep_copy_res practice_kotlin)
+endif()
 
 if(Qt6Multimedia_FOUND)
     target_link_libraries(QuantPrep PRIVATE Qt6::Multimedia)
