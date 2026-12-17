@@ -7,12 +7,12 @@ class PracticeTest {
     private val notebook = Notebook(File(createTempDirectory().toFile(), "test.properties"))
 
     @Test fun papersAndLessons() {
-        assertEquals(52, modes.map { it.key }.toSet().size)
+        assertEquals(53, modes.map { it.key }.toSet().size)
         assertEquals(44, lessons.size)
         assertEquals(lessons.size, lessons.distinctBy { it.id }.size)
         assertTrue(searchLessons("variance").isNotEmpty())
         for (name in formats.keys + listOf("daily", "matrix", "stats", "eighty", "orderbook", "options",
-            "probability", "counting", "wholenumbers", "sequences-hard", "sizeup", "sequences", "arrows")) {
+            "probability", "counting", "wholenumbers", "fairprice", "sequences-hard", "sizeup", "sequences", "arrows")) {
             val cards = questions(name, PracticeRandom("42"), notebook)
             assertTrue(cards.isNotEmpty(), name)
             val plan = planFor(name, cards.size)
@@ -34,8 +34,8 @@ class PracticeTest {
     }
 
     @Test fun resourceIntegrity() {
-        for (key in listOf("matrix", "stats", "orderbook", "options", "probability", "counting", "wholenumbers",
-            "sequences-hard", "fermi", "intervals", "magnitude")) {
+        for (key in listOf("matrix", "stats", "orderbook", "options", "probability", "counting",
+            "sequences-hard", "magnitude")) {
             val cards = bank(key)
             assertEquals(cards.size, cards.distinctBy { it.prompt }.size)
             for (card in cards) {
@@ -121,10 +121,9 @@ class PracticeTest {
             assertEquals(ledger.fills.sumOf { f -> (ledger.mark - f.price) * f.signed }, ledger.pnl)
             assertEquals(3, ledger.grade(ledger.lots, ledger.pnl))
             assertEquals(2, ledger.grade(ledger.lots, ledger.pnl + 2))
-            assertEquals(5, rng.events(1 + it % 3).map { e -> e.p }.distinct().size)
-            val (code, choices) = rng.codes()
-            assertEquals(4, choices.distinct().size)
-            assertTrue(code in choices)
+            val item = rng.codeItem()
+            assertEquals(4, item.choices.distinct().size)
+            assertEquals(item.code, item.choices[item.correct])
         }
         assertEquals(50, rangeScore(false, 10.0, 20.0, 20.0))
         assertEquals(0, rangeScore(false, 10.0, 20.0, 21.0))
@@ -132,7 +131,7 @@ class PracticeTest {
         assertEquals(67, rangeScore(true, 1.0, 10.0, 5.0))
         assertEquals(76, rangeScore(true, 1.0, 2.0, 2.2))
         assertEquals(2500000.0, quantity("2.5M"))
-        listOf("1,2", "NaN", "3kk", "-1", "0", "M").forEach { assertNull(quantity(it)) }
+        listOf("NaN", "3kk", "-1", "0", "M").forEach { assertNull(quantity(it)) }
         val exchange = Exchange(rng)
         repeat(480) {
             exchange.tick()

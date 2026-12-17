@@ -46,6 +46,7 @@ class ScreenTest {
                 capture("progress") { Progress(data) }
                 capture("study") { Study(data) }
                 capture("results") { Results(GameResult(3.0, "Round complete"), {}, {}) }
+                for (part in 0..4) capture("battery-$part") { Battery(PracticeRandom("7"), {}, part, "play") }
                 for (mode in modes) {
                     capture("setup-${mode.key}") { Setup(mode, data) {} }
                     capture(mode.key) { Play(mode, data) {} }

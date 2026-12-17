@@ -25,3 +25,19 @@ fun accuracy(answers: dynamic): String {
 
 internal fun fixedThree(value: Double): String = value.asDynamic().toFixed(3)
 internal fun fourFigures(value: Double): Double = (value.asDynamic().toPrecision(4) as String).toDouble()
+
+// C's "%.*f": the exact binary value, ties to even. toFixed is exact but
+// breaks ties upwards, so spot an exact tie from the longer expansion.
+internal fun cFixed(value: Double, places: Int): String {
+    val negative = value < 0 || 1 / value < 0
+    val a = kotlin.math.abs(value)
+    var text = a.asDynamic().toFixed(places) as String
+    val long = a.asDynamic().toFixed(minOf(100, places + 40)) as String
+    val tail = long.substring(long.length - 40)
+    if (tail[0] == '5' && tail.drop(1).all { it == '0' }) {
+        val kept = long.dropLast(40)
+        val last = kept.lastOrNull { it.isDigit() }?.digitToInt() ?: 0
+        if (last % 2 == 0) text = kept.removeSuffix(".")
+    }
+    return (if (negative) "-" else "") + text
+}

@@ -6,159 +6,331 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import kotlinx.coroutines.delay
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.input.pointer.pointerInput
-import kotlin.math.pow
-import kotlin.math.roundToInt
+import androidx.compose.ui.draw.clip
 
-internal fun combine(a: Int, op: String, b: Int): Int? = when (op) {
-    "+" -> a + b
-    "−" -> (a - b).takeIf { it >= 0 }
-    "×" -> a * b
-    "÷" -> if (b != 0 && a % b == 0) a / b else null
-    else -> null
-}
+private val partRules = listOf(
+    "Combine all four numbers with + − × ÷ to make the target. Tap a number, an operation, then another number: " +
+        "the two become one. Every step must be a whole number, not below zero. Undo steps back; Skip gives a new " +
+        "puzzle. 12.5 points a solve.",
+    "A code appears with four near copies of it. Tap the one that matches exactly: look-alike characters (S and 5, " +
+        "O and 0, B and 8) and swapped neighbours are the traps. +4 for a right answer, −4 for a wrong one.",
+    "A figure is hidden. It has a shape, a colour and a fill. Build a guess and you are told how many of the three " +
+        "it shares with the hidden one. Find it in as few guesses as you can: 6 points for a first-guess find, one " +
+        "fewer for each extra guess. Then the next one.",
+    "Eight balloons. Each pump adds a point to the balloon; each balloon bursts at a random pump from 1 to 32. Bank " +
+        "it to keep its points; a burst loses them. Stopping around 16 is best on average.",
+    "Tap inside the window. Every hit moves it and makes it smaller; a miss makes it a step bigger again. 2.5 points " +
+        "a hit."
+)
 
-internal fun Draws.target(): Pair<List<Int>, Int> {
-    while (true) {
-        val numbers = List(4) { int(1, 12) }
-        val result = numbers.reduce { a, b -> combine(a, pick(listOf("+", "−", "×", "÷")), b) ?: (a + b) }
-        if (result in 10..99 && result != numbers.sum()) return numbers to result
-    }
-}
+private val opSigns = listOf("+" to "+", "−" to "-", "×" to "*", "÷" to "/")
+
+// One part's raw result and the line shown under its score.
+private class PartResult(val raw: Double, val detail: String)
 
 @Composable
-private fun Target(rng: Draws, solved: () -> Unit) {
-    var puzzle by remember { mutableStateOf(rng.target()) }
-    var numbers by remember(puzzle) { mutableStateOf(puzzle.first) }
-    var first by remember { mutableIntStateOf(-1) }
-    var op by remember { mutableStateOf("") }
-    Heading("Make ${puzzle.second} using all four numbers")
-    Text("Choose a number, an operation and a second number. Use whole numbers throughout.")
-    Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-        numbers.forEachIndexed { i, n ->
-            Action(n.toString(), Modifier.weight(1f), first == i) {
-                if (first == -1 || op.isEmpty()) first = i
-                else if (i != first) {
-                    val value = combine(numbers[first], op, n)
-                    if (value != null) {
-                        numbers = numbers.filterIndexed { j, _ -> j != i && j != first } + value
-                        if (numbers.singleOrNull() == puzzle.second) {
-                            solved()
-                            puzzle = rng.target()
-                            numbers = puzzle.first
-                        }
-                    }
-                    first = -1
-                    op = ""
-                }
+private fun TargetPart(stream: PracticeRandom, flash: (String, Boolean) -> Unit, report: (PartResult) -> Unit) {
+    var puzzle by remember { mutableStateOf(targetPuzzle(stream)) }
+    var tiles by remember(puzzle) { mutableStateOf(puzzle.numbers.toList()) }
+    val history = remember(puzzle) { mutableStateListOf<List<Int>>() }
+    var pick by remember(puzzle) { mutableIntStateOf(-1) }
+    var op by remember(puzzle) { mutableStateOf("") }
+    var solved by remember { mutableIntStateOf(0) }
+    var skipped by remember { mutableIntStateOf(0) }
+    SideEffect { report(PartResult(solved.toDouble(), "$solved solved, $skipped skipped")) }
+    fun restart() {
+        tiles = puzzle.numbers.toList()
+        history.clear()
+        pick = -1
+        op = ""
+    }
+    fun tap(i: Int) {
+        if (pick < 0 || op.isEmpty()) {
+            pick = if (pick == i) -1 else i
+            return
+        }
+        if (i == pick) {
+            pick = -1
+            op = ""
+            return
+        }
+        val v = targetCombine(tiles[pick], tiles[i], op)
+        if (v < 0) {
+            flash(if (op == "/") "Not a whole number" else "Below zero", false)
+            return
+        }
+        history.add(tiles)
+        val next = tiles.filterIndexed { k, _ -> k != pick && k != i }.toMutableList()
+        next.add(minOf(pick, i), v)
+        tiles = next
+        pick = -1
+        op = ""
+        if (tiles.size == 1) {
+            if (tiles[0] == puzzle.target) {
+                solved++
+                flash("Solved! $solved", true)
+                puzzle = targetPuzzle(stream)
+            } else {
+                flash("${tiles[0]} is not ${puzzle.target}: try again", false)
+                restart()
             }
         }
     }
+    Heading("Make ${puzzle.target}")
+    Label("SOLVED $solved   ·   USE ALL FOUR NUMBERS")
     Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-        for (symbol in listOf("+", "−", "×", "÷"))
-            Action(symbol, Modifier.weight(1f), op == symbol, first >= 0) { op = symbol }
+        tiles.forEachIndexed { i, n -> Action(n.toString(), Modifier.weight(1f).height(64.dp), pick == i) { tap(i) } }
     }
-    Action("Reset") { numbers = puzzle.first; op = ""; first = -1 }
-}
-
-internal fun Draws.codes(): Pair<String, List<String>> {
-    val alphabet = "S5B8O0I1Z2G6"
-    val digits = List(9) { int(0, alphabet.lastIndex) }
-    val code = digits.map { alphabet[it] }.joinToString("")
-    val indices = digits.indices.toMutableList().also { shuffle(it) }
-    val options = indices.take(3).map { i ->
-        code.replaceRange(i, i + 1, alphabet[digits[i] xor 1].toString())
-    }.toMutableList()
-    options.add(code)
-    shuffle(options)
-    return code to options
+    Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+        for ((sign, code) in opSigns)
+            Action(sign, Modifier.weight(1f), op == code, pick >= 0) { op = code }
+    }
+    Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+        Action("Undo", Modifier.weight(1f), enabled = history.isNotEmpty()) {
+            tiles = history.removeAt(history.lastIndex)
+            pick = -1
+            op = ""
+        }
+        Action("Skip", Modifier.weight(1f)) {
+            skipped++
+            flash("One way: ${puzzle.solution}", false)
+            puzzle = targetPuzzle(stream)
+        }
+    }
 }
 
 @Composable
-private fun CodeMatch(rng: Draws, answer: (Int) -> Unit) {
-    var puzzle by remember { mutableStateOf(rng.codes()) }
-    Label("FIND THE EXACT MATCH")
-    Text(puzzle.first, fontFamily = mono, fontSize = 26.sp)
-    puzzle.second.forEach { code ->
+private fun CodePart(stream: PracticeRandom, flash: (String, Boolean) -> Unit, report: (PartResult) -> Unit) {
+    var item by remember { mutableStateOf(codeItem(stream)) }
+    var right by remember { mutableIntStateOf(0) }
+    var wrong by remember { mutableIntStateOf(0) }
+    SideEffect { report(PartResult((right - wrong).toDouble(), "$right right, $wrong wrong")) }
+    Label("FIND THIS CODE   ·   $right RIGHT   ·   $wrong WRONG")
+    Text(item.code, fontFamily = mono, fontSize = 30.sp, modifier = Modifier.fillMaxWidth())
+    item.choices.forEachIndexed { i, code ->
         Action(code, Modifier.fillMaxWidth()) {
-            answer(if (code == puzzle.first) 1 else -1)
-            puzzle = rng.codes()
+            if (i == item.correct) {
+                right++
+                flash("✓", true)
+            } else {
+                wrong++
+                flash("✕  It was ${item.choices[item.correct]}", false)
+            }
+            item = codeItem(stream)
         }
     }
 }
 
+private class Guess(val shape: Int, val colour: Int, val fill: Int, val matches: Int)
+
+private fun figureCode(shape: Int, colour: Int, fill: Int) = "${shape}1$fill${colour}0"
+
 @Composable
-private fun Hidden(rng: Draws, found: (Int) -> Unit) {
-    val attributes = listOf(listOf("○", "□", "△", "◇"), listOf("Green", "Blue", "Gold", "Red"), listOf("Solid", "Open", "Striped"))
-    fun draw() = attributes.map { rng.int(0, it.lastIndex) }
-    var target by remember { mutableStateOf(draw()) }
-    var guess by remember { mutableStateOf(listOf(0, 0, 0)) }
-    val log = remember { mutableStateListOf<String>() }
-    Heading("Identify the hidden figure")
-    Text("Match its shape, colour and fill. Each guess tells you how many properties match.")
-    attributes.forEachIndexed { i, names ->
-        Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-            names.forEachIndexed { j, title ->
-                Action(title, Modifier.weight(1f), guess[i] == j) { guess = guess.toMutableList().also { it[i] = j } }
+private fun FigurePart(stream: PracticeRandom, flash: (String, Boolean) -> Unit, report: (PartResult) -> Unit) {
+    var hidden by remember { mutableStateOf(hiddenFigure(stream)) }
+    var shape by remember { mutableIntStateOf(0) }
+    var colour by remember { mutableIntStateOf(0) }
+    var fill by remember { mutableIntStateOf(0) }
+    val guesses = remember { mutableStateListOf<Guess>() }
+    var found by remember { mutableIntStateOf(0) }
+    var points by remember { mutableIntStateOf(0) }
+    var total by remember { mutableIntStateOf(0) }
+    SideEffect { report(PartResult(points.toDouble(), "$found found in $total guesses")) }
+    Label("FOUND $found   ·   $points POINTS   ·   GUESS ${guesses.size + 1}")
+    Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+        Figure(figureCode(shape, colour, fill), Modifier.size(84.dp))
+        Text("Build a guess: shape, colour and fill.", Modifier.weight(1f))
+    }
+    for (row in 0..2) {
+        val count = if (row == 2) 3 else 4
+        val chosen = listOf(shape, colour, fill)[row]
+        Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+            for (v in 0 until count) {
+                val preview = when (row) {
+                    0 -> figureCode(v, colour, fill)
+                    1 -> figureCode(shape, v, fill)
+                    else -> figureCode(shape, colour, v)
+                }
+                Figure(preview, Modifier.weight(1f).height(52.dp)
+                    .border(if (chosen == v) 2.dp else 0.dp, if (chosen == v) mint else line, androidx.compose.foundation.shape.RoundedCornerShape(12.dp))
+                    .clickable {
+                        when (row) {
+                            0 -> shape = v
+                            1 -> colour = v
+                            else -> fill = v
+                        }
+                    })
             }
         }
     }
-    Action("Guess") {
-        val matches = guess.indices.count { guess[it] == target[it] }
-        if (matches == 3) {
-            found(maxOf(1, 6 - log.size))
-            log.clear()
-            target = draw()
-        } else log.add(0, guess.indices.joinToString("  ") { attributes[it][guess[it]] } + "   ·   $matches / 3")
+    Action("Guess", Modifier.fillMaxWidth(), true) {
+        val m = figureMatches(BatteryFigure(shape, colour, fill), hidden)
+        total++
+        guesses.add(0, Guess(shape, colour, fill, m))
+        if (m == 3) {
+            val p = figurePoints(guesses.size)
+            points += p
+            found++
+            flash("Found in ${guesses.size}  ·  +$p", true)
+            hidden = hiddenFigure(stream)
+            guesses.clear()
+        }
     }
-    log.forEach { Text(it) }
+    guesses.forEach {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Figure(figureCode(it.shape, it.colour, it.fill), Modifier.size(34.dp))
+            Text("${it.matches} of 3 match", color = if (it.matches == 0) red else if (it.matches == 2) amber else ink)
+        }
+    }
 }
 
 @Composable
-private fun WindowGame(rng: Draws, score: Int, answer: (Int) -> Unit) {
-    var x by remember { mutableFloatStateOf(.5f) }
-    var y by remember { mutableFloatStateOf(.5f) }
-    val ratio = maxOf(.035, .32 * .9.pow(score.coerceAtLeast(0))).toFloat()
-    Heading("Tap inside the green square")
-    Canvas(Modifier.fillMaxWidth().aspectRatio(1f).background(panel).pointerInput(ratio) {
+private fun BalloonPart(stream: PracticeRandom, flash: (String, Boolean) -> Unit, report: (PartResult) -> Unit,
+                        over: () -> Unit) {
+    val bursts = remember { burstPoints(stream, 8) }
+    var index by remember { mutableIntStateOf(0) }
+    var pumps by remember { mutableIntStateOf(0) }
+    var banked by remember { mutableIntStateOf(0) }
+    var burst by remember { mutableIntStateOf(0) }
+    SideEffect { report(PartResult(banked.toDouble(), "$banked banked from $index balloons, $burst burst")) }
+    fun next() {
+        pumps = 0
+        index++
+        if (index >= bursts.size) {
+            report(PartResult(banked.toDouble(), "$banked banked from $index balloons, $burst burst"))
+            over()
+        }
+    }
+    Label("BALLOON ${minOf(index + 1, 8)} / 8   ·   BANKED $banked")
+    Box(Modifier.fillMaxWidth().height(200.dp), contentAlignment = Alignment.Center) {
+        val grow = 60 + 4 * pumps
+        Box(Modifier.size(grow.dp).clip(androidx.compose.foundation.shape.CircleShape).background(red.copy(alpha = 0.85f)),
+            contentAlignment = Alignment.Center) { Text("$pumps", fontSize = 22.sp, color = ink) }
+    }
+    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        Action("Pump", Modifier.weight(1f).height(56.dp), true, index < bursts.size) {
+            pumps++
+            if (pumps >= bursts[index]) {
+                burst++
+                flash("Burst at $pumps! Lost it", false)
+                next()
+            }
+        }
+        Action("Bank $pumps", Modifier.weight(1f).height(56.dp), enabled = pumps > 0 && index < bursts.size) {
+            banked += pumps
+            flash("+$pumps  (it would have burst at ${bursts[index]})", true)
+            next()
+        }
+    }
+}
+
+@Composable
+private fun WindowPart(stream: PracticeRandom, report: (PartResult) -> Unit) {
+    var level by remember { mutableIntStateOf(0) }
+    var hits by remember { mutableIntStateOf(0) }
+    var misses by remember { mutableIntStateOf(0) }
+    var side by remember { mutableDoubleStateOf(windowSide(0)) }
+    var spot by remember { mutableStateOf(windowSpot(stream, side)) }
+    SideEffect {
+        report(PartResult(hits.toDouble(), "$hits " + (if (hits == 1) "hit, " else "hits, ") + "$misses " +
+            if (misses == 1) "miss" else "misses"))
+    }
+    Label("HITS $hits   ·   MISSES $misses")
+    Canvas(Modifier.fillMaxWidth().aspectRatio(1f).background(panel, shape).pointerInput(Unit) {
         detectTapGestures { point ->
-            val side = size.width * ratio
-            val hit = point.x - x * (size.width - side) in 0f..side &&
-                point.y - y * (size.height - side) in 0f..side
-            answer(if (hit) 1 else -1)
-            x = rng.real(0.0, 1.0).toFloat()
-            y = rng.real(0.0, 1.0).toFloat()
+            val area = size.width.toFloat()
+            val half = (side * area / 2).toFloat()
+            val cx = (spot.x * area).toFloat()
+            val cy = (spot.y * size.height).toFloat()
+            if (point.x in cx - half..cx + half && point.y in cy - half..cy + half) {
+                hits++
+                level++
+                side = windowSide(level)
+                spot = windowSpot(stream, side)
+            } else {
+                misses++
+                level = maxOf(0, level - 1)
+                side = windowSide(level)
+            }
         }
     }) {
-        val side = size.width * ratio
-        drawRect(mint, Offset(x * (size.width - side), y * (size.height - side)), Size(side, side))
+        val s = (side * size.width).toFloat()
+        drawRect(blue.copy(alpha = 0.35f), Offset((spot.x * size.width).toFloat() - s / 2, (spot.y * size.height).toFloat() - s / 2), Size(s, s))
+        drawRect(blue, Offset((spot.x * size.width).toFloat() - s / 2, (spot.y * size.height).toFloat() - s / 2), Size(s, s),
+            style = androidx.compose.ui.graphics.drawscope.Stroke(2.dp.toPx()))
     }
 }
 
+// Battery: five short games back to back, each scored out of 100.
 @Composable
-internal fun Battery(stream: PracticeRandom, done: Finish) {
-    val rng = remember { Draws(stream) }
-    var stage by remember { mutableIntStateOf(0) }
-    val scores = remember { mutableStateListOf<Int>() }
-    key(stage) {
-        var raw by remember { mutableIntStateOf(0) }
-        val points = (raw * listOf(12.5, 4.0, 100.0 / 24, 2.5)[stage]).roundToInt().coerceIn(0, 100)
+internal fun Battery(stream: PracticeRandom, done: Finish, firstPart: Int = 0, firstStep: String = "intro") {
+    var part by remember { mutableIntStateOf(firstPart) }
+    var step by remember { mutableStateOf(firstStep) }
+    val scores = remember { mutableStateListOf<Pair<Int, String>>() }
+    var message by remember { mutableStateOf<Pair<String, Boolean>?>(null) }
+    val latest = remember { mutableStateOf(PartResult(0.0, "")) }
+    fun endPart() {
+        if (step != "play") return
+        val r = latest.value
+        scores.add(batteryScore(part, r.raw) to r.detail)
+        message = null
+        step = "done"
+    }
+    fun next() {
+        if (part == 4) {
+            val total = scores.sumOf { it.first }
+            done(GameResult(total.toDouble(), "Out of 500\n" + scores.mapIndexed { i, s ->
+                batteryName(i) + "  " + s.first + " / 100  ·  " + s.second
+            }.joinToString("\n")))
+        } else {
+            part++
+            latest.value = PartResult(0.0, "")
+            step = "intro"
+        }
+    }
+    LaunchedEffect(message) {
+        if (message != null) {
+            kotlinx.coroutines.delay(1400)
+            message = null
+        }
+    }
+    key(part, step) {
         Scroll {
-            Clock(listOf(120, 75, 120, 45)[stage]) {
-                scores.add(points)
-                if (stage == 3) done(GameResult(scores.sum().toDouble(), "Out of 400   ·   " + scores.joinToString(" / ")))
-                else stage++
+            Row {
+                Label("${part + 1} / 5   ·   ${batteryName(part).uppercase()}", mint)
+                Spacer(Modifier.weight(1f))
+                Label("TOTAL ${scores.sumOf { it.first }}")
             }
-            Label("STAGE ${stage + 1} / 4   ·   $points / 100")
-            when (stage) {
-                0 -> Target(rng) { raw++ }
-                1 -> CodeMatch(rng) { raw += it }
-                2 -> Hidden(rng) { raw += it }
-                3 -> WindowGame(rng, raw) { raw = maxOf(0, raw + it) }
+            when (step) {
+                "intro" -> Sheet {
+                    Label("GAME ${part + 1}", blue)
+                    Heading(batteryName(part) + "   ·   " + timeText(batterySeconds(part)))
+                    Text(partRules[part])
+                    Action("Go", Modifier.fillMaxWidth(), true) { step = "play" }
+                }
+                "done" -> Sheet {
+                    Label(batteryName(part).uppercase(), mint)
+                    Heading("${scores.last().first} / 100")
+                    Text(scores.last().second)
+                    Action(if (part == 4) "See results" else "Next game", Modifier.fillMaxWidth(), true, onClick = ::next)
+                }
+                else -> {
+                    Clock(batterySeconds(part)) { endPart() }
+                    val report = { r: PartResult -> latest.value = r }
+                    val flash = { text: String, good: Boolean -> message = text to good }
+                    when (part) {
+                        0 -> TargetPart(stream, flash, report)
+                        1 -> CodePart(stream, flash, report)
+                        2 -> FigurePart(stream, flash, report)
+                        3 -> BalloonPart(stream, flash, report, ::endPart)
+                        else -> WindowPart(stream, report)
+                    }
+                    message?.let { (text, good) -> Text(text, color = if (good) mint else red, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold) }
+                }
             }
         }
     }

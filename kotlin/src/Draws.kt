@@ -3,6 +3,7 @@
 // A paper must share a single stream with every bank it uses.
 internal class Draws(private val stream: PracticeRandom) {
     fun int(lo: Int, hi: Int): Int = stream.drawInt(lo, hi)
+    fun long(lo: Long, hi: Long): Long = stream.drawLong(lo, hi)
     fun real(lo: Double, hi: Double): Double = stream.drawReal(lo, hi)
     fun normal(mean: Double, deviation: Double): Double = stream.drawNormal(mean, deviation)
     fun chance(p: Double = 0.5): Boolean = stream.drawChance(p)

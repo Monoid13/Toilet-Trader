@@ -56,6 +56,18 @@ class PracticeRandom(seed: String) {
         }
     }
 
+    // The full 64-bit range, as qp::Random::uniformLong.
+    internal fun drawLong(lo: Long, hi: Long): Long {
+        val start = minOf(lo, hi)
+        val range = maxOf(lo, hi).toULong() - start.toULong()
+        if (range == ULong.MAX_VALUE) return next().toLong()
+        val bound = range + 1uL
+        val threshold = (0uL - bound) % bound
+        var r = next()
+        while (r < threshold) r = next()
+        return (start.toULong() + r % bound).toLong()
+    }
+
     fun drawReal(lo: Double, hi: Double): Double {
         val fraction = (next() shr 11).toDouble() / 9007199254740992.0
         return lo + (hi - lo) * fraction

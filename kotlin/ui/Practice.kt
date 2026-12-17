@@ -50,7 +50,7 @@ internal fun Setup(mode: Mode, data: Notebook, start: () -> Unit) {
                 Text("Already completed today. Replays won’t change your recorded score.")
             if (empty) Text("No mistakes to review. Missed questions will appear here.")
             if (early && !empty) Text("Nothing due today. You can review early.")
-            if (key == "eighty" || key == "sizeup") Label("+1 right   −1 wrong   0 skipped")
+            if (key == "eighty" || key == "sizeup" || key == "fairprice") Label("+1 right   −1 wrong   0 skipped")
             Action(if (early && !empty) "Review early" else "Start", Modifier.fillMaxWidth(), true, !empty, start)
         }
         if (history.isNotEmpty()) Sheet {
@@ -90,7 +90,7 @@ internal fun Play(mode: Mode, data: Notebook, done: Finish) {
 private fun Quiz(name: String, stream: PracticeRandom, data: Notebook, done: Finish) {
     val round = remember {
         val cards = questions(name, stream, data)
-        Round(name, cards, planFor(name, cards.size), clockMs(), name in setOf("sizeup", "eighty", "arrows"))
+        Round(name, cards, planFor(name, cards.size), clockMs(), name in setOf("sizeup", "eighty", "arrows", "fairprice"))
     }
     var step by remember { mutableIntStateOf(0) }
     var seconds by remember { mutableIntStateOf(round.duration) }

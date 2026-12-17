@@ -258,7 +258,70 @@ private fun checkChain() {
     check(game.finished && game.review.isEmpty() && completed == 2)
 }
 
+// Text fingerprints of the ports, recorded once the output matched the native
+// generators line for line from the same seeds.
+private val portPrints = mapOf(
+    "likelihood" to -998982458, "intervals" to -37416816, "fermi" to -643177667, "battery" to 1523639207, "fairprice" to 1856127193, "wholenumbers" to 1359065712
+)
+
+private fun portPrint(key: String): Int {
+    val stream = PracticeRandom("123456789")
+    var print = 0
+    fun field(value: Any) {
+        for (byte in value.toString().encodeToByteArray()) print = 31 * print + (byte.toInt() and 255)
+        print = 31 * print + 10
+    }
+    repeat(5) {
+        when (key) {
+            "likelihood" -> for (r in likelihoodGame(stream)) {
+                field(r.tier)
+                for (e in r.events) { field(e.text); field(e.working); field(e.family) }
+                r.ranking.forEach(::field)
+            }
+            "intervals" -> for (q in intervalPaper(stream)) {
+                field(q.kind); field(q.prompt); field(q.unit); field(q.working); field(q.dots.size); q.grid.forEach(::field)
+            }
+            "fermi" -> for (q in fermiPaper(stream)) {
+                field(q.category); field(q.prompt); field(q.unit); field(q.explanation); field(q.tier); field(q.kind)
+            }
+            "battery" -> {
+                val p = targetPuzzle(stream)
+                p.numbers.forEach(::field); field(p.target); field(p.solution)
+                val c = codeItem(stream)
+                c.choices.forEach(::field); field(c.correct)
+                val f = hiddenFigure(stream)
+                field(f.shape); field(f.colour); field(f.fill)
+                burstPoints(stream).forEach(::field)
+            }
+            "fairprice" -> for (b in fairPricePaper(stream)) {
+                field(b.kind); field(b.prompt); field(b.fair); field(b.working); field(b.correct)
+                b.choices.forEach(::field); b.mistakes.forEach(::field)
+            }
+            "wholenumbers" -> for (w in wholeNumbersPaper(stream)) {
+                field(w.kind); field(w.prompt); field(w.answer); field(w.working)
+            }
+        }
+    }
+    return print
+}
+
+private fun checkPorts() {
+    for ((key, expected) in portPrints) {
+        val print = portPrint(key)
+        check(print == expected) { "$key changed: $print" }
+    }
+    // Spot values from the native tests.
+    check(parseQuantity("2.5M") == 2.5e6 && parseQuantity("1,200") == 1200.0 && parseQuantity("2.5MM") == null)
+    check(formatQuantity(1234567.0) == "1.23M" && formatQuantity(999950.0) == "1M" && formatQuantity(99.96) == "100")
+    check(formatFull(331449281.0) == "331,449,281" && formatFull(9.80665) == "9.80665")
+    check(scoreFermiQuote(1.0, 2.0, 1.5).points == 90 && scoreFermiQuote(1.0, 2.0, 2.2).points == 76)
+    check(intervalScore(10.0, 20.0, 20.0) == 50 && intervalScore(10.0, 20.0, 21.0) == 0)
+    check(fermiChoose(49, 6) == 13983816.0 && fermiFactorial(15) == 1307674368000.0)
+    check(cFixed(0.125, 2) == "0.12" && cFixed(0.375, 2) == "0.38" && cFixed(2.5, 0) == "2")
+}
+
 fun main() {
+    checkPorts()
     checkChain()
     checkEighty()
     checkSizeUp()

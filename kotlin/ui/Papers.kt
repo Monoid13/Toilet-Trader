@@ -104,7 +104,13 @@ internal fun questions(key: String, stream: PracticeRandom, data: Notebook): Lis
         "estimates" -> List(300) { estimate(it) }
         "sequences" -> seriesCards(20)
         "sequences-hard" -> paper(key, 15, first = 0)
-        "counting", "wholenumbers" -> paper(key, 5, 5, 5)
+        "counting" -> paper(key, 5, 5, 5)
+        "wholenumbers" -> wholeNumbersPaper(stream).map {
+            Card(it.kindName, it.prompt, it.answer, it.working, level = it.tier.toString())
+        }
+        "fairprice" -> fairPricePaper(stream).map {
+            Card(it.kindName, it.prompt, it.fair, it.working, it.choices.toList(), level = it.tier.toString())
+        }
         "probability" -> paper(key, 10, 10).toMutableList().also { shuffle(it) }
         "options", "orderbook", "stats" -> paper(key, 6, 8, 6)
         "matrix" -> paper(key, 2, 5, 5, 3)
@@ -123,8 +129,10 @@ internal fun questions(key: String, stream: PracticeRandom, data: Notebook): Lis
 internal fun planFor(key: String, count: Int): Plan {
     if (key in formats) return challengePlan(key)
     val seconds = when (key) {
-        "eighty", "wholenumbers", "counting" -> 480
+        "eighty", "counting" -> 480
+        "wholenumbers" -> wholeNumbersSeconds()
         "sizeup", "zetamac" -> 120
+        "fairprice" -> fairPriceSeconds()
         "estimates" -> 180
         "arrows" -> 60
         "daily", "review" -> 0
