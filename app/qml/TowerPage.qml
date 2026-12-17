@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import QuantPrep
+import "Practice.mjs" as Practice
 
 // Tower: rebuild the target from three towers of lettered floors, moving one top floor at a time, in as few
 // moves as you can. Ten levels from 2 moves to 9, each on its own clock.
@@ -12,7 +13,7 @@ Page {
 
     readonly property string statsKey: "tower"
     readonly property var floorColors: ["#4C7DFF", "#E07A1F", "#1FA971", "#A25BE0", "#E5484D", "#18A3B8"]
-    readonly property int capacity: kit.towerCapacity()
+    readonly property int capacity: Practice.towerCapacity()
 
     // 0 set-up, 1 playing, 2 results
     property int phase: 0
@@ -115,7 +116,7 @@ Page {
         tick.stop()
         const elapsed = (Date.now() - levelStartMs) / 1000
         const left = solved ? Math.max(0, level.seconds - elapsed) : 0
-        const points = kit.towerPoints(solved, moves, level.minMoves, left, level.seconds)
+        const points = Practice.towerPoints(solved, moves, level.minMoves, left, level.seconds)
         const r = results.slice()
         r.push({
             minMoves: level.minMoves, moves: moves, solved: solved, points: points, seconds: level.seconds,

@@ -17,5 +17,6 @@ endif()
 add_subdirectory(poker)
 
 if(QUANTPREP_BUILD_APP)
+    add_subdirectory(kotlin)
     add_subdirectory(app)
 endif()

@@ -8,10 +8,8 @@
 
 #include "quantcore/random.hpp"
 
-// The generators and scoring rules of the assessment-style games (Tower, Likelihood List, Intervals, Battery,
-// Arrow Game, Reaction Time, Size Up, Fair Price, Whole Numbers, Two Rules and Look Back), handed to QML as plain
-// lists and maps. The pages run the play itself: these games are about taps and timing, which QML's timers and
-// handlers already do.
+// Native data sources used by the practice pages. Kotlin owns the assessment
+// plans, paper assembly, attention trials and scoring for the migrated pages.
 class GameKit : public QObject {
     Q_OBJECT
     QML_ELEMENT
@@ -22,9 +20,6 @@ public:
     // ---- Tower ----
     // [{ start: [[floor...] x3], target: [[...] x3], floors, minMoves, seconds }], floors bottom first.
     Q_INVOKABLE QVariantList towerGame();
-    Q_INVOKABLE int towerPoints(bool solved, int moves, int minMoves, double secondsLeft, int seconds) const;
-    Q_INVOKABLE int towerCapacity() const;
-
     // ---- Likelihood List ----
     // [{ tier, events: [{ text, probability, working }], ranking: [indices, most likely first] }]
     Q_INVOKABLE QVariantList likelihoodGame();
@@ -54,12 +49,6 @@ public:
     Q_INVOKABLE int batterySeconds(int part) const;
     Q_INVOKABLE QString batteryName(int part) const;
 
-    // ---- Arrow Game and Reaction Time ----
-    // [{ centreLeft, flanksLeft, red, answerLeft }]
-    Q_INVOKABLE QVariantList arrowTrials(int count);
-    Q_INVOKABLE int reactionDelay();
-    Q_INVOKABLE int reactionPoints(double averageMs) const;
-
     // ---- Size Up ----
     // [{ tier, leftText, rightText, leftBigger, working }]
     Q_INVOKABLE QVariantList sizeUpPairs();
@@ -75,20 +64,12 @@ public:
     Q_INVOKABLE QVariantList wholeNumbersPaper();
     Q_INVOKABLE int wholeNumbersSeconds() const;
 
-    // ---- Reasoning games and mixed assessments ----
-    Q_INVOKABLE QVariantMap challengePlan(const QString& mode) const;
-    // [{ kind, level, prompt, choices: [text], correct, working }]
-    Q_INVOKABLE QVariantList challengePaper(const QString& mode);
-
-    // ---- Two Rules ----
-    // [{ digit, rule, switched, answerLeft, incongruent }]
-    Q_INVOKABLE QVariantList switchTrials(int phase, int count);
-    Q_INVOKABLE int twoRulesSeconds() const;
-
-    // ---- Look Back ----
-    // [{ n, letters: [text], target: [bool], lure: [bool] }]
-    Q_INVOKABLE QVariantList lookBackBlocks();
-    Q_INVOKABLE int lookBackScore(int hits, int falseAlarms, int targets) const;
+    // One stream per page, shared with the two native template banks.
+    Q_INVOKABLE int drawInt(int lo, int hi) { return rng_.uniformInt(lo, hi); }
+    Q_INVOKABLE bool drawChance(double probability) { return rng_.chance(probability); }
+    Q_INVOKABLE QVariantList arithmeticItems(int count);
+    Q_INVOKABLE QVariantMap extraArithmetic(int category);
+    Q_INVOKABLE QVariantList seriesItems(int count);
 
 private:
     qp::Random rng_;

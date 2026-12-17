@@ -111,6 +111,9 @@ endforeach()
 set_source_files_properties(qml/Theme.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
 set_source_files_properties(qml/GameCatalog.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
 
+# Load the compiler output alongside the QML views on every platform.
+add_dependencies(QuantPrep practice_kotlin)
+set_source_files_properties("${PRACTICE_MODULE}" PROPERTIES GENERATED TRUE QT_RESOURCE_ALIAS Practice.mjs)
 qt_add_qml_module(QuantPrep
     URI QuantPrep
     VERSION 1.0
@@ -119,6 +122,7 @@ qt_add_qml_module(QuantPrep
     OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/qml/QuantPrep
     QML_FILES ${QUANTPREP_QML_FILES}
     RESOURCES
+        "${PRACTICE_MODULE}"
         data/questions.json
         icons/icon.png
         images/scene-portrait.jpg

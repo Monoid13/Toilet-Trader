@@ -261,7 +261,14 @@ See [More detail](#more-detail) for how to import questions.
 
 ## Build from source
 
-You need Qt 6.8 (Qt 6.4 is too old) with the Qt Quick, Qt Quick Controls and Qt Qml modules, and CMake 3.21 or later.
+The application uses Qt 6.8.3, CMake 3.21 or newer and JDK 17 or newer. Install Qt Quick,
+Qt Quick Controls and Qt Qml. CMake downloads the checksum-pinned Kotlin 2.2.21 compiler on
+the first build. For an offline build, set `KOTLIN_HOME` to an extracted compiler directory
+containing `lib/kotlin-stdlib-js.klib`.
+
+The Kotlin migration is in progress. Kotlin/JS supplies practice papers and scoring to the
+existing Qt screens. The native host still provides the random stream, shared question banks,
+storage and other features. Java and Node.js are development tools only.
 
 ```bash
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH=/path/to/Qt/6.8/gcc_64
@@ -269,7 +276,15 @@ cmake --build build -j
 ctest --test-dir build --output-on-failure
 ```
 
-The core library and its tests build without Qt:
+To build and test the Kotlin practice engine independently, install Node.js and run
+
+```bash
+cmake -S kotlin -B build-kotlin
+cmake --build build-kotlin
+ctest --test-dir build-kotlin --output-on-failure
+```
+
+The native core library and its tests build without Qt or Kotlin:
 
 ```bash
 cmake -S . -B build -DQUANTPREP_BUILD_APP=OFF && cmake --build build -j && ctest --test-dir build

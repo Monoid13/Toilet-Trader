@@ -1,14 +1,13 @@
 pragma Singleton
 import QtQuick
 import QuantPrep
+import "Practice.mjs" as Practice
 
 // Every game and destination on the Practice tab, in launcher order. `section` is empty for the two at the top
 // (they have their own cards). `statsKeys` are the StatsStore keys a game records its scores under.
 QtObject {
-    readonly property GameKit planner: GameKit {}
-
     function mock(key, firm, glyph, tint, topics, guidance) {
-        const plan = planner.challengePlan(key)
+        const plan = Practice.challengePlan(key)
         const seconds = plan.seconds + plan.secondSeconds
         const time = seconds ? Theme.clock(seconds) + " total" : "Untimed"
         const description = topics.join("  ·  ") + ". " + guidance

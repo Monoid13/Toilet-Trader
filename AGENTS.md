@@ -18,15 +18,34 @@ These are the project owner's standing instructions for anyone, human or AI, mak
 - Bump the version in the top-level `CMakeLists.txt` when a release adds features.
 - Keep the README in step with the change, including the counts it quotes (templates, rules, facts and so on).
 
+## Kotlin migration
+
+- Edit practice logic in `kotlin/src/*.kt`. Qt loads the Kotlin/JS output as `Practice.mjs` on Windows
+  and Android. Keep generated files in the build tree. Leave declarative layouts in QML and use
+  `GameKit` for the shared random stream and the existing arithmetic and sequence banks.
+- Put paper formats in `Assessments.kt`. The catalogue, setup page, timers and results must agree on
+  the number of questions, split, clock lengths and discussion mode. Preserve the ten-point history
+  scale, existing settings keys and the distinction between a skip (-1) and an unreached item (-2).
+- Treat the native reference implementations as a compatibility check during the migration.
+  Compare all prompts, choices in order, correct indices, levels and explanations using the same
+  stream. Investigate any change in a test fingerprint before updating expectations.
+
 ## Correctness
 
-- Every generated question must have a verified answer. In `tests/core_tests.cpp`, check each generator against an
+- Every generated question must have a verified answer. In `kotlin/test` or `tests/core_tests.cpp`, check each generator against an
   independent method (brute-force enumeration, a separate search, an exact recursion), not a copy of the code under
   test.
 - When adding variety to questions, keep the difficulty about the same.
 - Show powers with superscripts (2³), not `^`.
 
 ## Building and testing
+
+- Use a JDK 17 or newer for Kotlin/JS and Node.js for its tests. CMake uses `KOTLIN_HOME` when set
+  or fetches the checksum-pinned Kotlin 2.2.21 distribution into the build directory.
+- Run the Kotlin checks independently with
+  `cmake -S kotlin -B build-kotlin && cmake --build build-kotlin && ctest --test-dir build-kotlin --output-on-failure`.
+  The arithmetic and sequence adapters use test data here. Check those four formats with real
+  `GameKit` inputs in Qt as well.
 
 - The core library (`core/`, namespace `qp`) and its tests build without Qt:
   `cmake -S . -B build -DQUANTPREP_BUILD_APP=OFF && cmake --build build -j && ctest --test-dir build --output-on-failure`.
