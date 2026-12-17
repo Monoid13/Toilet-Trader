@@ -24,7 +24,7 @@ private fun Draws.nonZero(lo: Int, hi: Int): Int {
 
 private val sequencePrimes = listOf(2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47)
 
-private fun Draws.series(kind: Int): Series = when (kind) {
+internal fun Draws.series(kind: Int): Series = when (kind) {
     0 -> {
         val a = int(-20, 40)
         val d = nonZero(-9, 15)

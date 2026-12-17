@@ -33,15 +33,27 @@ class PracticeTest {
         assertNotEquals(daily(day), daily(day.plusDays(1)))
     }
 
-    @Test fun resourceIntegrity() {
-        for (key in listOf("orderbook", "options", "probability", "magnitude")) {
-            val cards = bank(key)
-            assertEquals(cards.size, cards.distinctBy { it.prompt }.size)
+    // The Daily Workout from 1 December 2026 for 40 days, as the native generators made it.
+    @Test fun dailyMatchesNative() {
+        val out = StringBuilder()
+        for (i in 0 until 40) for (c in daily(LocalDate.of(2026, 12, 1).plusDays(i.toLong()))) {
+            out.append(c.topic + "|" + (if (c.topic in bookTopics) "BOOK" else c.prompt) + "|" + c.answer + "|" +
+                c.options.joinToString("") { "$it;" } + "|" + c.why + "\n")
+        }
+        assertEquals(968047457, out.toString().hashCode())
+    }
+
+    @Test fun generatedPapers() {
+        for (key in listOf("orderbook", "options", "stats", "matrix", "fairprice", "probability", "counting", "wholenumbers",
+            "sequences-hard", "estimates")) repeat(5) { seed ->
+            val cards = questions(key, PracticeRandom("${seed + 3}"), notebook)
+            if (key != "estimates") assertEquals(cards.size, cards.distinctBy { it.prompt }.size, key)
             for (card in cards) {
                 if (card.options.isNotEmpty()) {
-                    assertEquals(5, card.options.distinct().size)
-                    assertTrue(card.answer in card.options)
-                } else assertTrue(card.answer.removeSuffix("%").toDouble().isFinite())
+                    assertEquals(if (key == "orderbook" || key == "options" || key == "stats" || key == "matrix" || key == "fairprice") 5
+                        else card.options.size, card.options.distinct().size, key)
+                    assertTrue(card.answer in card.options, key)
+                } else assertTrue(card.accepts(card.answer), key + ": " + card.answer)
                 if (key == "matrix") {
                     val grid = card.prompt.split(' ')
                     assertEquals(8, grid.size)
@@ -131,16 +143,16 @@ class PracticeTest {
         assertEquals(76, rangeScore(true, 1.0, 2.0, 2.2))
         assertEquals(2500000.0, quantity("2.5M"))
         listOf("NaN", "3kk", "-1", "0", "M").forEach { assertNull(quantity(it)) }
-        val exchange = Exchange(rng)
+        val etf = EtfSim(PracticeRandom("9"))
         repeat(480) {
-            exchange.tick()
-            for (i in 0..3) assertTrue(exchange.bid(i) < exchange.ask(i))
+            etf.tick()
+            for (i in 0..3) assertTrue(etf.bid(i) < etf.ask(i))
         }
-        val spread = exchange.ask(0) - exchange.bid(0)
-        repeat(10) { assertTrue(exchange.trade(0, true)) }
-        assertFalse(exchange.trade(0, true))
-        assertEquals(-spread * 10, exchange.closed)
-        repeat(10) { assertTrue(exchange.trade(0, false)) }
-        assertEquals(exchange.marked, exchange.closed)
+        val spread = etf.ask(0) - etf.bid(0)
+        repeat(10) { assertTrue(etf.trade(0, true)) }
+        assertFalse(etf.trade(0, true))
+        assertEquals(-spread * 10.0 / 2, etf.pnlAtMid)
+        repeat(10) { assertTrue(etf.trade(0, false)) }
+        assertEquals(etf.pnlAtMid, etf.pnlIfClosed)
     }
 }

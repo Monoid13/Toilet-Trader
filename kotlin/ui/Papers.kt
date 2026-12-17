@@ -3,30 +3,6 @@ import kotlin.math.abs
 import kotlin.math.pow
 import kotlin.math.sqrt
 
-internal fun bank(key: String): List<Card> {
-    val input = requireNotNull(Card::class.java.getResourceAsStream("/papers/$key.tsv"))
-    return input.bufferedReader().useLines { lines ->
-        lines.map { line ->
-            val f = line.replace("\\n", "\n").split('\t')
-            Card(f[1], f[2], f[3], f[4], f.drop(7), tolerance = f[5].toDouble(),
-                loose = f[6].toDouble(), level = f[0])
-        }.toList()
-    }
-}
-
-internal fun Draws.paper(key: String, vararg counts: Int, first: Int = 1): List<Card> {
-    val tiers = bank(key).groupBy { it.level.toInt() }
-    return counts.flatMapIndexed { i, count ->
-        val pool = tiers.getValue(i + first).toMutableList()
-        shuffle(pool)
-        // Use one of each topic before drawing a second of the same type.
-        val seen = mutableSetOf<String>()
-        val (fresh, rest) = pool.partition { seen.add(it.topic) }
-        require(pool.size >= count)
-        (fresh + rest).take(count)
-    }
-}
-
 // Zetamac settings, as in the original game: which operations, and the ranges of the operands.
 internal class ZetamacSettings(
     val ops: List<Boolean> = listOf(true, true, true, true),
@@ -67,19 +43,19 @@ internal fun Draws.sums(count: Int, settings: ZetamacSettings = ZetamacSettings(
             0, 1 -> {
                 val a = int(addA.first, addA.second).toLong()
                 val b = int(addB.first, addB.second).toLong()
-                if (op == 0) Card("Arithmetic", "$a + $b", (a + b).toString())
-                else Card("Arithmetic", "${a + b} − $a", b.toString())
+                if (op == 0) Card("Addition", "$a + $b", (a + b).toString())
+                else Card("Subtraction", "${a + b} − $a", b.toString())
             }
             2 -> {
                 val a = int(mulA.first, mulA.second).toLong()
                 val b = int(mulB.first, mulB.second).toLong()
-                Card("Arithmetic", "$a × $b", (a * b).toString())
+                Card("Multiplication", "$a × $b", (a * b).toString())
             }
             else -> {
                 var a = int(mulA.first, mulA.second).toLong()
                 if (a == 0L) a = 1
                 val b = int(mulB.first, mulB.second).toLong()
-                Card("Arithmetic", "${a * b} ÷ $a", b.toString())
+                Card("Division", "${a * b} ÷ $a", b.toString())
             }
         }
     }
@@ -93,9 +69,10 @@ internal fun Draws.sums(count: Int, settings: ZetamacSettings = ZetamacSettings(
     }
 }
 
-private fun Draws.seriesCards(count: Int) = seriesItems(count).map {
-    Card("Next term", it.shown.joinToString(",  ") + ",  ?", it.answer.toString(), it.rule)
-}
+private fun integerText(v: Int) = if (v < 0) "−${-v}" else v.toString()
+private fun Series.card() = Card(if (difficulty > 2) "Harder" else if (difficulty > 1) "Hard" else "Medium",
+    shown.joinToString("") { integerText(it) + ",  " } + "?", integerText(answer), rule)
+private fun Draws.seriesCards(count: Int) = seriesItems(count).map { it.card() }
 private fun ArithmeticItem.card() = Card(categoryName, text, answer, options = choices)
 
 internal fun dailySeed(day: Long, section: Int): String {
@@ -107,16 +84,73 @@ internal fun dailySeed(day: Long, section: Int): String {
     return (x xor (x shr 31)).toString()
 }
 
+private fun Draws.anySequence(): Pair<Int, Series> {
+    val kind = int(0, 29)
+    while (true) {
+        val p = series(kind)
+        if (p.usable()) return kind to p
+    }
+}
+
+// A multiple-choice question on the size of a Fermi quantity: the truth and four powers of ten either side.
+private fun Draws.magnitude(q: FermiQuestion): Card {
+    val place = int(0, 4)
+    val choices = (0 until 5).map { formatQuantity(q.truth * 10.0.pow(it - place)) }
+    val unit = if (q.unit.isEmpty()) "" else if (q.unit.startsWith("%")) q.unit else " " + q.unit
+    var why = q.explanation
+    if (why.isNotEmpty() && !why.endsWith(".")) why += "."
+    why += (if (why.isEmpty()) "" else " ") + "Truth: " + formatFull(q.truth) + unit + "."
+    return Card(q.category, "Closest to the truth: " + q.prompt + if (q.unit.isEmpty()) "" else " (${q.unit})", choices[place], why, choices)
+}
+
+// The Daily Workout: 30 questions in seven sections, each from a seed made from the date alone.
 internal fun daily(date: LocalDate) = (0..6).flatMap { section ->
-    with(Draws(PracticeRandom(dailySeed(date.toEpochDay(), section)))) {
+    val stream = PracticeRandom(dailySeed(date.toEpochDay(), section))
+    with(Draws(stream)) {
         when (section) {
             0 -> sums(10)
-            1 -> arithmeticItems(4).map { it.card() }
-            2 -> seriesCards(4)
-            3 -> paper("probability", 2, 1)
-            4 -> paper("options", 1, 1, 1)
-            5 -> paper("orderbook", 1, 1, 1)
-            else -> paper("magnitude", 3, first = 0)
+            1 -> {
+                val categories = MutableList(8) { it }
+                shuffle(categories)
+                List(4) { arithmeticItem(categories[it % 8]).card() }
+            }
+            2 -> {
+                val seen = mutableSetOf<List<Int>>()
+                val kinds = mutableSetOf<Int>()
+                List(4) {
+                    var (kind, p) = anySequence()
+                    var tries = 0
+                    while (tries < 50 && (p.shown in seen || kind in kinds)) {
+                        anySequence().let { kind = it.first; p = it.second }
+                        tries++
+                    }
+                    seen.add(p.shown)
+                    kinds.add(kind)
+                    p.card()
+                }
+            }
+            3 -> probabilitySet(stream, 3).map {
+                Card(it.topic, it.text, probabilityAnswer(it.answer) + if (it.percent) "%" else "", it.explanation,
+                    tolerance = it.tight, loose = it.loose, exact = it.answer)
+            }
+            4 -> List(3) { i ->
+                val q = optionsQuestion(pick((0 until 8).filter { optionsCategoryTier(it) == 1 + i % 3 }))
+                Card(q.categoryName, q.text, q.answer, q.explanation, q.choices.toList())
+            }
+            5 -> List(3) { i ->
+                val q = bookQuestion(pick((0 until 8).filter { bookCategoryTier(it) == 1 + i % 3 }))
+                Card(q.categoryName, ladderText(q), q.answer, q.explanation, q.choices.toList())
+            }
+            else -> {
+                val used = BooleanArray(fermiFacts.size)
+                List(3) { k ->
+                    if (chance(0.4)) {
+                        val pick = pick(fermiFacts.indices.filter { !used[it] })
+                        used[pick] = true
+                        magnitude(fermiFacts[pick])
+                    } else magnitude(fermiComputed(1 + k % 3))
+                }
+            }
         }
     }
 }

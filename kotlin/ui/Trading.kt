@@ -76,55 +76,19 @@ internal fun Position(stream: PracticeRandom, done: Finish, data: Notebook? = nu
     }
 }
 
-internal class Exchange(private val rng: Draws) {
-    val names = mutableListOf("ALPH", "BRVO", "CHRL", "DLTA", "ECHO", "FXTR", "GOLF", "HTLS", "INDG", "JULT")
-        .also { rng.shuffle(it) }.take(3) + "ETF"
-    private val mids = IntArray(4)
-    private val spread = intArrayOf(0, 0, 0, 3)
-    private var offset = 0
-    private var cash = 0
-    val lots = IntArray(4)
-    var trades = 0
-        private set
-    init {
-        for (i in 0..2) {
-            mids[i] = rng.int(1500, 9000)
-            spread[i] = rng.int(1, 2)
-            mids[3] += mids[i]
-        }
-    }
-    fun tick() = with(rng) {
-        for (i in 0..2) {
-            if (chance(.35)) mids[i] += if (chance()) 1 else -1
-            if (chance(.012)) mids[i] += (if (chance()) 1 else -1) * int(10, 40)
-            mids[i] = maxOf(500, mids[i])
-        }
-        if (chance(.22)) {
-            mids[3] = mids.take(3).sum()
-            if (offset != 0 && chance(.35)) offset = 0
-        }
-        if (offset == 0 && chance(.008)) offset = (if (chance()) 1 else -1) * int(8, 20)
-    }
-    private fun mid(i: Int) = mids[i] + if (i == 3) offset else 0
-    fun bid(i: Int) = mid(i) - spread[i]
-    fun ask(i: Int) = mid(i) + spread[i]
-    fun trade(i: Int, buy: Boolean): Boolean {
-        if (i !in lots.indices) return false
-        val next = lots[i] + if (buy) 1 else -1
-        if (abs(next) > 10) return false
-        lots[i] = next
-        cash += if (buy) -ask(i) else bid(i)
-        trades++
-        return true
-    }
-    val closed get() = cash + lots.indices.sumOf { lots[it] * if (lots[it] > 0) bid(it) else ask(it) }
-    val marked get() = cash + lots.indices.sumOf { lots[it] * mid(it) }
+private fun cents(n: Int) = (if (n < 0) "−" else "") + "${kotlin.math.abs(n) / 100}." + (kotlin.math.abs(n) % 100).toString().padStart(2, '0')
+
+private fun dollars(v: Double): String {
+    val r = Math.round(v)
+    return (if (r < 0) "−" else if (r > 0) "+" else "") + "$" + commas(kotlin.math.abs(r))
 }
 
+// ETF Arbitrage: two minutes of live quotes; trade the ETF against its three stocks and stay hedged.
 @Composable
 internal fun Etf(stream: PracticeRandom, done: Finish) {
-    val sim = remember { Exchange(Draws(stream)) }
+    val sim = remember { EtfSim(stream) }
     var tick by remember { mutableIntStateOf(0) }
+    var message by remember { mutableStateOf("") }
     LaunchedEffect(Unit) {
         val start = clockMs()
         while (tick < 480) {
@@ -132,18 +96,44 @@ internal fun Etf(stream: PracticeRandom, done: Finish) {
             val target = minOf(480, ((clockMs() - start) / 250).toInt())
             while (tick < target) { sim.tick(); tick++ }
         }
-        done(GameResult(sim.closed.toDouble(), "${sim.trades} trades   ·   Marked P&L ${sim.marked}", unit = "closed P&L"))
+        done(GameResult(Math.round(sim.pnlIfClosed).toDouble(), "${sim.trades} trades   ·   P&L at mid " + dollars(sim.pnlAtMid) +
+            "\nA lot is 100 shares, so a one-cent edge on one lot is $1. The score closes everything at the market.", unit = "dollars"))
     }
-    fun price(n: Int) = "${n / 100}.${(n % 100).toString().padStart(2, '0')}"
-    Scroll {
-        Label("${timeText(120 - tick / 4)}   ·   P&L ${sim.marked}   ·   CLOSE ${sim.closed}", mint)
-        Text("Basket   ${price((0..2).sumOf { sim.bid(it) })} / ${price((0..2).sumOf { sim.ask(it) })}")
-        for (i in 0..3) {
-            Label("${sim.names[i]}    ${sim.lots[i]} lots" + if (i < 3) "    Δ ${sim.lots[i] + sim.lots[3]}" else "")
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Action("Sell ${price(sim.bid(i))}", Modifier.weight(1f), enabled = sim.lots[i] > -10) { sim.trade(i, false) }
-                Action("Buy ${price(sim.ask(i))}", Modifier.weight(1f), enabled = sim.lots[i] < 10) { sim.trade(i, true) }
+    LaunchedEffect(message) {
+        if (message.isNotEmpty()) {
+            delay(1500)
+            message = ""
+        }
+    }
+    key(tick) {
+        Scroll {
+            Row {
+                Label(timeText((480 - tick + 3) / 4), mint)
+                Spacer(Modifier.weight(1f))
+                Label("P&L IF CLOSED " + dollars(sim.pnlIfClosed) + "   ·   ${sim.trades} TRADES")
             }
+            Sheet {
+                Label("BASKET OF THE THREE STOCKS")
+                Text(cents(sim.basketBid) + "  /  " + cents(sim.basketAsk), fontFamily = mono, fontSize = 18.sp)
+                Text("ETF  " + cents(sim.bid(3)) + "  /  " + cents(sim.ask(3)), fontFamily = mono, fontSize = 18.sp,
+                    color = if (sim.bid(3) > sim.basketAsk || sim.ask(3) < sim.basketBid) amber else ink)
+            }
+            for (i in 0..3) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Label(sim.names[i], if (i == 3) amber else mint)
+                    Spacer(Modifier.weight(1f))
+                    Label("${sim.position(i)} lots" + if (i < 3) "   ·   Δ ${sim.delta(i)}" else "")
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Action("Sell " + cents(sim.bid(i)), Modifier.weight(1f)) {
+                        if (!sim.trade(i, false)) message = "Position limit is 10 lots"
+                    }
+                    Action("Buy " + cents(sim.ask(i)), Modifier.weight(1f)) {
+                        if (!sim.trade(i, true)) message = "Position limit is 10 lots"
+                    }
+                }
+            }
+            if (message.isNotEmpty()) Text(message, color = red)
         }
     }
 }
