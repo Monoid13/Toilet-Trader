@@ -261,7 +261,10 @@ private fun checkChain() {
 // Text fingerprints of the ports, recorded once the output matched the native
 // generators line for line from the same seeds.
 private val portPrints = mapOf(
-    "likelihood" to -998982458, "intervals" to -37416816, "fermi" to -643177667, "battery" to 1523639207, "fairprice" to 1856127193, "wholenumbers" to 1359065712
+    "likelihood" to -998982458, "intervals" to -37416816, "fermi" to -643177667, "battery" to 1523639207, "fairprice" to 1856127193, "wholenumbers" to 1359065712,
+    "counting" to 2009303273, "probability" to 1081346006, "stats" to 29780958, "options" to -158331435,
+    "orderbook" to 1122337089, "matrix" to 918806846, "sequences-hard" to 641451787, "estimates" to -337491689,
+    "position" to 1116576856
 )
 
 private fun portPrint(key: String): Int {
@@ -296,6 +299,27 @@ private fun portPrint(key: String): Int {
             "fairprice" -> for (b in fairPricePaper(stream)) {
                 field(b.kind); field(b.prompt); field(b.fair); field(b.working); field(b.correct)
                 b.choices.forEach(::field); b.mistakes.forEach(::field)
+            }
+            "counting" -> for (q in countingPaper(stream, 15)) { field(q.kind); field(q.text); field(q.answer); field(q.explanation) }
+            "probability" -> for (q in probabilitySet(stream, 12)) { field(q.kind); field(q.topic); field(q.text); field(q.explanation) }
+            "stats" -> for (q in statsPaper(stream, 20)) {
+                field(q.category); field(q.text); field(q.explanation); field(q.correct); q.choices.forEach(::field)
+            }
+            "options" -> for (q in optionsPaper(stream, 20)) {
+                field(q.category); field(q.text); field(q.explanation); field(q.correct); q.choices.forEach(::field)
+            }
+            "orderbook" -> for (q in bookPaper(stream, 20)) {
+                field(q.category); field(describeBook(q.book)); field(describeTape(q.tape.toList())); q.events.forEach(::field)
+                field(q.text); field(q.explanation); field(q.correct); q.choices.forEach(::field)
+            }
+            "matrix" -> for (p in matrixPaper(stream, 15)) {
+                for (c in p.cells) for (d in c) field(d - '0')
+                field(p.correct); p.explanation.forEach(::field)
+            }
+            "sequences-hard" -> for (p in Draws(stream).hardSeriesItems(15)) { p.shown.forEach(::field); field(p.answer); field(p.rule) }
+            "estimates" -> { val run = EstimationRun(stream); repeat(40) { val p = run.next(); field(p.kind); field(p.text) } }
+            "position" -> for (r in positionGame(stream, 8)) {
+                r.fills.forEach { field(it.text) }; field(r.mark); field(r.position); field(r.pnlText); field(r.explanation)
             }
             "wholenumbers" -> for (w in wholeNumbersPaper(stream)) {
                 field(w.kind); field(w.prompt); field(w.answer); field(w.working)

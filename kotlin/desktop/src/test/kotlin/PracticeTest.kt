@@ -34,8 +34,7 @@ class PracticeTest {
     }
 
     @Test fun resourceIntegrity() {
-        for (key in listOf("matrix", "stats", "orderbook", "options", "probability", "counting",
-            "sequences-hard", "magnitude")) {
+        for (key in listOf("orderbook", "options", "probability", "magnitude")) {
             val cards = bank(key)
             assertEquals(cards.size, cards.distinctBy { it.prompt }.size)
             for (card in cards) {
@@ -117,10 +116,10 @@ class PracticeTest {
             })
         }
         repeat(100) {
-            val ledger = rng.ledger(it % 3 + 1)
-            assertEquals(ledger.fills.sumOf { f -> (ledger.mark - f.price) * f.signed }, ledger.pnl)
-            assertEquals(3, ledger.grade(ledger.lots, ledger.pnl))
-            assertEquals(2, ledger.grade(ledger.lots, ledger.pnl + 2))
+            val round = rng.positionRound(it % 3 + 1)
+            assertEquals(round.fills.sumOf { f -> (round.mark - f.price).toLong() * f.side * f.qty }.toDouble(), round.pnl)
+            assertEquals(2, gradePositionPnl(round.pnl, round.pnl))
+            assertEquals(1, gradePositionPnl(round.pnl, round.pnl + 2))
             val item = rng.codeItem()
             assertEquals(4, item.choices.distinct().size)
             assertEquals(item.code, item.choices[item.correct])

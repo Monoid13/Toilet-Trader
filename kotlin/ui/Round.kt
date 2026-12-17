@@ -5,7 +5,7 @@ private val numeral = Regex("""[+-]?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d*)?|[+-]?\.
 internal data class Card(
     val topic: String, val prompt: String, val answer: String, val why: String = "",
     val options: List<String> = emptyList(), val id: String = "", val tolerance: Double = 0.0,
-    val level: String = "", val points: Int = 1, val loose: Double = tolerance
+    val level: String = "", val points: Int = 1, val loose: Double = tolerance, val exact: Double = Double.NaN
 ) {
     fun accepts(value: String, margin: Double = tolerance): Boolean {
         if (value.isBlank()) return false
@@ -19,7 +19,7 @@ internal data class Card(
             return (nums[0] / (nums.getOrNull(1) ?: 1.0) / scale).takeIf { it.isFinite() }
         }
         val given = number(value) ?: return false
-        val exact = number(answer) ?: return false
+        val exact = if (exact.isNaN()) number(answer) ?: return false else exact
         return abs(given - exact) <= margin + if (margin > 0) 1e-9 else 0.0
     }
 }
@@ -46,7 +46,7 @@ internal class Round(
     val correct get() = answers.count { it.right }
     val skipped get() = answers.count { it.reached && it.value == null }
     val wrong get() = answers.count { !it.right && it.value != null }
-    val score get() = answers.sumOf { if (it.right) it.card.points.toDouble() else if (it.close) 0.5 else 0.0 } - if (penalty) wrong else 0
+    val score get() = answers.sumOf { if (it.right) it.card.points.toDouble() else if (it.close) it.card.points / 2.0 else 0.0 } - if (penalty) wrong else 0
     val history get() = if (key in formats) 10.0 * correct / cards.size else score.toDouble()
 
     private fun pad(end: Int) {

@@ -10,75 +10,65 @@ import kotlinx.coroutines.delay
 import kotlin.math.abs
 import kotlin.math.exp
 
-internal data class Fill(val signed: Int, val price: Int, val text: String)
-internal class Ledger(val fills: List<Fill>, val mark: Int) {
-    val lots = fills.sumOf { it.signed }
-    val cash = fills.sumOf { -it.price * it.signed }
-    val pnl = lots * mark + cash
-    fun grade(position: Int?, profit: Int?): Int {
-        val diff = if (profit == null) Long.MAX_VALUE else abs(pnl.toLong() - profit)
-        return (if (position == lots) 1 else 0) + when {
-            diff == 0L -> 2
-            diff <= maxOf(2, abs(pnl) / 20) -> 1
-            else -> 0
-        }
-    }
-}
-
-internal fun Draws.ledger(tier: Int): Ledger {
-    repeat(20) { attempt ->
-        var p = int(95, 105)
-        val fills = List(3 + 2 * tier) {
-            p += int(-2, 2)
-            val phrase = int(if (tier == 3) 2 else 0, listOf(1, 5, 7)[tier - 1])
-            val q = int(1, listOf(5, 9, 20)[tier - 1])
-            val text = listOf("You buy $q @ $p", "You sell $q @ $p", "You lift the $p offer for $q",
-                "You hit the $p bid for $q", "Your $p bid is hit for $q", "Your $p offer is lifted for $q",
-                "You're given on $q at $p", "You're taken on $q at $p")[phrase]
-            Fill(if (phrase % 2 == 0) q else -q, p, text)
-        }
-        val result = Ledger(fills, p + int(-3, 3))
-        if (attempt == 19 || abs(result.lots) <= 40 && (tier != 1 || result.lots != 0)) return result
-    }
-    error("Unreachable")
-}
-
+// Position Tracker: eight rounds of fills at the chosen pace, then the net position and P&L.
 @Composable
-internal fun Position(stream: PracticeRandom, done: Finish) {
-    val rng = remember { Draws(stream) }
+internal fun Position(stream: PracticeRandom, done: Finish, data: Notebook? = null) {
+    val rounds = remember { positionGame(stream, 8) }
     var score by remember { mutableIntStateOf(0) }
     var index by remember { mutableIntStateOf(0) }
+    var pace by remember { mutableIntStateOf(data?.read("positionPace", "2000")?.toIntOrNull() ?: 2000) }
     key(index) {
-        val ledger = remember { rng.ledger(1 + index / 3) }
+        val round = rounds[index]
         var pos by remember { mutableStateOf("") }
         var profit by remember { mutableStateOf("") }
-        var revealed by remember { mutableStateOf(false) }
+        var points by remember { mutableIntStateOf(-1) }
         var i by remember { mutableIntStateOf(-1) }
+        var showing by remember { mutableStateOf(false) }
         LaunchedEffect(Unit) {
-            delay(650)
-            ledger.fills.indices.forEach { i = it; delay(1800) }
-            i = ledger.fills.size
+            delay(700)
+            for (f in round.fills.indices) {
+                i = f
+                showing = true
+                delay(pace.toLong())
+                showing = false
+                delay(150)
+            }
+            i = round.fills.size
         }
+        fun number(s: String) = s.trim().replace("−", "-").replace(",", "").removePrefix("+").toLongOrNull()
         Scroll {
-            Label("ROUND ${index + 1} / 8   ·   $score POINTS")
-            if (i < ledger.fills.size) Sheet {
-                Label("FILL ${i + 1} / ${ledger.fills.size}", mint)
-                Heading(ledger.fills.getOrNull(i)?.text ?: "Get ready")
-            } else if (!revealed) {
-                Heading("Mark at ${ledger.mark}")
-                Entry(pos, "Net position", { pos = it })
-                Entry(profit, "Profit or loss", { profit = it })
-                Action("Check", primary = true, enabled = pos.toIntOrNull() != null && profit.toIntOrNull() != null) {
-                    score += ledger.grade(pos.toInt(), profit.toInt())
-                    revealed = true
+            Label("ROUND ${index + 1} / 8   ·   $score POINTS", mint)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Label("PACE")
+                for ((ms, name) in listOf(3000 to "Slow", 2000 to "Normal", 1400 to "Fast"))
+                    TextButton({ pace = ms; data?.put("positionPace", ms.toString()) }) {
+                        Text(name, color = if (pace == ms) mint else muted, fontSize = 13.sp)
+                    }
+            }
+            if (i < round.fills.size) Sheet {
+                Label(if (i < 0) "GET READY" else "FILL ${i + 1} / ${round.fills.size}", mint)
+                Box(Modifier.fillMaxWidth().height(90.dp), contentAlignment = Alignment.CenterStart) {
+                    val fill = round.fills.getOrNull(i)
+                    if (showing && fill != null) Heading(fill.text)
+                }
+            } else if (points < 0) {
+                Heading("Mark at ${round.mark}")
+                Entry(pos, "Net position (lots, − for short)", { pos = it })
+                Entry(profit, "P&L in dollars", { profit = it })
+                Action("Check", Modifier.fillMaxWidth(), true, number(pos) != null && number(profit) != null) {
+                    val right = number(pos) == round.position.toLong()
+                    points = (if (right) 1 else 0) + gradePositionPnl(round.pnl, number(profit)!!.toDouble())
+                    score += points
                 }
             } else {
                 Sheet {
-                    Heading("Position   ${ledger.lots}    ·    P&L   ${ledger.pnl}")
-                    Text("${ledger.lots} × ${ledger.mark} + (${ledger.cash}) = ${ledger.pnl}")
-                    ledger.fills.forEach { Text(it.text) }
+                    Label("$points / 3 POINTS", if (points == 3) mint else amber)
+                    Heading("Position " + (if (round.position > 0) "+" else if (round.position < 0) "−" else "") +
+                        kotlin.math.abs(round.position) + "   ·   P&L " + round.pnlText)
+                    Text(round.explanation, color = muted)
+                    round.fills.forEach { Text(it.text) }
                 }
-                Action("Next", primary = true) {
+                Action(if (index == 7) "See results" else "Next round", Modifier.fillMaxWidth(), true) {
                     if (index == 7) done(GameResult(score.toDouble(), "Out of 24")) else index++
                 }
             }

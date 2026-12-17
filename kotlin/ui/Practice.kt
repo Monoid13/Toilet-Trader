@@ -78,7 +78,7 @@ internal fun Play(mode: Mode, data: Notebook, done: Finish) {
         "tworules" -> Rules(stream, done)
         "intervals", "fermi" -> Ranges(name, stream, done)
         "likelihood" -> Likelihood(stream, done)
-        "position" -> Position(stream, done)
+        "position" -> Position(stream, done, data)
         "etf" -> Etf(stream, done)
         "market" -> Market(stream, done)
         "battery" -> Battery(stream, done)
@@ -136,6 +136,7 @@ private fun Quiz(name: String, stream: PracticeRandom, data: Notebook, done: Fin
         Sheet {
             Label(card.topic + if (card.level.isNotEmpty() && card.level.toIntOrNull() == null) "   ·   ${card.level}" else "")
             if (matrix) MatrixGrid(card)
+            else if (card.topic in bookTopics) Text(card.prompt, fontFamily = mono, fontSize = 14.sp, lineHeight = 20.sp)
             else Text(card.prompt, fontSize = when {
                 name == "arrows" -> 32.sp
                 card.prompt.length < 20 -> 25.sp

@@ -1,4 +1,5 @@
 import java.time.LocalDate
+import kotlin.math.abs
 import kotlin.math.pow
 import kotlin.math.sqrt
 
@@ -48,20 +49,6 @@ internal fun Draws.sums(count: Int): List<Card> {
     }
 }
 
-internal fun Draws.estimate(index: Int): Card {
-    val n = int(127, if (index < 8) 999 else 9999)
-    val k = int(13, 97)
-    val years = int(3, 12)
-    val (text, exact) = when (int(0, if (index < 8) 2 else 4)) {
-        0 -> "$n × $k" to n.toDouble() * k
-        1 -> "$n ÷ $k" to n.toDouble() / k
-        2 -> "$k% of $n" to k * n / 100.0
-        3 -> "√$n" to sqrt(n.toDouble())
-        else -> "$n growing at ${k / 5}% a year for $years years" to n * (1 + k / 5 / 100.0).pow(years)
-    }
-    return Card("Within 5%", text, exact.toString(), tolerance = exact * .05, loose = exact * .15)
-}
-
 private fun Draws.seriesCards(count: Int) = seriesItems(count).map {
     Card("Next term", it.shown.joinToString(",  ") + ",  ?", it.answer.toString(), it.rule)
 }
@@ -90,6 +77,21 @@ internal fun daily(date: LocalDate) = (0..6).flatMap { section ->
     }
 }
 
+internal val bookTopics = (0 until 8).map { bookCategoryName(it) }.toSet()
+
+// The ladder as text: asks from the top down, then bids, then any orders and tape.
+internal fun ladderText(q: BookQuestion) = buildString {
+    for (l in q.book.asks.reversed()) appendLine("ASK  " + formatCents(l.price).padStart(8) + "  " + commas(l.size.toLong()).padStart(6))
+    for (l in q.book.bids) appendLine("BID  " + formatCents(l.price).padStart(8) + "  " + commas(l.size.toLong()).padStart(6))
+    if (q.events.isNotEmpty()) appendLine().also { q.events.forEach { appendLine(it) } }
+    if (q.tape.isNotEmpty()) appendLine().also { appendLine("Tape: " + describeTape(q.tape.toList())) }
+    appendLine()
+    append(q.text)
+}
+
+private fun choiceCard(topic: String, text: String, choices: Array<String>, correct: Int, why: String, tier: Int) =
+    Card(topic, text, choices[correct], why, choices.toList(), level = tier.toString())
+
 internal fun questions(key: String, stream: PracticeRandom, data: Notebook): List<Card> = with(Draws(stream)) {
     when (key) {
         in formats -> challengePaper(stream, key).map {
@@ -101,19 +103,39 @@ internal fun questions(key: String, stream: PracticeRandom, data: Notebook): Lis
                 if (it.leftBigger) it.leftText else it.rightText, it.working, listOf(it.leftText, it.rightText))
         }
         "zetamac" -> sums(500)
-        "estimates" -> List(300) { estimate(it) }
+        "estimates" -> EstimationRun(stream).let { run ->
+            List(300) {
+                val p = run.next()
+                val shown = formatEstimationNumber(p.answer) + if (p.percent) "%" else ""
+                Card(p.kindName, p.text, shown, "Exact: $shown. " + p.tip, tolerance = abs(p.answer) * .05,
+                    loose = abs(p.answer) * .15, level = p.tier.toString(), exact = p.answer)
+            }
+        }
         "sequences" -> seriesCards(20)
-        "sequences-hard" -> paper(key, 15, first = 0)
-        "counting" -> paper(key, 5, 5, 5)
+        "sequences-hard" -> hardSeriesItems(15).map {
+            Card("Harder", it.shown.joinToString(",  ") { n -> if (n < 0) "−${-n}" else n.toString() } + ",  ?",
+                if (it.answer < 0) "−${-it.answer}" else it.answer.toString(), it.rule)
+        }
+        "counting" -> countingPaper(stream, 15).map {
+            Card(it.kindName, it.text, it.answer, it.explanation, level = it.tier.toString())
+        }
         "wholenumbers" -> wholeNumbersPaper(stream).map {
             Card(it.kindName, it.prompt, it.answer, it.working, level = it.tier.toString())
         }
         "fairprice" -> fairPricePaper(stream).map {
             Card(it.kindName, it.prompt, it.fair, it.working, it.choices.toList(), level = it.tier.toString())
         }
-        "probability" -> paper(key, 10, 10).toMutableList().also { shuffle(it) }
-        "options", "orderbook", "stats" -> paper(key, 6, 8, 6)
-        "matrix" -> paper(key, 2, 5, 5, 3)
+        "probability" -> probabilitySet(stream, 12).map {
+            Card(it.topic, it.text, probabilityAnswer(it.answer) + if (it.percent) "%" else "", it.explanation,
+                tolerance = it.tight, loose = it.loose, points = 2, exact = it.answer)
+        }
+        "stats" -> statsPaper(stream, 20).map { choiceCard(it.categoryName, it.text, it.choices, it.correct, it.explanation, it.tier) }
+        "options" -> optionsPaper(stream, 20).map { choiceCard(it.categoryName, it.text, it.choices, it.correct, it.explanation, it.tier) }
+        "orderbook" -> bookPaper(stream, 20).map { choiceCard(it.categoryName, ladderText(it), it.choices, it.correct, it.explanation, it.tier) }
+        "matrix" -> matrixPaper(stream, 15).map {
+            Card("Pattern matrix", it.cells.take(8).joinToString(" "), it.choices[it.correct], it.explanation.joinToString(" "),
+                it.choices.toList(), level = it.tier.toString())
+        }
         "daily" -> daily(LocalDate.now())
         "review" -> data.cards(false).ifEmpty { data.cards(false, early = true) }.take(30)
         "arrows" -> arrowTrials(stream, 500).map {
@@ -126,10 +148,17 @@ internal fun questions(key: String, stream: PracticeRandom, data: Notebook): Lis
     }
 }
 
+// The answer as the original quiz printed it: fewer decimals for bigger numbers, zeros dropped.
+internal fun probabilityAnswer(v: Double): String {
+    val a = abs(v)
+    val text = trimmed(a, if (a >= 100) 1 else if (a >= 10) 2 else 3)
+    return if (v < 0) "−$text" else text
+}
+
 internal fun planFor(key: String, count: Int): Plan {
     if (key in formats) return challengePlan(key)
     val seconds = when (key) {
-        "eighty", "counting" -> 480
+        "eighty", "counting", "probability" -> 480
         "wholenumbers" -> wholeNumbersSeconds()
         "sizeup", "zetamac" -> 120
         "fairprice" -> fairPriceSeconds()
