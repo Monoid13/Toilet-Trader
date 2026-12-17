@@ -1,0 +1,281 @@
+0	Harder	2,  3,  7,  25,  121,  721,  ?	5041	Factorials 1!, 2!, 3!, ... +1.	0	0
+0	Harder	2,  5,  13,  34,  89,  233,  610,  ?	1597	Each term is three times the previous minus the one before it.	0	0
+0	Harder	4,  10,  23,  50,  105,  216,  ?	439	Term n is twice the previous plus n (n = 2, 3, 4, ...).	0	0
+0	Harder	7,  2,  14,  11,  25,  24,  40,  ?	41	Each term is the next square minus the previous term: 3² − 7, then 4² − that, ...	0	0
+0	Harder	77,  143,  221,  323,  437,  667,  ?	899	Products of neighbouring primes: 7 × 11, 11 × 13, ...	0	0
+0	Harder	20,  23,  28,  36,  49,  70,  104,  ?	159	The differences are Fibonacci numbers: each difference is the sum of the previous two.	0	0
+0	Harder	2,  4,  3,  8,  5,  16,  8,  32,  13,  ?	64	Interleaved: odd places add the two before them (Fibonacci-style), even places double.	0	0
+0	Harder	3,  7,  14,  23,  36,  49,  ?	66	A square plus a prime: 1² + 2, 2² + 3, 3² + 5, ...	0	0
+0	Harder	5,  32,  96,  221,  437,  780,  ?	1292	The differences are the cubes 27, 64, ...	0	0
+0	Harder	2,  5,  10,  17,  28,  41,  58,  ?	77	Running totals of the primes from 2.	0	0
+0	Harder	25,  29,  11,  34,  26,  18,  43,  23,  25,  ?	52	Three sequences take turns: every third term goes +9, −3 and +7.	0	0
+0	Harder	11,  13,  9,  17,  1,  33,  −31,  ?	97	The differences multiply by −2 each time (starting +2).	0	0
+0	Harder	6,  10,  19,  35,  60,  96,  ?	145	Running totals of the squares 1, 4, 9, 16, ... +5.	0	0
+0	Harder	27,  41,  45,  65,  95,  140,  ?	144	Each term is the previous plus the product of its digits (ignoring zeros).	0	0
+0	Harder	16,  22,  31,  46,  73,  124,  223,  ?	418	The differences grow by 3, 6, 12, ...: the second differences double.	0	0
+0	Harder	2,  6,  11,  18,  29,  48,  83,  ?	150	The differences grow by 1, 2, 4, ...: the second differences double.	0	0
+0	Harder	143,  221,  323,  437,  667,  899,  ?	1147	Products of neighbouring primes: 11 × 13, 13 × 17, ...	0	0
+0	Harder	38,  62,  74,  102,  104,  108,  ?	116	Each term is the previous plus the product of its digits (ignoring zeros).	0	0
+0	Harder	−4,  0,  9,  25,  50,  86,  ?	135	Running totals of the squares 1, 4, 9, 16, ... −5.	0	0
+0	Harder	1,  4,  6,  8,  7,  16,  13,  32,  20,  ?	64	Interleaved: odd places add the two before them (Fibonacci-style), even places double.	0	0
+0	Harder	8,  1,  15,  10,  26,  23,  41,  ?	40	Each term is the next square minus the previous term: 3² − 8, then 4² − that, ...	0	0
+0	Harder	16,  5,  17,  14,  8,  26,  12,  11,  35,  ?	10	Three sequences take turns: every third term goes −2, +3 and +9.	0	0
+0	Harder	14,  41,  105,  230,  446,  789,  ?	1301	The differences are the cubes 27, 64, ...	0	0
+0	Harder	1,  4,  11,  29,  76,  199,  521,  ?	1364	Each term is three times the previous minus the one before it.	0	0
+0	Harder	45,  117,  165,  285,  357,  525,  ?	837	Squares of the primes from 7, −4.	0	0
+0	Harder	7,  18,  31,  48,  67,  90,  119,  ?	150	Running totals of the primes from 7.	0	0
+0	Harder	22,  25,  30,  38,  51,  72,  106,  ?	161	The differences are Fibonacci numbers: each difference is the sum of the previous two.	0	0
+0	Harder	25,  27,  23,  31,  15,  47,  −17,  ?	111	The differences multiply by −2 each time (starting +2).	0	0
+0	Harder	−2,  −1,  3,  21,  117,  717,  ?	5037	Factorials 1!, 2!, 3!, ... −3.	0	0
+0	Harder	3,  4,  2,  8,  5,  16,  7,  32,  12,  ?	64	Interleaved: odd places add the two before them (Fibonacci-style), even places double.	0	0
+0	Harder	2,  15,  18,  4,  22,  13,  6,  29,  8,  ?	8	Three sequences take turns: every third term goes +2, +7 and −5.	0	0
+0	Harder	6,  10,  17,  30,  55,  104,  ?	201	Term n is twice the previous minus n (n = 2, 3, 4, ...).	0	0
+0	Harder	0,  4,  13,  29,  54,  90,  ?	139	Running totals of the squares 1, 4, 9, 16, ... −1.	0	0
+0	Harder	45,  65,  95,  140,  144,  160,  ?	166	Each term is the previous plus the product of its digits (ignoring zeros).	0	0
+0	Harder	5,  12,  23,  36,  53,  72,  95,  ?	124	Running totals of the primes from 5.	0	0
+0	Harder	12,  15,  20,  28,  41,  62,  96,  ?	151	The differences are Fibonacci numbers: each difference is the sum of the previous two.	0	0
+0	Harder	4,  6,  10,  18,  34,  66,  130,  ?	258	The differences grow by 2, 4, 8, ...: the second differences double.	0	0
+0	Harder	4,  8,  9,  27,  16,  64,  25,  125,  ?	36	Each number squared, then cubed: 2², 2³, 3², 3³, ...	0	0
+0	Harder	2,  14,  11,  25,  24,  40,  41,  ?	59	Each term is the next square minus the previous term: 4² − 2, then 5² − that, ...	0	0
+0	Harder	6,  15,  35,  77,  143,  221,  ?	323	Products of neighbouring primes: 2 × 3, 3 × 5, ...	0	0
+0	Harder	19,  46,  110,  235,  451,  794,  ?	1306	The differences are the cubes 27, 64, ...	0	0
+0	Harder	5,  12,  27,  58,  121,  248,  ?	503	Term n is twice the previous plus n (n = 2, 3, 4, ...).	0	0
+0	Harder	18,  26,  53,  117,  242,  458,  ?	801	The differences are the cubes 8, 27, ...	0	0
+0	Harder	15,  20,  28,  42,  68,  118,  216,  ?	410	The differences grow by 3, 6, 12, ...: the second differences double.	0	0
+0	Harder	10,  11,  13,  16,  21,  29,  42,  ?	63	The differences are Fibonacci numbers: each difference is the sum of the previous two.	0	0
+0	Harder	−3,  1,  10,  26,  51,  87,  ?	136	Running totals of the squares 1, 4, 9, 16, ... −4.	0	0
+0	Harder	6,  12,  21,  32,  47,  62,  ?	81	A square plus a prime: 2² + 2, 3² + 3, 4² + 5, ...	0	0
+0	Harder	17,  14,  20,  8,  32,  −16,  80,  ?	-112	The differences multiply by −2 each time (starting −3).	0	0
+0	Harder	8,  12,  36,  33,  37,  111,  108,  112,  ?	336	A cycle of three steps: +4, × 3, −3.	0	0
+0	Harder	11,  24,  41,  60,  83,  112,  143,  ?	180	Running totals of the primes from 11.	0	0
+0	Harder	2,  3,  1,  6,  3,  12,  4,  24,  7,  ?	48	Interleaved: odd places add the two before them (Fibonacci-style), even places double.	0	0
+0	Harder	9,  27,  16,  64,  25,  125,  36,  216,  ?	49	Each number squared, then cubed: 3², 3³, 4², 4³, ...	0	0
+0	Harder	34,  46,  70,  77,  126,  138,  ?	162	Each term is the previous plus the product of its digits (ignoring zeros).	0	0
+0	Harder	7,  12,  28,  52,  124,  172,  ?	292	Squares of the primes from 2, +3.	0	0
+0	Harder	13,  5,  28,  17,  14,  37,  21,  23,  46,  ?	25	Three sequences take turns: every third term goes +4, +9 and +9.	0	0
+0	Harder	−5,  −4,  0,  18,  114,  714,  ?	5034	Factorials 1!, 2!, 3!, ... −6.	0	0
+0	Harder	17,  19,  22,  27,  36,  53,  86,  ?	151	The differences grow by 1, 2, 4, ...: the second differences double.	0	0
+0	Harder	4,  5,  13,  40,  104,  229,  ?	445	The differences are the cubes 1, 8, ...	0	0
+0	Harder	4,  1,  5,  2,  9,  4,  14,  8,  23,  ?	16	Interleaved: odd places add the two before them (Fibonacci-style), even places double.	0	0
+0	Harder	9,  25,  49,  121,  169,  289,  ?	361	Squares of the primes from 3.	0	0
+0	Harder	14,  16,  19,  24,  32,  45,  66,  ?	100	The differences are Fibonacci numbers: each difference is the sum of the previous two.	0	0
+0	Harder	21,  23,  29,  47,  75,  110,  ?	111	Each term is the previous plus the product of its digits (ignoring zeros).	0	0
+0	Harder	5,  7,  14,  8,  10,  20,  14,  16,  ?	32	A cycle of three steps: +2, × 2, −6.	0	0
+0	Harder	18,  28,  41,  56,  75,  94,  ?	117	A square plus a prime: 4² + 2, 5² + 3, 6² + 5, ...	0	0
+0	Harder	23,  14,  7,  20,  8,  15,  17,  2,  23,  ?	14	Three sequences take turns: every third term goes −3, −6 and +8.	0	0
+0	Harder	1,  2,  5,  13,  34,  89,  233,  ?	610	Each term is three times the previous minus the one before it.	0	0
+0	Harder	5,  6,  10,  28,  124,  724,  ?	5044	Factorials 1!, 2!, 3!, ... +4.	0	0
+0	Harder	29,  32,  26,  38,  14,  62,  −34,  ?	158	The differences multiply by −2 each time (starting +3).	0	0
+0	Harder	11,  19,  46,  110,  235,  451,  ?	794	The differences are the cubes 8, 27, ...	0	0
+0	Harder	4,  7,  17,  44,  115,  301,  788,  ?	2063	Each term is three times the previous minus the one before it.	0	0
+0	Harder	12,  17,  6,  13,  26,  9,  14,  35,  12,  ?	15	Three sequences take turns: every third term goes +1, +9 and +3.	0	0
+0	Harder	1,  5,  2,  10,  3,  20,  5,  40,  8,  ?	80	Interleaved: odd places add the two before them (Fibonacci-style), even places double.	0	0
+0	Harder	5,  9,  18,  34,  59,  95,  ?	144	Running totals of the squares 1, 4, 9, 16, ... +4.	0	0
+0	Harder	16,  17,  18,  20,  23,  28,  36,  ?	49	The differences are Fibonacci numbers: each difference is the sum of the previous two.	0	0
+0	Harder	21,  23,  19,  27,  11,  43,  −21,  ?	107	The differences multiply by −2 each time (starting +2).	0	0
+0	Harder	5,  9,  18,  17,  21,  42,  41,  45,  ?	90	A cycle of three steps: +4, × 2, −1.	0	0
+0	Harder	8,  −4,  13,  3,  22,  14,  35,  ?	29	Each term is the next square minus the previous term: 2² − 8, then 3² − that, ...	0	0
+0	Harder	3,  8,  19,  42,  89,  184,  ?	375	Term n is twice the previous plus n (n = 2, 3, 4, ...).	0	0
+0	Harder	18,  26,  38,  62,  74,  102,  ?	104	Each term is the previous plus the product of its digits (ignoring zeros).	0	0
+0	Harder	3,  4,  1,  8,  4,  16,  5,  32,  9,  ?	64	Interleaved: odd places add the two before them (Fibonacci-style), even places double.	0	0
+0	Harder	6,  7,  11,  29,  125,  725,  ?	5045	Factorials 1!, 2!, 3!, ... +5.	0	0
+0	Harder	4,  8,  17,  33,  58,  94,  ?	143	Running totals of the squares 1, 4, 9, 16, ... +3.	0	0
+0	Harder	19,  20,  28,  55,  119,  244,  ?	460	The differences are the cubes 1, 8, ...	0	0
+0	Harder	4,  5,  7,  10,  15,  23,  36,  ?	57	The differences are Fibonacci numbers: each difference is the sum of the previous two.	0	0
+0	Harder	10,  12,  2,  12,  14,  0,  14,  16,  −2,  ?	16	Three sequences take turns: every third term goes +2, +2 and −2.	0	0
+0	Harder	28,  52,  124,  172,  292,  364,  ?	532	Squares of the primes from 5, +3.	0	0
+0	Harder	6,  12,  36,  32,  38,  114,  110,  116,  ?	348	A cycle of three steps: +6, × 3, −4.	0	0
+0	Harder	−7,  −4,  −10,  2,  −22,  26,  −70,  ?	122	The differences multiply by −2 each time (starting +3).	0	0
+0	Harder	2,  6,  16,  42,  110,  288,  754,  ?	1974	Each term is three times the previous minus the one before it.	0	0
+0	Harder	5,  −1,  10,  6,  19,  17,  32,  ?	32	Each term is the next square minus the previous term: 2² − 5, then 3² − that, ...	0	0
+0	Harder	51,  123,  171,  291,  363,  531,  ?	843	Squares of the primes from 7, +2.	0	0
+0	Harder	−3,  −2,  2,  20,  116,  716,  ?	5036	Factorials 1!, 2!, 3!, ... −4.	0	0
+0	Harder	4,  2,  1,  4,  5,  8,  6,  16,  11,  ?	32	Interleaved: odd places add the two before them (Fibonacci-style), even places double.	0	0
+0	Harder	27,  30,  35,  43,  56,  77,  111,  ?	166	The differences are Fibonacci numbers: each difference is the sum of the previous two.	0	0
+0	Harder	14,  22,  49,  113,  238,  454,  ?	797	The differences are the cubes 8, 27, ...	0	0
+0	Harder	26,  24,  28,  20,  36,  4,  68,  ?	-60	The differences multiply by −2 each time (starting −2).	0	0
+0	Harder	7,  8,  18,  1,  5,  20,  −5,  2,  22,  ?	-11	Three sequences take turns: every third term goes −6, −3 and +2.	0	0
+0	Harder	13,  16,  22,  26,  38,  62,  ?	74	Each term is the previous plus the product of its digits (ignoring zeros).	0	0
+0	Harder	3,  4,  5,  6,  7,  8,  ?	9	Term n is twice the previous minus n (n = 2, 3, 4, ...).	0	0
+0	Harder	1,  5,  14,  37,  97,  254,  665,  ?	1741	Each term is three times the previous minus the one before it.	0	0
+0	Harder	8,  14,  23,  38,  65,  116,  215,  ?	410	The differences grow by 3, 6, 12, ...: the second differences double.	0	0
+0	Harder	8,  35,  99,  224,  440,  783,  ?	1295	The differences are the cubes 27, 64, ...	0	0
+0	Harder	3,  6,  15,  39,  102,  267,  699,  ?	1830	Each term is three times the previous minus the one before it.	0	0
+0	Harder	23,  47,  119,  167,  287,  359,  ?	527	Squares of the primes from 5, −2.	0	0
+0	Harder	4,  12,  13,  23,  26,  38,  43,  ?	57	Each term is the next square minus the previous term: 4² − 4, then 5² − that, ...	0	0
+0	Harder	2,  5,  2,  10,  4,  20,  6,  40,  10,  ?	80	Interleaved: odd places add the two before them (Fibonacci-style), even places double.	0	0
+0	Harder	−2,  2,  11,  27,  52,  88,  ?	137	Running totals of the squares 1, 4, 9, 16, ... −3.	0	0
+0	Harder	14,  11,  26,  9,  14,  23,  4,  17,  20,  ?	-1	Three sequences take turns: every third term goes −5, +3 and −3.	0	0
+0	Harder	12,  10,  14,  6,  22,  −10,  54,  ?	-74	The differences multiply by −2 each time (starting −2).	0	0
+0	Harder	6,  10,  15,  21,  28,  36,  45,  ?	55	Each term is the next square minus the previous term: 4² − 6, then 5² − that, ...	0	0
+0	Harder	2,  6,  15,  31,  56,  92,  ?	141	Running totals of the squares 1, 4, 9, 16, ... +1.	0	0
+0	Harder	14,  17,  11,  23,  −1,  47,  −49,  ?	143	The differences multiply by −2 each time (starting +3).	0	0
+0	Harder	6,  9,  14,  23,  40,  73,  138,  ?	267	The differences grow by 2, 4, 8, ...: the second differences double.	0	0
+0	Harder	12,  13,  21,  48,  112,  237,  ?	453	The differences are the cubes 1, 8, ...	0	0
+0	Harder	11,  19,  30,  43,  60,  77,  ?	98	A square plus a prime: 3² + 2, 4² + 3, 5² + 5, ...	0	0
+0	Harder	2,  4,  12,  10,  12,  36,  34,  36,  ?	108	A cycle of three steps: +2, × 3, −2.	0	0
+0	Harder	2,  4,  10,  26,  68,  178,  466,  ?	1220	Each term is three times the previous minus the one before it.	0	0
+0	Harder	14,  22,  10,  23,  25,  5,  32,  28,  0,  ?	41	Three sequences take turns: every third term goes +9, +3 and −5.	0	0
+0	Harder	22,  23,  25,  28,  33,  41,  54,  ?	75	The differences are Fibonacci numbers: each difference is the sum of the previous two.	0	0
+0	Harder	3,  7,  18,  47,  123,  322,  843,  ?	2207	Each term is three times the previous minus the one before it.	0	0
+0	Harder	23,  2,  26,  19,  7,  24,  15,  12,  22,  ?	11	Three sequences take turns: every third term goes −4, +5 and −2.	0	0
+0	Harder	7,  11,  33,  28,  32,  96,  91,  95,  ?	285	A cycle of three steps: +4, × 3, −5.	0	0
+0	Harder	27,  51,  123,  171,  291,  363,  ?	531	Squares of the primes from 5, +2.	0	0
+0	Harder	49,  85,  125,  135,  150,  155,  ?	180	Each term is the previous plus the product of its digits (ignoring zeros).	0	0
+0	Harder	20,  23,  17,  29,  5,  53,  −43,  ?	149	The differences multiply by −2 each time (starting +3).	0	0
+0	Harder	−4,  −3,  1,  19,  115,  715,  ?	5035	Factorials 1!, 2!, 3!, ... −5.	0	0
+0	Harder	15,  35,  77,  143,  221,  323,  ?	437	Products of neighbouring primes: 3 × 5, 5 × 7, ...	0	0
+0	Harder	2,  1,  5,  2,  7,  4,  12,  8,  19,  ?	16	Interleaved: odd places add the two before them (Fibonacci-style), even places double.	0	0
+0	Harder	8,  24,  48,  120,  168,  288,  ?	360	Squares of the primes from 3, −1.	0	0
+0	Harder	2,  29,  93,  218,  434,  777,  ?	1289	The differences are the cubes 27, 64, ...	0	0
+0	Harder	26,  3,  22,  24,  7,  29,  22,  11,  36,  ?	20	Three sequences take turns: every third term goes −2, +4 and +7.	0	0
+0	Harder	27,  26,  28,  24,  32,  16,  48,  ?	-16	The differences multiply by −2 each time (starting −1).	0	0
+0	Harder	3,  4,  9,  23,  60,  157,  411,  ?	1076	Each term is three times the previous minus the one before it.	0	0
+0	Harder	11,  13,  16,  21,  29,  42,  63,  ?	97	The differences are Fibonacci numbers: each difference is the sum of the previous two.	0	0
+0	Harder	14,  15,  18,  25,  40,  71,  134,  ?	261	The differences grow by 2, 4, 8, ...: the second differences double.	0	0
+0	Harder	9,  12,  24,  19,  22,  44,  39,  42,  ?	84	A cycle of three steps: +3, × 2, −5.	0	0
+0	Harder	21,  20,  22,  18,  26,  10,  42,  ?	-22	The differences multiply by −2 each time (starting −1).	0	0
+0	Harder	19,  23,  30,  43,  68,  117,  214,  ?	407	The differences grow by 3, 6, 12, ...: the second differences double.	0	0
+0	Harder	17,  44,  108,  233,  449,  792,  ?	1304	The differences are the cubes 27, 64, ...	0	0
+0	Harder	8,  10,  30,  24,  26,  78,  72,  74,  ?	222	A cycle of three steps: +2, × 3, −6.	0	0
+0	Harder	3,  6,  10,  15,  21,  28,  36,  ?	45	Each term is the next square minus the previous term: 3² − 3, then 4² − that, ...	0	0
+0	Harder	2,  16,  11,  7,  15,  16,  12,  14,  21,  ?	17	Three sequences take turns: every third term goes +5, −1 and +5.	0	0
+0	Harder	2,  7,  19,  50,  131,  343,  898,  ?	2351	Each term is three times the previous minus the one before it.	0	0
+0	Harder	26,  38,  62,  74,  102,  104,  ?	108	Each term is the previous plus the product of its digits (ignoring zeros).	0	0
+0	Harder	3,  8,  16,  14,  19,  38,  36,  41,  ?	82	A cycle of three steps: +5, × 2, −2.	0	0
+0	Harder	36,  54,  74,  102,  104,  108,  ?	116	Each term is the previous plus the product of its digits (ignoring zeros).	0	0
+0	Harder	2,  5,  6,  10,  8,  20,  14,  40,  22,  ?	80	Interleaved: odd places add the two before them (Fibonacci-style), even places double.	0	0
+0	Harder	1,  6,  17,  45,  118,  309,  809,  ?	2118	Each term is three times the previous minus the one before it.	0	0
+0	Harder	22,  19,  25,  13,  37,  −11,  85,  ?	-107	The differences multiply by −2 each time (starting −3).	0	0
+0	Harder	7,  34,  98,  223,  439,  782,  ?	1294	The differences are the cubes 27, 64, ...	0	0
+0	Harder	17,  21,  28,  41,  66,  115,  212,  ?	405	The differences grow by 3, 6, 12, ...: the second differences double.	0	0
+0	Harder	6,  14,  31,  66,  137,  280,  ?	567	Term n is twice the previous plus n (n = 2, 3, 4, ...).	0	0
+0	Harder	5,  11,  14,  22,  27,  37,  44,  ?	56	Each term is the next square minus the previous term: 4² − 5, then 5² − that, ...	0	0
+0	Harder	20,  47,  111,  236,  452,  795,  ?	1307	The differences are the cubes 27, 64, ...	0	0
+0	Harder	3,  5,  10,  21,  44,  91,  186,  ?	377	The differences grow by 3, 6, 12, ...: the second differences double.	0	0
+0	Harder	27,  29,  32,  37,  45,  58,  79,  ?	113	The differences are Fibonacci numbers: each difference is the sum of the previous two.	0	0
+0	Harder	9,  15,  45,  43,  49,  147,  145,  151,  ?	453	A cycle of three steps: +6, × 3, −2.	0	0
+0	Harder	18,  2,  17,  20,  0,  15,  22,  −2,  13,  ?	24	Three sequences take turns: every third term goes +2, −2 and −2.	0	0
+0	Harder	3,  8,  15,  26,  39,  56,  75,  ?	98	Running totals of the primes from 3.	0	0
+0	Harder	6,  22,  46,  118,  166,  286,  ?	358	Squares of the primes from 3, −3.	0	0
+0	Harder	44,  60,  66,  102,  104,  108,  ?	116	Each term is the previous plus the product of its digits (ignoring zeros).	0	0
+0	Harder	3,  5,  4,  10,  7,  20,  11,  40,  18,  ?	80	Interleaved: odd places add the two before them (Fibonacci-style), even places double.	0	0
+0	Harder	14,  20,  29,  44,  71,  122,  221,  ?	416	The differences grow by 3, 6, 12, ...: the second differences double.	0	0
+0	Harder	13,  5,  8,  9,  11,  15,  5,  17,  22,  ?	1	Three sequences take turns: every third term goes −4, +6 and +7.	0	0
+0	Harder	21,  45,  117,  165,  285,  357,  ?	525	Squares of the primes from 5, −4.	0	0
+0	Harder	1,  5,  14,  30,  55,  91,  ?	140	Running totals of the squares 1, 4, 9, 16, ....	0	0
+0	Harder	4,  5,  9,  27,  123,  723,  ?	5043	Factorials 1!, 2!, 3!, ... +3.	0	0
+0	Harder	19,  21,  24,  29,  37,  50,  71,  ?	105	The differences are Fibonacci numbers: each difference is the sum of the previous two.	0	0
+0	Harder	14,  15,  23,  50,  114,  239,  ?	455	The differences are the cubes 1, 8, ...	0	0
+0	Harder	1,  2,  1,  4,  2,  8,  3,  16,  5,  ?	32	Interleaved: odd places add the two before them (Fibonacci-style), even places double.	0	0
+0	Harder	9,  12,  36,  30,  33,  99,  93,  96,  ?	288	A cycle of three steps: +3, × 3, −6.	0	0
+0	Harder	15,  17,  20,  25,  34,  51,  84,  ?	149	The differences grow by 1, 2, 4, ...: the second differences double.	0	0
+0	Harder	29,  30,  31,  33,  36,  41,  49,  ?	62	The differences are Fibonacci numbers: each difference is the sum of the previous two.	0	0
+0	Harder	12,  25,  15,  18,  24,  11,  24,  23,  7,  ?	30	Three sequences take turns: every third term goes +6, −1 and −4.	0	0
+0	Harder	5,  4,  2,  8,  7,  16,  9,  32,  16,  ?	64	Interleaved: odd places add the two before them (Fibonacci-style), even places double.	0	0
+0	Harder	12,  11,  13,  9,  17,  1,  33,  ?	-31	The differences multiply by −2 each time (starting −1).	0	0
+0	Harder	−1,  0,  4,  22,  118,  718,  ?	5038	Factorials 1!, 2!, 3!, ... −2.	0	0
+0	Harder	1,  4,  11,  26,  57,  120,  ?	247	Term n is twice the previous plus n (n = 2, 3, 4, ...).	0	0
+0	Harder	4,  9,  25,  49,  121,  169,  ?	289	Squares of the primes from 2.	0	0
+0	Harder	5,  1,  4,  2,  9,  4,  13,  8,  22,  ?	16	Interleaved: odd places add the two before them (Fibonacci-style), even places double.	0	0
+0	Harder	22,  26,  38,  62,  74,  102,  ?	104	Each term is the previous plus the product of its digits (ignoring zeros).	0	0
+0	Harder	10,  37,  101,  226,  442,  785,  ?	1297	The differences are the cubes 27, 64, ...	0	0
+0	Harder	14,  17,  22,  30,  43,  64,  98,  ?	153	The differences are Fibonacci numbers: each difference is the sum of the previous two.	0	0
+0	Harder	7,  11,  22,  17,  21,  42,  37,  41,  ?	82	A cycle of three steps: +4, × 2, −5.	0	0
+0	Harder	2,  7,  9,  16,  20,  29,  35,  ?	46	Each term is the next square minus the previous term: 3² − 2, then 4² − that, ...	0	0
+0	Harder	12,  18,  20,  9,  27,  19,  6,  36,  18,  ?	3	Three sequences take turns: every third term goes −3, +9 and −1.	0	0
+0	Harder	9,  12,  6,  18,  −6,  42,  −54,  ?	138	The differences multiply by −2 each time (starting +3).	0	0
+0	Harder	15,  23,  50,  114,  239,  455,  ?	798	The differences are the cubes 8, 27, ...	0	0
+0	Harder	8,  14,  22,  34,  54,  90,  158,  ?	290	The differences grow by 2, 4, 8, ...: the second differences double.	0	0
+0	Harder	5,  11,  22,  15,  21,  42,  35,  41,  ?	82	A cycle of three steps: +6, × 2, −7.	0	0
+0	Harder	4,  5,  3,  10,  7,  20,  10,  40,  17,  ?	80	Interleaved: odd places add the two before them (Fibonacci-style), even places double.	0	0
+0	Harder	22,  46,  118,  166,  286,  358,  ?	526	Squares of the primes from 5, −3.	0	0
+0	Harder	4,  5,  1,  10,  5,  20,  6,  40,  11,  ?	80	Interleaved: odd places add the two before them (Fibonacci-style), even places double.	0	0
+0	Harder	2,  6,  12,  10,  14,  28,  26,  30,  ?	60	A cycle of three steps: +4, × 2, −2.	0	0
+0	Harder	4,  9,  23,  60,  157,  411,  1076,  ?	2817	Each term is three times the previous minus the one before it.	0	0
+0	Harder	3,  4,  8,  26,  122,  722,  ?	5042	Factorials 1!, 2!, 3!, ... +2.	0	0
+0	Harder	11,  16,  24,  38,  64,  114,  212,  ?	406	The differences grow by 3, 6, 12, ...: the second differences double.	0	0
+0	Harder	12,  39,  103,  228,  444,  787,  ?	1299	The differences are the cubes 27, 64, ...	0	0
+0	Harder	16,  13,  19,  7,  31,  −17,  79,  ?	-113	The differences multiply by −2 each time (starting −3).	0	0
+0	Harder	46,  118,  166,  286,  358,  526,  ?	838	Squares of the primes from 7, −3.	0	0
+0	Harder	29,  12,  16,  35,  8,  18,  41,  4,  20,  ?	47	Three sequences take turns: every third term goes +6, −4 and +2.	0	0
+0	Harder	9,  12,  24,  23,  26,  52,  51,  54,  ?	108	A cycle of three steps: +3, × 2, −1.	0	0
+0	Harder	35,  77,  143,  221,  323,  437,  ?	667	Products of neighbouring primes: 5 × 7, 7 × 11, ...	0	0
+0	Harder	11,  12,  20,  47,  111,  236,  ?	452	The differences are the cubes 1, 8, ...	0	0
+0	Harder	4,  6,  9,  14,  23,  40,  ?	73	Term n is twice the previous minus n (n = 2, 3, 4, ...).	0	0
+0	Harder	3,  7,  16,  32,  57,  93,  ?	142	Running totals of the squares 1, 4, 9, 16, ... +2.	0	0
+0	Harder	5,  19,  24,  8,  17,  21,  11,  15,  18,  ?	14	Three sequences take turns: every third term goes +3, −2 and −3.	0	0
+0	Harder	4,  2,  3,  4,  7,  8,  10,  16,  17,  ?	32	Interleaved: odd places add the two before them (Fibonacci-style), even places double.	0	0
+0	Harder	25,  49,  121,  169,  289,  361,  ?	529	Squares of the primes from 5.	0	0
+0	Harder	14,  15,  16,  18,  21,  26,  34,  ?	47	The differences are Fibonacci numbers: each difference is the sum of the previous two.	0	0
+0	Harder	5,  8,  13,  22,  39,  72,  ?	137	Term n is twice the previous minus n (n = 2, 3, 4, ...).	0	0
+0	Harder	12,  28,  52,  124,  172,  292,  ?	364	Squares of the primes from 3, +3.	0	0
+0	Harder	−4,  −3,  −5,  −1,  −9,  7,  −25,  ?	39	The differences multiply by −2 each time (starting +1).	0	0
+0	Harder	15,  17,  22,  33,  56,  103,  198,  ?	389	The differences grow by 3, 6, 12, ...: the second differences double.	0	0
+0	Harder	4,  18,  3,  −2,  27,  6,  −8,  36,  9,  ?	-14	Three sequences take turns: every third term goes −6, +9 and +3.	0	0
+0	Harder	18,  19,  21,  24,  29,  37,  50,  ?	71	The differences are Fibonacci numbers: each difference is the sum of the previous two.	0	0
+0	Harder	28,  44,  60,  66,  102,  104,  ?	108	Each term is the previous plus the product of its digits (ignoring zeros).	0	0
+0	Harder	4,  5,  15,  10,  11,  33,  28,  29,  ?	87	A cycle of three steps: +1, × 3, −5.	0	0
+0	Harder	4,  5,  15,  9,  10,  30,  24,  25,  ?	75	A cycle of three steps: +1, × 3, −6.	0	0
+0	Harder	9,  13,  19,  29,  47,  81,  147,  ?	277	The differences grow by 2, 4, 8, ...: the second differences double.	0	0
+0	Harder	2,  3,  4,  6,  9,  14,  22,  ?	35	The differences are Fibonacci numbers: each difference is the sum of the previous two.	0	0
+0	Harder	1,  4,  3,  8,  4,  16,  7,  32,  11,  ?	64	Interleaved: odd places add the two before them (Fibonacci-style), even places double.	0	0
+0	Harder	24,  48,  120,  168,  288,  360,  ?	528	Squares of the primes from 5, −1.	0	0
+0	Harder	30,  1,  4,  34,  −2,  7,  38,  −5,  10,  ?	42	Three sequences take turns: every third term goes +4, −3 and +3.	0	0
+0	Harder	12,  9,  15,  3,  27,  −21,  75,  ?	-117	The differences multiply by −2 each time (starting −3).	0	0
+0	Harder	17,  24,  32,  38,  62,  74,  ?	102	Each term is the previous plus the product of its digits (ignoring zeros).	0	0
+0	Harder	20,  22,  18,  26,  10,  42,  −22,  ?	106	The differences multiply by −2 each time (starting +2).	0	0
+0	Harder	18,  45,  109,  234,  450,  793,  ?	1305	The differences are the cubes 27, 64, ...	0	0
+0	Harder	15,  19,  26,  39,  64,  113,  210,  ?	403	The differences grow by 3, 6, 12, ...: the second differences double.	0	0
+0	Harder	15,  18,  23,  31,  44,  65,  99,  ?	154	The differences are Fibonacci numbers: each difference is the sum of the previous two.	0	0
+0	Harder	2,  7,  21,  17,  22,  66,  62,  67,  ?	201	A cycle of three steps: +5, × 3, −4.	0	0
+0	Harder	7,  13,  29,  5,  10,  36,  3,  7,  43,  ?	1	Three sequences take turns: every third term goes −2, −3 and +7.	0	0
+0	Harder	9,  0,  16,  9,  27,  22,  42,  ?	39	Each term is the next square minus the previous term: 3² − 9, then 4² − that, ...	0	0
+0	Harder	−7,  −5,  −9,  −1,  −17,  15,  −49,  ?	79	The differences multiply by −2 each time (starting +2).	0	0
+0	Harder	9,  27,  11,  16,  22,  20,  23,  17,  29,  ?	30	Three sequences take turns: every third term goes +7, −5 and +9.	0	0
+0	Harder	4,  9,  27,  26,  31,  93,  92,  97,  ?	291	A cycle of three steps: +5, × 3, −1.	0	0
+0	Harder	14,  15,  17,  20,  25,  33,  46,  ?	67	The differences are Fibonacci numbers: each difference is the sum of the previous two.	0	0
+0	Harder	11,  27,  51,  123,  171,  291,  ?	363	Squares of the primes from 3, +2.	0	0
+0	Harder	15,  1,  2,  19,  7,  −4,  23,  13,  −10,  ?	27	Three sequences take turns: every third term goes +4, +6 and −6.	0	0
+0	Harder	10,  16,  23,  32,  45,  66,  103,  ?	172	The differences grow by 1, 2, 4, ...: the second differences double.	0	0
+0	Harder	29,  47,  75,  110,  111,  112,  ?	114	Each term is the previous plus the product of its digits (ignoring zeros).	0	0
+0	Harder	11,  14,  19,  27,  40,  61,  95,  ?	150	The differences are Fibonacci numbers: each difference is the sum of the previous two.	0	0
+0	Harder	6,  11,  33,  28,  33,  99,  94,  99,  ?	297	A cycle of three steps: +5, × 3, −5.	0	0
+0	Harder	3,  7,  14,  13,  17,  34,  33,  37,  ?	74	A cycle of three steps: +4, × 2, −1.	0	0
+0	Harder	5,  8,  24,  11,  10,  27,  17,  12,  30,  ?	23	Three sequences take turns: every third term goes +6, +2 and +3.	0	0
+0	Harder	3,  5,  1,  10,  4,  20,  5,  40,  9,  ?	80	Interleaved: odd places add the two before them (Fibonacci-style), even places double.	0	0
+0	Harder	4,  10,  18,  30,  50,  86,  154,  ?	286	The differences grow by 2, 4, 8, ...: the second differences double.	0	0
+0	Harder	30,  27,  33,  21,  45,  −3,  93,  ?	-99	The differences multiply by −2 each time (starting −3).	0	0
+0	Harder	6,  33,  97,  222,  438,  781,  ?	1293	The differences are the cubes 27, 64, ...	0	0
+0	Harder	30,  21,  4,  33,  29,  9,  36,  37,  14,  ?	39	Three sequences take turns: every third term goes +3, +8 and +5.	0	0
+0	Harder	16,  18,  21,  26,  34,  47,  68,  ?	102	The differences are Fibonacci numbers: each difference is the sum of the previous two.	0	0
+0	Harder	12,  14,  18,  26,  38,  62,  ?	74	Each term is the previous plus the product of its digits (ignoring zeros).	0	0
+0	Harder	6,  11,  27,  51,  123,  171,  ?	291	Squares of the primes from 2, +2.	0	0
+0	Harder	−2,  0,  −4,  4,  −12,  20,  −44,  ?	84	The differences multiply by −2 each time (starting +2).	0	0
+0	Harder	18,  23,  29,  37,  49,  69,  105,  ?	173	The differences grow by 1, 2, 4, ...: the second differences double.	0	0
+0	Harder	3,  7,  21,  17,  21,  63,  59,  63,  ?	189	A cycle of three steps: +4, × 3, −4.	0	0
+0	Harder	18,  19,  22,  29,  44,  75,  138,  ?	265	The differences grow by 2, 4, 8, ...: the second differences double.	0	0
+0	Harder	2,  6,  15,  34,  73,  152,  ?	311	Term n is twice the previous plus n (n = 2, 3, 4, ...).	0	0
+0	Harder	1,  15,  10,  26,  23,  41,  40,  ?	60	Each term is the next square minus the previous term: 4² − 1, then 5² − that, ...	0	0
+0	Harder	9,  25,  14,  13,  32,  10,  17,  39,  6,  ?	21	Three sequences take turns: every third term goes +4, +7 and −4.	0	0
+0	Harder	4,  3,  5,  6,  9,  12,  14,  24,  23,  ?	48	Interleaved: odd places add the two before them (Fibonacci-style), even places double.	0	0
+0	Harder	6,  10,  30,  26,  30,  90,  86,  90,  ?	270	A cycle of three steps: +4, × 3, −4.	0	0
+0	Harder	0,  1,  5,  23,  119,  719,  ?	5039	Factorials 1!, 2!, 3!, ... −1.	0	0
+0	Harder	16,  24,  51,  115,  240,  456,  ?	799	The differences are the cubes 8, 27, ...	0	0
+0	Harder	9,  10,  18,  45,  109,  234,  ?	450	The differences are the cubes 1, 8, ...	0	0
+0	Harder	18,  1,  6,  20,  5,  2,  22,  9,  −2,  ?	24	Three sequences take turns: every third term goes +2, +4 and −4.	0	0
+0	Harder	1,  3,  8,  19,  42,  89,  184,  ?	375	The differences grow by 3, 6, 12, ...: the second differences double.	0	0
+0	Harder	1,  0,  −3,  −10,  −25,  −56,  ?	-119	Term n is twice the previous minus n (n = 2, 3, 4, ...).	0	0
+0	Harder	14,  18,  26,  38,  62,  74,  ?	102	Each term is the previous plus the product of its digits (ignoring zeros).	0	0
+0	Harder	4,  5,  11,  28,  73,  191,  500,  ?	1309	Each term is three times the previous minus the one before it.	0	0
+0	Harder	2,  20,  14,  −1,  24,  22,  −4,  28,  30,  ?	-7	Three sequences take turns: every third term goes −3, +4 and +8.	0	0
+0	Harder	3,  6,  18,  13,  16,  48,  43,  46,  ?	138	A cycle of three steps: +3, × 3, −5.	0	0
+0	Harder	−8,  −9,  −7,  −11,  −3,  −19,  13,  ?	-51	The differences multiply by −2 each time (starting −1).	0	0
+0	Harder	19,  24,  30,  38,  50,  70,  106,  ?	174	The differences grow by 1, 2, 4, ...: the second differences double.	0	0
+0	Harder	3,  11,  38,  102,  227,  443,  ?	786	The differences are the cubes 8, 27, ...	0	0
+0	Harder	6,  10,  20,  18,  22,  44,  42,  46,  ?	92	A cycle of three steps: +4, × 2, −2.	0	0
+0	Harder	5,  10,  18,  32,  58,  108,  206,  ?	400	The differences grow by 3, 6, 12, ...: the second differences double.	0	0
+0	Harder	7,  8,  6,  10,  2,  18,  −14,  ?	50	The differences multiply by −2 each time (starting +1).	0	0
+0	Harder	16,  17,  19,  22,  27,  35,  48,  ?	69	The differences are Fibonacci numbers: each difference is the sum of the previous two.	0	0
+0	Harder	12,  15,  28,  16,  19,  24,  20,  23,  20,  ?	24	Three sequences take turns: every third term goes +4, +4 and −4.	0	0
+0	Harder	39,  66,  102,  104,  108,  116,  ?	122	Each term is the previous plus the product of its digits (ignoring zeros).	0	0

@@ -24,7 +24,7 @@ private class Expression(val text: String, val value: Double, val decimal: Boole
                 m /= 10
                 ++e
             }
-            return "$text ≈ " + m.asDynamic().toFixed(3) + " × 10" + exponent(e)
+            return "$text ≈ " + fixedThree(m) + " × 10" + exponent(e)
         }
         if (value == floor(value)) {
             val whole = value.toInt().toString().reversed().chunked(3).joinToString(",").reversed()
@@ -38,7 +38,7 @@ private class Expression(val text: String, val value: Double, val decimal: Boole
         val binary = value * 2.0.pow(places + 1)
         val short = if (binary == floor(binary) && scaled - floor(scaled) == 0.5)
             round(scaled) / scale
-        else (value.asDynamic().toPrecision(4) as String).toDouble()
+        else fourFigures(value)
         val sign = if (abs(short - value) <= value * 1e-14) "=" else "≈"
         return "$text $sign $short"
     }

@@ -26,7 +26,7 @@ endif()
 set(compiler "${Java_JAVA_EXECUTABLE}" "-Dkotlin.home=${KOTLIN_HOME}" -cp "${KOTLIN_HOME}/lib/*"
     org.jetbrains.kotlin.cli.js.K2JSCompiler -libraries "${stdlib}")
 
-file(GLOB sources CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/src/*.kt")
+file(GLOB sources CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/src/*.kt" "${CMAKE_CURRENT_SOURCE_DIR}/js/*.kt")
 set(out "${CMAKE_CURRENT_BINARY_DIR}")
 set(module "${out}/js/Practice.mjs")
 add_custom_command(OUTPUT "${module}"

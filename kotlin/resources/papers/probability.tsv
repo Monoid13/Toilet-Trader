@@ -1,0 +1,314 @@
+1	Exact · Games	You and a friend take turns rolling a fair 2-sided die; the first to roll a 2 wins. You go first. Chance you win?	66.6666666666667%	p = s / (1 − (1 − s)²) with s = 1/2, which is 2/3 = 66.7%	0.1	1
+2	Estimate · Cards	Deal 4 cards from a shuffled deck. Estimate the chance of at least one ace.	28.1263274540585%	1 − C(48,4)/C(52,4) = 28.1%. Roughly 1 − (12/13)^4.	5.62527	11.2505
+2	Estimate · Birthdays	Draw with replacement from 365 equally likely items. Estimate the expected number of draws until one repeats.	24.6165858945989	About √(πn/2) + 2/3 = 24.6. Exact: 24.62	2.46166	6.15415
+2	Estimate · Expectation	Roll a fair 6-sided die 6 times. Estimate the expected number of different faces seen.	3.99061213991769	Each face is missed with chance (1 − 1/n)^rolls ≈ e^(−rolls/n): 6 × (1 − that) = 4	0.399061	0.997653
+1	Exact · Dice	Roll two fair dice. Expected value of the higher face minus the lower face?	1.94444444444444	Add it up over the 36 outcomes: 70/36 = 1.944	0.01	0.0583333
+1	Exact · Games	You are paid the face of a fair 6-sided die, and may reroll once (keeping the second roll). Fair value of the game?	4.25	Reroll when the first roll is below 3.5, the value of a fresh roll. Value = 4.25	0.01	0.1275
+2	Estimate · Games	You are paid the face of a fair 10-sided die and may reroll up to 3 times, keeping the last roll. Estimate the fair value of the game.	7.915	Work back from the last roll: keep a roll only when it beats the value of rolling on. Value = 7.92	0.7915	1.97875
+1	Exact · Dice	Roll three fair dice. Chance the total is exactly 6?	4.62962962962963%	10 of the 216 outcomes give 6: 10/216 = 4.6%	0.1	1
+1	Exact · Cards	Deal 2 cards from a shuffled deck. Chance both are hearts?	5.88235294117647%	C(13,2) / C(52,2) = 5.9%	0.1	1
+1	Exact · Expectation	Turn over the cards of a shuffled deck one at a time. Expected position of the first ace?	10.6	The 4 aces split the 48 other cards into 5 equal gaps on average: 1 + 48/5 = 53/5 = 10.6	0.0212	0.318
+2	Estimate · Coins	Flip a fair coin 50 times. Estimate the chance of a run of at least 3 heads in a row.	98.2745383689053%	Track the current run length step by step: 98.3%. Rough guide: about n/2^(k+1) runs start in n flips.	19.6549	39.3098
+1	Exact · Coins	A coin lands heads with probability 0.3. Expected number of flips until the first head?	3.33333333333333	A geometric wait: 1/p = 3.333	0.01	0.1
+1	Exact · Expectation	Roll 2 fair dice. Variance of the total?	5.83333333333333	One die has variance 35/12; independent variances add: 2 × 35/12 = 5.833	0.0116667	0.175
+2	Estimate · Coins	Flip a fair coin 10 times. Estimate the chance of exactly 5 heads.	24.609375%	About √(2/(πn)) = 0.8/√n: 25.2%. Exact: 24.6%	5	10
+2	Estimate · Cards	Deal 2 cards from a shuffled deck. Estimate the chance they are all different ranks.	94.1176470588235%	C(13,2) × 4^2 / C(52,2) = 94.1%	18.8235	37.6471
+1	Exact · Expectation	You win $f², where f is the face of a fair 8-sided die. Fair value of the game?	25.5	E[f²] = (1² + ... + s²)/s = (s + 1)(2s + 1)/6 = 25.5	0.051	0.765
+2	Estimate · Coins	Flip a fair coin 100 times. Estimate the chance of at least 55 heads.	18.4100808663348%	Mean 50, sd 5. z = (55 − 0.5 − 50)/5 = 0.9, so about 18.4%. Exact: 18.4%. Remember 1 sd → 16%, 2 sd → 2.3%.	5	10
+1	Exact · Expectation	Roll a fair 6-sided die until you roll two 6s in a row. Expected number of rolls?	42	E = n + n² for a 1/n event twice running: 42	0.084	1.26
+2	Estimate · Matching	6 people throw their hats in a pile and each takes one at random. Estimate the chance nobody gets their own hat.	36.8055555555556%	1 − 1 + 1/2! − 1/3! + ... → 1/e ≈ 36.8%. For 6 people: 36.8%	7.36111	14.7222
+1	Exact · Coins	Expected number of fair coin tosses until HH first appears?	6	Add 2^k for every k where the first k letters equal the last k: 6	0.012	0.18
+2	Estimate · Dice	Roll a fair die 12 times. Estimate the chance of at least one six.	88.7843345215385%	1 − (5/6)^12 = 88.8%. Handy: (5/6)^4 ≈ 0.48, (5/6)^6 ≈ 1/3.	17.7569	35.5137
+2	Estimate · Expectation	Estimate the expected number of rolls of a fair 12-sided die until every face has appeared.	37.2385281385281	Coupon collector: n(1 + 1/2 + ... + 1/n) ≈ n(ln n + 0.58) = 37.2	3.72385	9.30963
+1	Exact · Dice	Roll two fair dice. Given the total is at least 10, chance it is a double?	33.3333333333333%	6 outcomes total 10 or more, and 2 of them are doubles: 2/6 = 33.3%	0.1	1
+2	Estimate · Expectation	Roll a fair 6-sided die 12 times. Estimate the expected number of different faces seen.	5.32706007129231	Each face is missed with chance (1 − 1/n)^rolls ≈ e^(−rolls/n): 6 × (1 − that) = 5.3	0.532706	1.33177
+2	Estimate · Bayes	One of 10 coins is double-headed; the rest are fair. You pick one at random and flip it 6 times: all heads. Estimate the chance it is the double-headed coin.	87.6712328767123%	Odds 1 : 9 before, times 2^6 = 64 for the evidence: 64 / (64 + 9) = 87.7%	17.5342	35.0685
+2	Estimate · Cards	Deal 7 cards from a shuffled deck. Estimate the chance of at least one ace.	44.9644473173885%	1 − C(48,7)/C(52,7) = 45%. Roughly 1 − (12/13)^7.	8.99289	17.9858
+2	Estimate · Cards	Deal 6 cards from a shuffled deck. Estimate the chance they are all different ranks.	34.5247886388598%	C(13,6) × 4^6 / C(52,6) = 34.5%	6.90496	13.8099
+1	Exact · Coins	A coin lands heads with probability 0.3. Expected number of flips until you have seen both faces?	3.76190476190476	After the first flip, wait for the other face: 1 + p ÷ q + q ÷ p = 3.762	0.01	0.112857
+2	Estimate · Dice	Roll a pair of fair dice 4 times. Estimate the chance of at least one double.	51.7746913580247%	A double comes up with chance 6/36 = 1/6 each time: 1 − (5/6)^4 = 51.8%.	10.3549	20.7099
+1	Exact · Dice	Roll three fair dice. Chance the total is exactly 15?	4.62962962962963%	10 of the 216 outcomes give 15: 10/216 = 4.6%	0.1	1
+1	Exact · Dice	Roll two fair dice. Chance the total is exactly 11?	5.55555555555556%	2 of the 36 outcomes give 11: 2/36 = 5.6%	0.1	1
+2	Estimate · Bayes	A condition affects 1% of people. A test catches 95% of cases and flags 10% of healthy people. You test positive: estimate the chance you have it.	8.75576036866359%	Think of 1,000 people: 9.5 true positives against 99 false ones, so 8.8%	5	10
+1	Exact · Games	You and a friend take turns rolling a fair 6-sided die; the first to roll a 6 wins. You go first. Chance you win?	54.5454545454545%	p = s / (1 − (1 − s)²) with s = 1/6, which is 6/11 = 54.5%	0.1	1
+1	Exact · Cards	Draw two cards from a shuffled deck. Chance one is red and the other black?	50.9803921568627%	Whatever the first card, 26 of the 51 left are the other colour: 26/51 = 51%	0.1	1
+2	Estimate · Coins	Flip a fair coin 10 times. Estimate the chance of a run of at least 5 heads in a row.	10.9375%	Track the current run length step by step: 10.9%. Rough guide: about n/2^(k+1) runs start in n flips.	5	10
+1	Exact · Expectation	Roll a fair 6-sided die until you get 5 or more. Expected number of rolls?	3	Each roll succeeds with chance 2/6, so on average 6/2 = 3 rolls	0.01	0.09
+1	Exact · Coins	Flip 6 fair coins. Given at least one is heads, chance all are heads?	1.58730158730159%	Of the 64 outcomes, 63 have a head and one is all heads: 1.6%	0.1	1
+2	Estimate · Coins	Flip a fair coin 16 times. Estimate the expected size of the gap between heads and tails.	3.14208984375	About √(2n/π) = 3.19. Exact: 3.14	0.314209	0.785522
+1	Exact · Expectation	Deal 24 cards from a shuffled deck. Expected number of aces?	1.84615384615385	Each card is an ace with chance 4/52, and expectations add: 24 × 4/52 = 1.846	0.01	0.0553846
+2	Estimate · Normal	Roll 36 fair dice. Estimate the chance the total is at least 141.	7.8752489710406%	Mean 126, sd √(36 × 35/12) = 10.25, so 141 is about 1.5 sd up: about 6.7%. Exact: 7.9%	5	10
+1	Exact · Urns	An urn holds 7 red and 5 blue balls. Draw two without replacement. Chance they are the same colour?	46.969696969697%	Both red or both blue: (42 + 20) / 132 = 47%	0.1	1
+2	Estimate · Approximations	Something has a 1 in 50 chance each try. Estimate the chance it happens at least once in 100 tries.	86.7380444105247%	1 − (1 − 1/50)^100 ≈ 1 − e^−2 = 86.7%	17.3476	34.6952
+1	Exact · Dice	Roll two fair dice. Given the total is at least 9, chance it is a double?	20%	10 outcomes total 9 or more, and 2 of them are doubles: 2/10 = 20%	0.1	1
+2	Estimate · Birthdays	In a room of 10 people, estimate the chance at least two share a birthday.	11.6948177711078%	1 − e^(−n²/730) is close: exact 11.7%. At 23 people it passes 50%.	5	10
+2	Estimate · Expectation	Roll 4 fair 6-sided dice. Estimate the expected value of the highest.	5.2445987654321	Roughly n/(n + 1) of the way up the range: E = Σ P(max ≥ k) = 5.24	0.52446	1.31115
+1	Exact · Urns	An urn holds 6 red and 4 blue balls. Draw two without replacement. Chance of one of each colour?	53.3333333333333%	Red then blue or blue then red: 2 × 6 × 4 / (10 × 9) = 53.3%	0.1	1
+2	Estimate · Coins	Flip a fair coin 10 times. Estimate the chance of a run of at least 3 heads in a row.	50.78125%	Track the current run length step by step: 50.8%. Rough guide: about n/2^(k+1) runs start in n flips.	10.1562	20.3125
+2	Estimate · Cards	Deal 13 cards from a shuffled deck. Estimate the chance of at least one ace.	69.6182472989196%	1 − C(48,13)/C(52,13) = 69.6%. Roughly 1 − (12/13)^13.	13.9236	27.8473
+1	Exact · Expectation	Roll a fair 10-sided die until you roll two 10s in a row. Expected number of rolls?	110	E = n + n² for a 1/n event twice running: 110	0.22	3.3
+1	Exact · Dice	Roll three fair dice. Chance the total is exactly 13?	9.72222222222222%	21 of the 216 outcomes give 13: 21/216 = 9.7%	0.1	1
+2	Estimate · Coins	Flip a fair coin 100 times. Estimate the chance of at least 62 heads.	1.04893678389258%	Mean 50, sd 5. z = (62 − 0.5 − 50)/5 = 2.3, so about 1.1%. Exact: 1%. Remember 1 sd → 16%, 2 sd → 2.3%.	5	10
+1	Exact · Expectation	Roll a fair 8-sided die until you get 7 or more. Expected number of rolls?	4	Each roll succeeds with chance 2/8, so on average 8/2 = 4 rolls	0.01	0.12
+2	Estimate · Expectation	Estimate the expected number of rolls of a fair 10-sided die until every face has appeared.	29.2896825396825	Coupon collector: n(1 + 1/2 + ... + 1/n) ≈ n(ln n + 0.58) = 29.3	2.92897	7.32242
+2	Estimate · Expectation	Roll a fair 10-sided die 10 times. Estimate the expected number of different faces seen.	6.513215599	Each face is missed with chance (1 − 1/n)^rolls ≈ e^(−rolls/n): 10 × (1 − that) = 6.5	0.651322	1.6283
+1	Exact · Cards	Draw two cards from a shuffled deck. Chance both are aces?	0.452488687782805%	4/52 × 3/51 = 1/221 = 0.5%	0.1	1
+2	Estimate · Birthdays	100 people each pick one of 365 days at random. Estimate the expected number of pairs who picked the same day.	13.5616438356164	C(100,2) = 4950 pairs, each matching with chance 1/365: 13.56	1.35616	3.39041
+1	Exact · Cards	Deal 2 cards from a shuffled deck. Chance both are red?	24.5098039215686%	C(26,2) / C(52,2) = 24.5%	0.1	1
+2	Estimate · Bayes	A condition affects 1% of people. A test catches 90% of cases and flags 5% of healthy people. You test positive: estimate the chance you have it.	15.3846153846154%	Think of 1,000 people: 9 true positives against 49.5 false ones, so 15.4%	5	10
+1	Exact · Coins	Expected number of fair coin tosses until HT first appears?	4	Add 2^k for every k where the first k letters equal the last k: 4	0.01	0.12
+1	Exact · Dice	Roll three fair dice. Chance the total is exactly 5?	2.77777777777778%	6 of the 216 outcomes give 5: 6/216 = 2.8%	0.1	1
+1	Exact · Games	You are paid the face of a fair 4-sided die, and may reroll once (keeping the second roll). Fair value of the game?	3	Reroll when the first roll is below 2.5, the value of a fresh roll. Value = 3	0.01	0.09
+2	Estimate · Coins	Flip a fair coin 100 times. Estimate the expected size of the gap between heads and tails.	7.95892373871787	About √(2n/π) = 7.98. Exact: 7.96	0.795892	1.98973
+1	Exact · Dice	Roll two fair dice. Given the total is at least 7, chance it is a double?	14.2857142857143%	21 outcomes total 7 or more, and 3 of them are doubles: 3/21 = 14.3%	0.1	1
+2	Estimate · Cards	Deal 2 cards from a shuffled deck. Estimate the chance of at least one ace.	14.9321266968326%	1 − C(48,2)/C(52,2) = 14.9%. Roughly 1 − (12/13)^2.	5	10
+1	Exact · Dice	Roll two fair dice. Chance the total is 9 or more?	27.7777777777778%	Add the ways for each total from 9 to 12: 10/36 = 27.8%	0.1	1
+2	Estimate · Birthdays	In a room of 15 people, estimate the chance at least two share a birthday.	25.2901319763686%	1 − e^(−n²/730) is close: exact 25.3%. At 23 people it passes 50%.	5.05803	10.1161
+1	Exact · Coins	A coin lands heads with probability 0.4. Expected number of flips until the first head?	2.5	A geometric wait: 1/p = 2.5	0.01	0.075
+2	Estimate · Cards	Deal 4 cards from a shuffled deck. Estimate the chance they are all different ranks.	67.6110444177671%	C(13,4) × 4^4 / C(52,4) = 67.6%	13.5222	27.0444
+1	Exact · Expectation	Roll a fair 6-sided die until you get 3 or more. Expected number of rolls?	1.5	Each roll succeeds with chance 4/6, so on average 6/4 = 1.5 rolls	0.01	0.05
+1	Exact · Expectation	Roll 3 fair dice. Variance of the total?	8.75	One die has variance 35/12; independent variances add: 3 × 35/12 = 8.75	0.0175	0.2625
+2	Estimate · Birthdays	Draw with replacement from 1000 equally likely items. Estimate the expected number of draws until one repeats.	40.3032129261781	About √(πn/2) + 2/3 = 40.3. Exact: 40.3	4.03032	10.0758
+2	Estimate · Expectation	Roll a fair 20-sided die 20 times. Estimate the expected number of different faces seen.	12.8302815518292	Each face is missed with chance (1 − 1/n)^rolls ≈ e^(−rolls/n): 20 × (1 − that) = 12.8	1.28303	3.20757
+2	Estimate · Birthdays	100 people each pick one of 1000 days at random. Estimate the expected number of pairs who picked the same day.	4.95	C(100,2) = 4950 pairs, each matching with chance 1/1000: 4.95	0.495	1.2375
+2	Estimate · Matching	52 people throw their hats in a pile and each takes one at random. Estimate the chance nobody gets their own hat.	36.7879441171442%	1 − 1 + 1/2! − 1/3! + ... → 1/e ≈ 36.8%. For 52 people: 36.8%	7.35759	14.7152
+2	Estimate · Birthdays	In a room of 30 people, estimate the chance at least two share a birthday.	70.6316242719269%	1 − e^(−n²/730) is close: exact 70.6%. At 23 people it passes 50%.	14.1263	28.2526
+2	Estimate · Approximations	Something has a 1 in 50 chance each try. Estimate the chance it happens at least once in 50 tries.	63.5830319912884%	1 − (1 − 1/50)^50 ≈ 1 − e^−1 = 63.6%	12.7166	25.4332
+1	Exact · Cards	Deal 3 cards from a shuffled deck. Chance all are red?	11.7647058823529%	C(26,3) / C(52,3) = 11.8%	0.1	1
+1	Exact · Bayes	Out of 1,000 people, 100 have a condition. A test flags 80 of them, and also flags 27 healthy people. You are flagged: chance you have it?	74.7663551401869%	Only the flagged people matter: 80 / (80 + 27) = 74.8%	0.1	1
+1	Exact · Expectation	Roll a fair 8-sided die until you get 3 or more. Expected number of rolls?	1.33333333333333	Each roll succeeds with chance 6/8, so on average 8/6 = 1.333 rolls	0.01	0.05
+1	Exact · Games	You and a friend take turns rolling a fair 4-sided die; the first to roll a 4 wins. You go first. Chance you win?	57.1428571428571%	p = s / (1 − (1 − s)²) with s = 1/4, which is 4/7 = 57.1%	0.1	1
+2	Estimate · Coins	Flip a fair coin 64 times. Estimate the expected size of the gap between heads and tails.	6.35819223986989	About √(2n/π) = 6.38. Exact: 6.36	0.635819	1.58955
+2	Estimate · Cards	Deal 3 cards from a shuffled deck. Estimate the chance they are all different ranks.	82.8235294117647%	C(13,3) × 4^3 / C(52,3) = 82.8%	16.5647	33.1294
+1	Exact · Coins	Expected number of fair coin tosses until HHT first appears?	8	Add 2^k for every k where the first k letters equal the last k: 8	0.016	0.24
+1	Exact · Dice	Roll two fair dice. Given the total is at least 8, chance it is a double?	20%	15 outcomes total 8 or more, and 3 of them are doubles: 3/15 = 20%	0.1	1
+2	Estimate · Birthdays	Draw with replacement from 52 equally likely items. Estimate the expected number of draws until one repeats.	9.71836974515171	About √(πn/2) + 2/3 = 9.7. Exact: 9.72	0.971837	2.42959
+2	Estimate · Dice	Roll a fair die 8 times. Estimate the chance of at least one six.	76.7431960638622%	1 − (5/6)^8 = 76.7%. Handy: (5/6)^4 ≈ 0.48, (5/6)^6 ≈ 1/3.	15.3486	30.6973
+1	Exact · Expectation	You win $f², where f is the face of a fair 20-sided die. Fair value of the game?	143.5	E[f²] = (1² + ... + s²)/s = (s + 1)(2s + 1)/6 = 143.5	0.287	4.305
+2	Estimate · Normal	A stock's daily returns are roughly normal with mean 0 and standard deviation 1%. Estimate the chance of a day worse than −2.5%.	0.620966532577614%	That is 2.5 sd down: 0.6%. Remember 1 sd → 16%, 2 sd → 2.3%.	5	10
+2	Estimate · Bayes	A condition affects 1% of people. A test catches 99% of cases and flags 10% of healthy people. You test positive: estimate the chance you have it.	9.09090909090909%	Think of 1,000 people: 9.9 true positives against 99 false ones, so 9.1%	5	10
+2	Estimate · Dice	Roll a fair die 10 times. Estimate the chance of at least one six.	83.8494417110154%	1 − (5/6)^10 = 83.8%. Handy: (5/6)^4 ≈ 0.48, (5/6)^6 ≈ 1/3.	16.7699	33.5398
+2	Estimate · Coins	Flip a fair coin 100 times. Estimate the chance of at least 60 heads.	2.84439668204904%	Mean 50, sd 5. z = (60 − 0.5 − 50)/5 = 1.9, so about 2.9%. Exact: 2.8%. Remember 1 sd → 16%, 2 sd → 2.3%.	5	10
+2	Estimate · Expectation	Roll 2 fair 10-sided dice. Estimate the expected value of the highest.	7.15	Roughly n/(n + 1) of the way up the range: E = Σ P(max ≥ k) = 7.15	0.715	1.7875
+1	Exact · Urns	An urn holds 5 red and 6 blue balls. Draw two without replacement. Chance of one of each colour?	54.5454545454545%	Red then blue or blue then red: 2 × 5 × 6 / (11 × 10) = 54.5%	0.1	1
+2	Estimate · Coins	Flip a fair coin 20 times. Estimate the chance of exactly 10 heads.	17.6197052001953%	About √(2/(πn)) = 0.8/√n: 17.8%. Exact: 17.6%	5	10
+1	Exact · Coins	Flip 7 fair coins. Chance of exactly 6 heads?	5.46875%	C(7,6) / 2^7 = 7/128 = 5.5%	0.1	1
+2	Estimate · Birthdays	Draw with replacement from 100 equally likely items. Estimate the expected number of draws until one repeats.	13.209960630216	About √(πn/2) + 2/3 = 13.2. Exact: 13.21	1.321	3.30249
+1	Exact · Coins	A coin lands heads with probability 0.5. Expected number of flips until you have seen both faces?	3	After the first flip, wait for the other face: 1 + p ÷ q + q ÷ p = 3	0.01	0.09
+2	Estimate · Matching	5 people throw their hats in a pile and each takes one at random. Estimate the chance nobody gets their own hat.	36.6666666666667%	1 − 1 + 1/2! − 1/3! + ... → 1/e ≈ 36.8%. For 5 people: 36.7%	7.33333	14.6667
+2	Estimate · Birthdays	50 people each pick one of 1000 days at random. Estimate the expected number of pairs who picked the same day.	1.225	C(50,2) = 1225 pairs, each matching with chance 1/1000: 1.23	0.1225	0.30625
+1	Exact · Expectation	Roll 12 fair dice. Variance of the total?	35	One die has variance 35/12; independent variances add: 12 × 35/12 = 35	0.07	1.05
+1	Exact · Bayes	Out of 1,000 people, 10 have a condition. A test flags 9 of them, and also flags 27 healthy people. You are flagged: chance you have it?	25%	Only the flagged people matter: 9 / (9 + 27) = 25%	0.1	1
+1	Exact · Expectation	You win $f², where f is the face of a fair 4-sided die. Fair value of the game?	7.5	E[f²] = (1² + ... + s²)/s = (s + 1)(2s + 1)/6 = 7.5	0.015	0.225
+2	Estimate · Birthdays	In a room of 23 people, estimate the chance at least two share a birthday.	50.7297234323986%	1 − e^(−n²/730) is close: exact 50.7%. At 23 people it passes 50%.	10.1459	20.2919
+1	Exact · Expectation	Roll a fair 6-sided die until you get 6 or more. Expected number of rolls?	6	Each roll succeeds with chance 1/6, so on average 6/1 = 6 rolls	0.012	0.18
+2	Estimate · Normal	Roll 50 fair dice. Estimate the chance the total is at least 193.	7.37864869989582%	Mean 175, sd √(50 × 35/12) = 12.08, so 193 is about 1.5 sd up: about 6.7%. Exact: 7.4%	5	10
+1	Exact · Expectation	Roll 4 fair dice. Variance of the total?	11.6666666666667	One die has variance 35/12; independent variances add: 4 × 35/12 = 11.667	0.0233333	0.35
+1	Exact · Urns	An urn holds 3 red and 7 blue balls. Draw two without replacement. Chance of one of each colour?	46.6666666666667%	Red then blue or blue then red: 2 × 3 × 7 / (10 × 9) = 46.7%	0.1	1
+2	Estimate · Normal	A stock's daily returns are roughly normal with mean 0 and standard deviation 2%. Estimate the chance of a day worse than −3%.	6.68072012688581%	That is 1.5 sd down: 6.7%. Remember 1 sd → 16%, 2 sd → 2.3%.	5	10
+1	Exact · Dice	Roll two fair dice. Chance the total is exactly 10?	8.33333333333333%	3 of the 36 outcomes give 10: 3/36 = 8.3%	0.1	1
+1	Exact · Dice	Roll two fair dice. Expected value of the product of the faces?	12.25	Add it up over the 36 outcomes: 441/36 = 12.25	0.0245	0.3675
+1	Exact · Cards	Draw two cards from a shuffled deck. Chance they are a pair (same rank)?	5.88235294117647%	3 of the 51 cards left match the first card's rank: 3/51 = 5.9%	0.1	1
+2	Estimate · Coins	Flip a fair coin 100 times. Estimate the chance of exactly 50 heads.	7.95892373871789%	About √(2/(πn)) = 0.8/√n: 8%. Exact: 8%	5	10
+2	Estimate · Approximations	Something has a 1 in 1000 chance each try. Estimate the chance it happens at least once in 2000 tries.	86.4800074602498%	1 − (1 − 1/1000)^2000 ≈ 1 − e^−2 = 86.5%	17.296	34.592
+2	Estimate · Matching	10 people throw their hats in a pile and each takes one at random. Estimate the chance nobody gets their own hat.	36.7879464285714%	1 − 1 + 1/2! − 1/3! + ... → 1/e ≈ 36.8%. For 10 people: 36.8%	7.35759	14.7152
+1	Exact · Games	You and a friend take turns rolling a fair 10-sided die; the first to roll a 10 wins. You go first. Chance you win?	52.6315789473684%	p = s / (1 − (1 − s)²) with s = 1/10, which is 10/19 = 52.6%	0.1	1
+2	Estimate · Expectation	Roll a fair 10-sided die 20 times. Estimate the expected number of different faces seen.	8.78423345409431	Each face is missed with chance (1 − 1/n)^rolls ≈ e^(−rolls/n): 10 × (1 − that) = 8.8	0.878423	2.19606
+2	Estimate · Dice	Roll a pair of fair dice 3 times. Estimate the chance of at least one double.	42.1296296296296%	A double comes up with chance 6/36 = 1/6 each time: 1 − (5/6)^3 = 42.1%.	8.42593	16.8519
+2	Estimate · Expectation	Estimate the expected number of rolls of a fair 6-sided die until every face has appeared.	14.7	Coupon collector: n(1 + 1/2 + ... + 1/n) ≈ n(ln n + 0.58) = 14.7	1.47	3.675
+1	Exact · Expectation	Roll a fair 10-sided die until you get 10 or more. Expected number of rolls?	10	Each roll succeeds with chance 1/10, so on average 10/1 = 10 rolls	0.02	0.3
+2	Estimate · Coins	Flip a fair coin 20 times. Estimate the chance of a run of at least 5 heads in a row.	24.9870300292969%	Track the current run length step by step: 25%. Rough guide: about n/2^(k+1) runs start in n flips.	5	10
+2	Estimate · Expectation	Roll 5 fair 20-sided dice. Estimate the expected value of the highest.	17.14584375	Roughly n/(n + 1) of the way up the range: E = Σ P(max ≥ k) = 17.15	1.71458	4.28646
+1	Exact · Dice	Roll three fair dice. Chance the total is exactly 17?	1.38888888888889%	3 of the 216 outcomes give 17: 3/216 = 1.4%	0.1	1
+1	Exact · Bayes	Out of 1,000 people, 100 have a condition. A test flags 80 of them, and also flags 18 healthy people. You are flagged: chance you have it?	81.6326530612245%	Only the flagged people matter: 80 / (80 + 18) = 81.6%	0.1	1
+1	Exact · Dice	Roll three fair dice. Chance the total is exactly 7?	6.94444444444444%	15 of the 216 outcomes give 7: 15/216 = 6.9%	0.1	1
+2	Estimate · Coins	Flip a fair coin 10 times. Estimate the chance of a run of at least 4 heads in a row.	24.51171875%	Track the current run length step by step: 24.5%. Rough guide: about n/2^(k+1) runs start in n flips.	5	10
+1	Exact · Expectation	Roll a fair 8-sided die until two rolls in a row show the same face. Expected number of rolls?	9	One roll to start, then each roll matches the last with chance 1/8: 1 + 8 = 9	0.018	0.27
+1	Exact · Expectation	You win $f², where f is the face of a fair 12-sided die. Fair value of the game?	54.1666666666667	E[f²] = (1² + ... + s²)/s = (s + 1)(2s + 1)/6 = 54.167	0.108333	1.625
+2	Estimate · Coins	Flip a fair coin 50 times. Estimate the chance of exactly 25 heads.	11.2275172659217%	About √(2/(πn)) = 0.8/√n: 11.3%. Exact: 11.2%	5	10
+2	Estimate · Approximations	Something has a 1 in 50 chance each try. Estimate the chance it happens at least once in 25 tries.	39.6535270221104%	1 − (1 − 1/50)^25 ≈ 1 − e^−0.5 = 39.7%	7.93071	15.8614
+2	Estimate · Normal	A stock's daily returns are roughly normal with mean 0 and standard deviation 1.5%. Estimate the chance of a day worse than −3%.	2.27501319481792%	That is 2 sd down: 2.3%. Remember 1 sd → 16%, 2 sd → 2.3%.	5	10
+2	Estimate · Games	You are paid the face of a fair 20-sided die and may reroll up to 2 times, keeping the last roll. Estimate the fair value of the game.	14.4	Work back from the last roll: keep a roll only when it beats the value of rolling on. Value = 14.4	1.44	3.6
+2	Estimate · Bayes	A condition affects 1% of people. A test catches 95% of cases and flags 5% of healthy people. You test positive: estimate the chance you have it.	16.1016949152542%	Think of 1,000 people: 9.5 true positives against 49.5 false ones, so 16.1%	5	10
+1	Exact · Expectation	Roll a fair 20-sided die until you get 13 or more. Expected number of rolls?	2.5	Each roll succeeds with chance 8/20, so on average 20/8 = 2.5 rolls	0.01	0.075
+2	Estimate · Cards	Deal 3 cards from a shuffled deck. Estimate the chance of at least one heart.	58.6470588235294%	1 − C(39,3)/C(52,3) = 58.6%. Roughly 1 − (3/4)^3.	11.7294	23.4588
+1	Exact · Cards	Draw two cards from a shuffled deck. Chance they are the same suit?	23.5294117647059%	Whatever the first card, 12 of the 51 left match its suit: 12/51 = 23.5%	0.1	1
+2	Estimate · Dice	Roll a pair of fair dice 8 times. Estimate the chance of at least one double.	76.7431960638622%	A double comes up with chance 6/36 = 1/6 each time: 1 − (5/6)^8 = 76.7%.	15.3486	30.6973
+1	Exact · Games	You and a friend take turns rolling a fair 8-sided die; the first to roll a 8 wins. You go first. Chance you win?	53.3333333333333%	p = s / (1 − (1 − s)²) with s = 1/8, which is 8/15 = 53.3%	0.1	1
+2	Estimate · Bayes	A condition affects 10% of people. A test catches 90% of cases and flags 5% of healthy people. You test positive: estimate the chance you have it.	66.6666666666667%	Think of 1,000 people: 90 true positives against 45 false ones, so 66.7%	13.3333	26.6667
+1	Exact · Coins	Flip 5 fair coins. Chance of exactly 2 heads?	31.25%	C(5,2) / 2^5 = 10/32 = 31.2%	0.1	1
+2	Estimate · Games	You are paid the face of a fair 6-sided die and may reroll up to 2 times, keeping the last roll. Estimate the fair value of the game.	4.66666666666667	Work back from the last roll: keep a roll only when it beats the value of rolling on. Value = 4.67	0.466667	1.16667
+1	Exact · Cards	Draw two cards from a shuffled deck. Chance both are hearts?	5.88235294117647%	13/52 × 12/51 = 5.9%	0.1	1
+1	Exact · Cards	Deal 3 cards from a shuffled deck. Chance all are hearts?	1.29411764705882%	C(13,3) / C(52,3) = 1.3%	0.1	1
+1	Exact · Urns	An urn holds 5 red and 8 blue balls. Draw two without replacement. Chance they are the same colour?	48.7179487179487%	Both red or both blue: (20 + 56) / 156 = 48.7%	0.1	1
+1	Exact · Dice	Roll two fair dice. Chance the total is exactly 3?	5.55555555555556%	2 of the 36 outcomes give 3: 2/36 = 5.6%	0.1	1
+1	Exact · Expectation	Flip a fair coin 10 times. Variance of the number of heads?	2.5	Each flip adds p(1 − p) = 1/4, and independent variances add: 10/4 = 2.5	0.01	0.075
+2	Estimate · Approximations	Something has a 1 in 365 chance each try. Estimate the chance it happens at least once in 365 tries.	63.262507933683%	1 − (1 − 1/365)^365 ≈ 1 − e^−1 = 63.3%	12.6525	25.305
+1	Exact · Coins	Expected number of fair coin tosses until HTT first appears?	8	Add 2^k for every k where the first k letters equal the last k: 8	0.016	0.24
+2	Estimate · Normal	A stock's daily returns are roughly normal with mean 0 and standard deviation 1.5%. Estimate the chance of a day worse than −2.25%.	6.68072012688581%	That is 1.5 sd down: 6.7%. Remember 1 sd → 16%, 2 sd → 2.3%.	5	10
+1	Exact · Bayes	Out of 1,000 people, 10 have a condition. A test flags 8 of them, and also flags 18 healthy people. You are flagged: chance you have it?	30.7692307692308%	Only the flagged people matter: 8 / (8 + 18) = 30.8%	0.1	1
+1	Exact · Coins	Expected number of fair coin tosses until THH first appears?	8	Add 2^k for every k where the first k letters equal the last k: 8	0.016	0.24
+2	Estimate · Dice	Roll a fair die 24 times. Estimate the chance of at least one six.	98.7420884787525%	1 − (5/6)^24 = 98.7%. Handy: (5/6)^4 ≈ 0.48, (5/6)^6 ≈ 1/3.	19.7484	39.4968
+1	Exact · Bayes	Out of 1,000 people, 50 have a condition. A test flags 45 of them, and also flags 60 healthy people. You are flagged: chance you have it?	42.8571428571429%	Only the flagged people matter: 45 / (45 + 60) = 42.9%	0.1	1
+1	Exact · Urns	An urn holds 8 red and 6 blue balls. Draw two without replacement. Chance they are the same colour?	47.2527472527472%	Both red or both blue: (56 + 30) / 182 = 47.3%	0.1	1
+2	Estimate · Birthdays	30 people each pick one of 365 days at random. Estimate the expected number of pairs who picked the same day.	1.19178082191781	C(30,2) = 435 pairs, each matching with chance 1/365: 1.19	0.119178	0.297945
+2	Estimate · Normal	A stock's daily returns are roughly normal with mean 0 and standard deviation 1.5%. Estimate the chance of a day worse than −1.5%.	15.8655253931457%	That is 1 sd down: 15.9%. Remember 1 sd → 16%, 2 sd → 2.3%.	5	10
+2	Estimate · Expectation	Roll 3 fair 20-sided dice. Estimate the expected value of the highest.	15.4875	Roughly n/(n + 1) of the way up the range: E = Σ P(max ≥ k) = 15.49	1.54875	3.87187
+2	Estimate · Approximations	Something has a 1 in 100 chance each try. Estimate the chance it happens at least once in 50 tries.	39.4993932862464%	1 − (1 − 1/100)^50 ≈ 1 − e^−0.5 = 39.5%	7.89988	15.7998
+2	Estimate · Bayes	One of 100 coins is double-headed; the rest are fair. You pick one at random and flip it 3 times: all heads. Estimate the chance it is the double-headed coin.	7.47663551401869%	Odds 1 : 99 before, times 2^3 = 8 for the evidence: 8 / (8 + 99) = 7.5%	5	10
+2	Estimate · Games	You are paid the face of a fair 20-sided die and may reroll up to 3 times, keeping the last roll. Estimate the fair value of the game.	15.33	Work back from the last roll: keep a roll only when it beats the value of rolling on. Value = 15.33	1.533	3.8325
+1	Exact · Expectation	Roll a fair 4-sided die until two rolls in a row show the same face. Expected number of rolls?	5	One roll to start, then each roll matches the last with chance 1/4: 1 + 4 = 5	0.01	0.15
+2	Estimate · Coins	Flip a fair coin 36 times. Estimate the expected size of the gap between heads and tails.	4.75418158457615	About √(2n/π) = 4.79. Exact: 4.75	0.475418	1.18855
+1	Exact · Expectation	Roll a fair 20-sided die until you get 19 or more. Expected number of rolls?	10	Each roll succeeds with chance 2/20, so on average 20/2 = 10 rolls	0.02	0.3
+1	Exact · Bayes	Out of 1,000 people, 20 have a condition. A test flags 18 of them, and also flags 90 healthy people. You are flagged: chance you have it?	16.6666666666667%	Only the flagged people matter: 18 / (18 + 90) = 16.7%	0.1	1
+1	Exact · Expectation	You win $f², where f is the face of a fair 10-sided die. Fair value of the game?	38.5	E[f²] = (1² + ... + s²)/s = (s + 1)(2s + 1)/6 = 38.5	0.077	1.155
+2	Estimate · Bayes	A condition affects 1% of people. A test catches 99% of cases and flags 5% of healthy people. You test positive: estimate the chance you have it.	16.6666666666667%	Think of 1,000 people: 9.9 true positives against 49.5 false ones, so 16.7%	5	10
+2	Estimate · Expectation	Roll 3 fair 6-sided dice. Estimate the expected value of the highest.	4.95833333333333	Roughly n/(n + 1) of the way up the range: E = Σ P(max ≥ k) = 4.96	0.495833	1.23958
+2	Estimate · Expectation	Estimate the expected number of rolls of a fair 8-sided die until every face has appeared.	21.7428571428571	Coupon collector: n(1 + 1/2 + ... + 1/n) ≈ n(ln n + 0.58) = 21.7	2.17429	5.43571
+1	Exact · Coins	A coin lands heads with probability 0.5. Expected number of flips until the first head?	2	A geometric wait: 1/p = 2	0.01	0.06
+2	Estimate · Cards	Deal 10 cards from a shuffled deck. Estimate the chance of at least one ace.	58.655462184874%	1 − C(48,10)/C(52,10) = 58.7%. Roughly 1 − (12/13)^10.	11.7311	23.4622
+2	Estimate · Approximations	Something has a 1 in 1000 chance each try. Estimate the chance it happens at least once in 1000 tries.	63.2304575229033%	1 − (1 − 1/1000)^1000 ≈ 1 − e^−1 = 63.2%	12.6461	25.2922
+2	Estimate · Coins	Flip a fair coin 20 times. Estimate the chance of a run of at least 3 heads in a row.	78.7028312683105%	Track the current run length step by step: 78.7%. Rough guide: about n/2^(k+1) runs start in n flips.	15.7406	31.4811
+1	Exact · Dice	Roll two fair dice. Expected value of the lower face?	2.52777777777778	Add it up over the 36 outcomes: 91/36 = 2.528	0.01	0.0758333
+1	Exact · Dice	Roll two fair dice. Chance the total is exactly 8?	13.8888888888889%	5 of the 36 outcomes give 8: 5/36 = 13.9%	0.1	1
+2	Estimate · Coins	Flip a fair coin 50 times. Estimate the chance of a run of at least 5 heads in a row.	55.1875322953617%	Track the current run length step by step: 55.2%. Rough guide: about n/2^(k+1) runs start in n flips.	11.0375	22.075
+1	Exact · Expectation	An urn holds 5 red and 9 blue balls. Draw 4 without replacement. Expected number of red balls?	1.42857142857143	Each draw is red with chance 5/14, replacement or not: 4 × 5/14 = 1.429	0.01	0.05
+2	Estimate · Bayes	A condition affects 2% of people. A test catches 95% of cases and flags 10% of healthy people. You test positive: estimate the chance you have it.	16.2393162393162%	Think of 1,000 people: 19 true positives against 98 false ones, so 16.2%	5	10
+2	Estimate · Dice	Roll a fair die 18 times. Estimate the chance of at least one six.	96.2438963241392%	1 − (5/6)^18 = 96.2%. Handy: (5/6)^4 ≈ 0.48, (5/6)^6 ≈ 1/3.	19.2488	38.4976
+1	Exact · Bayes	Out of 1,000 people, 50 have a condition. A test flags 45 of them, and also flags 36 healthy people. You are flagged: chance you have it?	55.5555555555556%	Only the flagged people matter: 45 / (45 + 36) = 55.6%	0.1	1
+2	Estimate · Approximations	Something has a 1 in 100 chance each try. Estimate the chance it happens at least once in 100 tries.	63.3967658726771%	1 − (1 − 1/100)^100 ≈ 1 − e^−1 = 63.4%	12.6794	25.3587
+2	Estimate · Bayes	One of 100 coins is double-headed; the rest are fair. You pick one at random and flip it 8 times: all heads. Estimate the chance it is the double-headed coin.	72.112676056338%	Odds 1 : 99 before, times 2^8 = 256 for the evidence: 256 / (256 + 99) = 72.1%	14.4225	28.8451
+1	Exact · Urns	An urn holds 7 red and 7 blue balls. Draw two without replacement. Chance they are the same colour?	46.1538461538462%	Both red or both blue: (42 + 42) / 182 = 46.2%	0.1	1
+1	Exact · Games	You are paid the face of a fair 20-sided die, and may reroll once (keeping the second roll). Fair value of the game?	13	Reroll when the first roll is below 10.5, the value of a fresh roll. Value = 13	0.026	0.39
+2	Estimate · Expectation	Roll a fair 20-sided die 40 times. Estimate the expected number of different faces seen.	17.4297568686979	Each face is missed with chance (1 − 1/n)^rolls ≈ e^(−rolls/n): 20 × (1 − that) = 17.4	1.74298	4.35744
+1	Exact · Expectation	Roll a fair 6-sided die until you get 2 or more. Expected number of rolls?	1.2	Each roll succeeds with chance 5/6, so on average 6/5 = 1.2 rolls	0.01	0.05
+2	Estimate · Birthdays	50 people each pick one of 365 days at random. Estimate the expected number of pairs who picked the same day.	3.35616438356164	C(50,2) = 1225 pairs, each matching with chance 1/365: 3.36	0.335616	0.839041
+1	Exact · Cards	Deal 3 cards from a shuffled deck. Chance none is an ace?	78.262443438914%	C(48,3) / C(52,3) = 78.3%	0.1	1
+1	Exact · Dice	Roll two fair dice. Chance the total is 8 or more?	41.6666666666667%	Add the ways for each total from 8 to 12: 15/36 = 41.7%	0.1	1
+1	Exact · Games	You are paid the face of a fair 8-sided die, and may reroll once (keeping the second roll). Fair value of the game?	5.5	Reroll when the first roll is below 4.5, the value of a fresh roll. Value = 5.5	0.011	0.165
+1	Exact · Urns	An urn holds 6 red and 3 blue balls. Draw two without replacement. Chance both are red?	41.6666666666667%	6/9 × 5/8 = 41.7%	0.1	1
+1	Exact · Expectation	Roll a fair 6-sided die until two rolls in a row show the same face. Expected number of rolls?	7	One roll to start, then each roll matches the last with chance 1/6: 1 + 6 = 7	0.014	0.21
+2	Estimate · Matching	4 people throw their hats in a pile and each takes one at random. Estimate the chance nobody gets their own hat.	37.5%	1 − 1 + 1/2! − 1/3! + ... → 1/e ≈ 36.8%. For 4 people: 37.5%	7.5	15
+2	Estimate · Approximations	Something has a 1 in 100 chance each try. Estimate the chance it happens at least once in 200 tries.	86.6020325142039%	1 − (1 − 1/100)^200 ≈ 1 − e^−2 = 86.6%	17.3204	34.6408
+1	Exact · Dice	Roll three fair dice. Chance the total is exactly 14?	6.94444444444444%	15 of the 216 outcomes give 14: 15/216 = 6.9%	0.1	1
+2	Estimate · Bayes	One of 1000 coins is double-headed; the rest are fair. You pick one at random and flip it 6 times: all heads. Estimate the chance it is the double-headed coin.	6.02069614299153%	Odds 1 : 999 before, times 2^6 = 64 for the evidence: 64 / (64 + 999) = 6%	5	10
+1	Exact · Bayes	Out of 1,000 people, 40 have a condition. A test flags 36 of them, and also flags 27 healthy people. You are flagged: chance you have it?	57.1428571428571%	Only the flagged people matter: 36 / (36 + 27) = 57.1%	0.1	1
+2	Estimate · Bayes	A condition affects 5% of people. A test catches 99% of cases and flags 5% of healthy people. You test positive: estimate the chance you have it.	51.0309278350515%	Think of 1,000 people: 49.5 true positives against 47.5 false ones, so 51%	10.2062	20.4124
+2	Estimate · Approximations	Something has a 1 in 365 chance each try. Estimate the chance it happens at least once in 182 tries.	39.3053385854049%	1 − (1 − 1/365)^182 ≈ 1 − e^−0.5 = 39.3%	7.86107	15.7221
+2	Estimate · Coins	Flip a fair coin 100 times. Estimate the chance of at least 58 heads.	6.66053096036066%	Mean 50, sd 5. z = (58 − 0.5 − 50)/5 = 1.5, so about 6.7%. Exact: 6.7%. Remember 1 sd → 16%, 2 sd → 2.3%.	5	10
+1	Exact · Coins	Flip 4 fair coins. Given at least one is heads, chance all are heads?	6.66666666666667%	Of the 16 outcomes, 15 have a head and one is all heads: 6.7%	0.1	1
+1	Exact · Cards	Deal 4 cards from a shuffled deck. Chance none is an ace?	71.8736725459415%	C(48,4) / C(52,4) = 71.9%	0.1	1
+2	Estimate · Expectation	Roll 2 fair 6-sided dice. Estimate the expected value of the highest.	4.47222222222222	Roughly n/(n + 1) of the way up the range: E = Σ P(max ≥ k) = 4.47	0.447222	1.11806
+2	Estimate · Normal	Roll 20 fair dice. Estimate the chance the total is at least 81.	8.50915165373006%	Mean 70, sd √(20 × 35/12) = 7.64, so 81 is about 1.5 sd up: about 6.7%. Exact: 8.5%	5	10
+1	Exact · Expectation	Deal 16 cards from a shuffled deck. Expected number of aces?	1.23076923076923	Each card is an ace with chance 4/52, and expectations add: 16 × 4/52 = 1.231	0.01	0.05
+1	Exact · Dice	Roll two fair dice. Chance the total is exactly 6?	13.8888888888889%	5 of the 36 outcomes give 6: 5/36 = 13.9%	0.1	1
+2	Estimate · Dice	Roll a fair die 4 times. Estimate the chance of at least one six.	51.7746913580247%	1 − (5/6)^4 = 51.8%. Handy: (5/6)^4 ≈ 0.48, (5/6)^6 ≈ 1/3.	10.3549	20.7099
+1	Exact · Urns	An urn holds 6 red and 2 blue balls. Draw two without replacement. Chance of one of each colour?	42.8571428571429%	Red then blue or blue then red: 2 × 6 × 2 / (8 × 7) = 42.9%	0.1	1
+1	Exact · Dice	Roll two fair dice. Given the total is at least 11, chance it is a double?	33.3333333333333%	3 outcomes total 11 or more, and 1 of them are doubles: 1/3 = 33.3%	0.1	1
+1	Exact · Coins	Flip 5 fair coins. Given at least one is heads, chance all are heads?	3.2258064516129%	Of the 32 outcomes, 31 have a head and one is all heads: 3.2%	0.1	1
+1	Exact · Bayes	Out of 1,000 people, 40 have a condition. A test flags 32 of them, and also flags 60 healthy people. You are flagged: chance you have it?	34.7826086956522%	Only the flagged people matter: 32 / (32 + 60) = 34.8%	0.1	1
+2	Estimate · Normal	A stock's daily returns are roughly normal with mean 0 and standard deviation 1%. Estimate the chance of a day worse than −1%.	15.8655253931457%	That is 1 sd down: 15.9%. Remember 1 sd → 16%, 2 sd → 2.3%.	5	10
+1	Exact · Expectation	Flip a fair coin 100 times. Variance of the number of heads?	25	Each flip adds p(1 − p) = 1/4, and independent variances add: 100/4 = 25	0.05	0.75
+1	Exact · Urns	An urn holds 8 red and 3 blue balls. Draw two without replacement. Chance they are the same colour?	56.3636363636364%	Both red or both blue: (56 + 6) / 110 = 56.4%	0.1	1
+1	Exact · Dice	Roll three fair dice. Chance the total is exactly 16?	2.77777777777778%	6 of the 216 outcomes give 16: 6/216 = 2.8%	0.1	1
+2	Estimate · Expectation	Roll 4 fair 10-sided dice. Estimate the expected value of the highest.	8.4667	Roughly n/(n + 1) of the way up the range: E = Σ P(max ≥ k) = 8.47	0.84667	2.11667
+2	Estimate · Expectation	Roll 3 fair 10-sided dice. Estimate the expected value of the highest.	7.975	Roughly n/(n + 1) of the way up the range: E = Σ P(max ≥ k) = 7.97	0.7975	1.99375
+1	Exact · Expectation	Flip a fair coin 20 times. Variance of the number of heads?	5	Each flip adds p(1 − p) = 1/4, and independent variances add: 20/4 = 5	0.01	0.15
+2	Estimate · Bayes	One of 1000 coins is double-headed; the rest are fair. You pick one at random and flip it 3 times: all heads. Estimate the chance it is the double-headed coin.	0.794438927507448%	Odds 1 : 999 before, times 2^3 = 8 for the evidence: 8 / (8 + 999) = 0.8%	5	10
+1	Exact · Urns	An urn holds 5 red and 4 blue balls. Draw two without replacement. Chance they are the same colour?	44.4444444444444%	Both red or both blue: (20 + 12) / 72 = 44.4%	0.1	1
+1	Exact · Coins	A coin lands heads with probability 0.6. Expected number of flips until the first head?	1.66666666666667	A geometric wait: 1/p = 1.667	0.01	0.05
+1	Exact · Expectation	Roll a fair 10-sided die until two rolls in a row show the same face. Expected number of rolls?	11	One roll to start, then each roll matches the last with chance 1/10: 1 + 10 = 11	0.022	0.33
+2	Estimate · Games	You are paid the face of a fair 10-sided die and may reroll up to 2 times, keeping the last roll. Estimate the fair value of the game.	7.45	Work back from the last roll: keep a roll only when it beats the value of rolling on. Value = 7.45	0.745	1.8625
+2	Estimate · Bayes	One of 1000 coins is double-headed; the rest are fair. You pick one at random and flip it 7 times: all heads. Estimate the chance it is the double-headed coin.	11.357586512866%	Odds 1 : 999 before, times 2^7 = 128 for the evidence: 128 / (128 + 999) = 11.4%	5	10
+1	Exact · Dice	Roll three fair dice. Chance the total is exactly 11?	12.5%	27 of the 216 outcomes give 11: 27/216 = 12.5%	0.1	1
+2	Estimate · Birthdays	In a room of 40 people, estimate the chance at least two share a birthday.	89.1231809817949%	1 − e^(−n²/730) is close: exact 89.1%. At 23 people it passes 50%.	17.8246	35.6493
+1	Exact · Urns	An urn holds 4 red and 6 blue balls. Draw two without replacement. Chance they are the same colour?	46.6666666666667%	Both red or both blue: (12 + 30) / 90 = 46.7%	0.1	1
+1	Exact · Expectation	Roll a fair 10-sided die until you get 3 or more. Expected number of rolls?	1.25	Each roll succeeds with chance 8/10, so on average 10/8 = 1.25 rolls	0.01	0.05
+2	Estimate · Expectation	Estimate the expected number of rolls of a fair 4-sided die until every face has appeared.	8.33333333333333	Coupon collector: n(1 + 1/2 + ... + 1/n) ≈ n(ln n + 0.58) = 8.3	0.833333	2.08333
+2	Estimate · Coins	Flip a fair coin 100 times. Estimate the chance of at least 65 heads.	0.175882086148507%	Mean 50, sd 5. z = (65 − 0.5 − 50)/5 = 2.9, so about 0.2%. Exact: 0.2%. Remember 1 sd → 16%, 2 sd → 2.3%.	5	10
+1	Exact · Bayes	Out of 1,000 people, 10 have a condition. A test flags 9 of them, and also flags 45 healthy people. You are flagged: chance you have it?	16.6666666666667%	Only the flagged people matter: 9 / (9 + 45) = 16.7%	0.1	1
+2	Estimate · Birthdays	20 people each pick one of 1000 days at random. Estimate the expected number of pairs who picked the same day.	0.19	C(20,2) = 190 pairs, each matching with chance 1/1000: 0.19	0.05	0.15
+1	Exact · Urns	An urn holds 6 red and 6 blue balls. Draw two without replacement. Chance of one of each colour?	54.5454545454545%	Red then blue or blue then red: 2 × 6 × 6 / (12 × 11) = 54.5%	0.1	1
+2	Estimate · Normal	Roll 100 fair dice. Estimate the chance the total is at least 367.	16.721720168197%	Mean 350, sd √(100 × 35/12) = 17.08, so 367 is about 1 sd up: about 15.9%. Exact: 16.7%	5	10
+2	Estimate · Bayes	One of 1000 coins is double-headed; the rest are fair. You pick one at random and flip it 5 times: all heads. Estimate the chance it is the double-headed coin.	3.10378273520854%	Odds 1 : 999 before, times 2^5 = 32 for the evidence: 32 / (32 + 999) = 3.1%	5	10
+1	Exact · Dice	Roll two fair dice. Expected value of the sum of the squares of the faces?	30.3333333333333	Add it up over the 36 outcomes: 1092/36 = 30.333	0.0606667	0.91
+1	Exact · Expectation	Turn over the cards of a shuffled deck one at a time. Expected position of the first heart?	3.78571428571429	The 13 hearts split the 39 other cards into 14 gaps: 1 + 39/14 = 53/14 = 3.786	0.01	0.113571
+1	Exact · Coins	A coin lands heads with probability 0.8. Expected number of flips until the first head?	1.25	A geometric wait: 1/p = 1.25	0.01	0.05
+1	Exact · Bayes	Out of 1,000 people, 100 have a condition. A test flags 80 of them, and also flags 45 healthy people. You are flagged: chance you have it?	64%	Only the flagged people matter: 80 / (80 + 45) = 64%	0.1	1
+2	Estimate · Games	You are paid the face of a fair 6-sided die and may reroll up to 3 times, keeping the last roll. Estimate the fair value of the game.	4.94444444444444	Work back from the last roll: keep a roll only when it beats the value of rolling on. Value = 4.94	0.494444	1.23611
+1	Exact · Urns	An urn holds 7 red and 4 blue balls. Draw two without replacement. Chance of one of each colour?	50.9090909090909%	Red then blue or blue then red: 2 × 7 × 4 / (11 × 10) = 50.9%	0.1	1
+1	Exact · Coins	Flip 6 fair coins. Chance of exactly 3 heads?	31.25%	C(6,3) / 2^6 = 20/64 = 31.2%	0.1	1
+1	Exact · Expectation	Roll 6 fair dice. Variance of the total?	17.5	One die has variance 35/12; independent variances add: 6 × 35/12 = 17.5	0.035	0.525
+1	Exact · Expectation	Roll a fair 8-sided die until you get 6 or more. Expected number of rolls?	2.66666666666667	Each roll succeeds with chance 3/8, so on average 8/3 = 2.667 rolls	0.01	0.08
+2	Estimate · Normal	A stock's daily returns are roughly normal with mean 0 and standard deviation 1%. Estimate the chance of a day worse than −2%.	2.27501319481792%	That is 2 sd down: 2.3%. Remember 1 sd → 16%, 2 sd → 2.3%.	5	10
+1	Exact · Expectation	Roll a fair die 15 times. Expected number of sixes?	2.5	15 × 1/6 = 2.5	0.01	0.075
+2	Estimate · Coins	Flip a fair coin 50 times. Estimate the chance of a run of at least 4 heads in a row.	82.7414008014084%	Track the current run length step by step: 82.7%. Rough guide: about n/2^(k+1) runs start in n flips.	16.5483	33.0966
+1	Exact · Urns	An urn holds 4 red and 4 blue balls. Draw two without replacement. Chance of one of each colour?	57.1428571428571%	Red then blue or blue then red: 2 × 4 × 4 / (8 × 7) = 57.1%	0.1	1
+1	Exact · Expectation	Roll a fair 6-sided die until you get 4 or more. Expected number of rolls?	2	Each roll succeeds with chance 3/6, so on average 6/3 = 2 rolls	0.01	0.06
+1	Exact · Dice	Roll three fair dice. Chance the total is exactly 8?	9.72222222222222%	21 of the 216 outcomes give 8: 21/216 = 9.7%	0.1	1
+1	Exact · Coins	Flip 5 fair coins. Chance of exactly 3 heads?	31.25%	C(5,3) / 2^5 = 10/32 = 31.2%	0.1	1
+1	Exact · Dice	Roll two fair dice. Expected value of the higher face?	4.47222222222222	Add it up over the 36 outcomes: 161/36 = 4.472	0.01	0.134167
+1	Exact · Bayes	Out of 1,000 people, 10 have a condition. A test flags 8 of them, and also flags 60 healthy people. You are flagged: chance you have it?	11.7647058823529%	Only the flagged people matter: 8 / (8 + 60) = 11.8%	0.1	1
+1	Exact · Expectation	Flip a fair coin 50 times. Variance of the number of heads?	12.5	Each flip adds p(1 − p) = 1/4, and independent variances add: 50/4 = 12.5	0.025	0.375
+1	Exact · Dice	Roll three fair dice. Chance the total is exactly 10?	12.5%	27 of the 216 outcomes give 10: 27/216 = 12.5%	0.1	1
+1	Exact · Urns	An urn holds 5 red and 7 blue balls. Draw two without replacement. Chance of one of each colour?	53.030303030303%	Red then blue or blue then red: 2 × 5 × 7 / (12 × 11) = 53%	0.1	1
+1	Exact · Bayes	Out of 1,000 people, 50 have a condition. A test flags 40 of them, and also flags 18 healthy people. You are flagged: chance you have it?	68.9655172413793%	Only the flagged people matter: 40 / (40 + 18) = 69%	0.1	1
+2	Estimate · Dice	Roll a pair of fair dice 12 times. Estimate the chance of at least one double.	88.7843345215385%	A double comes up with chance 6/36 = 1/6 each time: 1 − (5/6)^12 = 88.8%.	17.7569	35.5137
+1	Exact · Coins	A coin lands heads with probability 0.7. Expected number of flips until the first head?	1.42857142857143	A geometric wait: 1/p = 1.429	0.01	0.05
+1	Exact · Coins	Flip 4 fair coins. Chance of exactly 2 heads?	37.5%	C(4,2) / 2^4 = 6/16 = 37.5%	0.1	1
+1	Exact · Coins	Expected number of fair coin tosses until HTH first appears?	10	Add 2^k for every k where the first k letters equal the last k: 10	0.02	0.3
+1	Exact · Cards	Deal 5 cards from a shuffled deck. Chance none is an ace?	65.8841998337797%	C(48,5) / C(52,5) = 65.9%	0.1	1
+1	Exact · Expectation	Turn over the cards of a shuffled deck one at a time. Expected position of the first king?	10.6	The 4 kings split the 48 other cards into 5 gaps: 1 + 48/5 = 10.6	0.0212	0.318
+2	Estimate · Bayes	One of 10 coins is double-headed; the rest are fair. You pick one at random and flip it 3 times: all heads. Estimate the chance it is the double-headed coin.	47.0588235294118%	Odds 1 : 9 before, times 2^3 = 8 for the evidence: 8 / (8 + 9) = 47.1%	9.41176	18.8235
+1	Exact · Expectation	You win $f², where f is the face of a fair 6-sided die. Fair value of the game?	15.1666666666667	E[f²] = (1² + ... + s²)/s = (s + 1)(2s + 1)/6 = 15.167	0.0303333	0.455
+1	Exact · Coins	A coin lands heads with probability 0.6. Expected number of flips until you have seen both faces?	3.16666666666667	After the first flip, wait for the other face: 1 + p ÷ q + q ÷ p = 3.167	0.01	0.095
+2	Estimate · Bayes	One of 10 coins is double-headed; the rest are fair. You pick one at random and flip it 10 times: all heads. Estimate the chance it is the double-headed coin.	99.1287512100678%	Odds 1 : 9 before, times 2^10 = 1024 for the evidence: 1024 / (1024 + 9) = 99.1%	19.8258	39.6515
+1	Exact · Games	You are paid the face of a fair 10-sided die, and may reroll once (keeping the second roll). Fair value of the game?	6.75	Reroll when the first roll is below 5.5, the value of a fresh roll. Value = 6.75	0.0135	0.2025
+1	Exact · Urns	An urn holds 7 red and 2 blue balls. Draw two without replacement. Chance they are the same colour?	61.1111111111111%	Both red or both blue: (42 + 2) / 72 = 61.1%	0.1	1
+2	Estimate · Bayes	One of 100 coins is double-headed; the rest are fair. You pick one at random and flip it 10 times: all heads. Estimate the chance it is the double-headed coin.	91.1843276936776%	Odds 1 : 99 before, times 2^10 = 1024 for the evidence: 1024 / (1024 + 99) = 91.2%	18.2369	36.4737
+1	Exact · Coins	Flip 8 fair coins. Chance of exactly 1 head?	3.125%	C(8,1) / 2^8 = 8/256 = 3.1%	0.1	1
+1	Exact · Urns	An urn holds 2 red and 8 blue balls. Draw two without replacement. Chance both are red?	2.22222222222222%	2/10 × 1/9 = 2.2%	0.1	1
+2	Estimate · Cards	Deal 4 cards from a shuffled deck. Estimate the chance of at least one heart.	69.6182472989196%	1 − C(39,4)/C(52,4) = 69.6%. Roughly 1 − (3/4)^4.	13.9236	27.8473
+1	Exact · Urns	An urn holds 6 red and 4 blue balls. Draw two without replacement. Chance both are red?	33.3333333333333%	6/10 × 5/9 = 33.3%	0.1	1
+2	Estimate · Normal	Roll 100 fair dice. Estimate the chance the total is at least 359.	30.9575194111541%	Mean 350, sd √(100 × 35/12) = 17.08, so 359 is about 0.5 sd up: about 30.9%. Exact: 31%	6.1915	12.383
+1	Exact · Coins	Flip 6 fair coins. Chance of exactly 2 heads?	23.4375%	C(6,2) / 2^6 = 15/64 = 23.4%	0.1	1
+2	Estimate · Normal	Roll 50 fair dice. Estimate the chance the total is at least 187.	17.094374615902%	Mean 175, sd √(50 × 35/12) = 12.08, so 187 is about 1 sd up: about 15.9%. Exact: 17.1%	5	10
+1	Exact · Coins	Flip 3 fair coins. Given at least one is heads, chance all are heads?	14.2857142857143%	Of the 8 outcomes, 7 have a head and one is all heads: 14.3%	0.1	1
+1	Exact · Urns	An urn holds 5 red and 2 blue balls. Draw two without replacement. Chance of one of each colour?	47.6190476190476%	Red then blue or blue then red: 2 × 5 × 2 / (7 × 6) = 47.6%	0.1	1
+2	Estimate · Dice	Roll a pair of fair dice 6 times. Estimate the chance of at least one double.	66.5102023319616%	A double comes up with chance 6/36 = 1/6 each time: 1 − (5/6)^6 = 66.5%.	13.302	26.6041
+1	Exact · Urns	An urn holds 4 red and 8 blue balls. Draw two without replacement. Chance of one of each colour?	48.4848484848485%	Red then blue or blue then red: 2 × 4 × 8 / (12 × 11) = 48.5%	0.1	1
+2	Estimate · Cards	Deal 5 cards from a shuffled deck. Estimate the chance they are all different ranks.	50.7082833133253%	C(13,5) × 4^5 / C(52,5) = 50.7%	10.1417	20.2833
+1	Exact · Expectation	Roll a fair 4-sided die until you roll two 4s in a row. Expected number of rolls?	20	E = n + n² for a 1/n event twice running: 20	0.04	0.6
+1	Exact · Coins	A coin lands heads with probability 0.8. Expected number of flips until you have seen both faces?	5.25	After the first flip, wait for the other face: 1 + p ÷ q + q ÷ p = 5.25	0.0105	0.1575
+1	Exact · Coins	Flip 7 fair coins. Chance of exactly 2 heads?	16.40625%	C(7,2) / 2^7 = 21/128 = 16.4%	0.1	1
+2	Estimate · Birthdays	30 people each pick one of 1000 days at random. Estimate the expected number of pairs who picked the same day.	0.435	C(30,2) = 435 pairs, each matching with chance 1/1000: 0.43	0.05	0.15
+1	Exact · Expectation	An urn holds 10 red and 5 blue balls. Draw 10 without replacement. Expected number of red balls?	6.66666666666667	Each draw is red with chance 10/15, replacement or not: 10 × 10/15 = 6.667	0.0133333	0.2
+1	Exact · Expectation	Roll a fair 20-sided die until you get 10 or more. Expected number of rolls?	1.81818181818182	Each roll succeeds with chance 11/20, so on average 20/11 = 1.818 rolls	0.01	0.0545455
+1	Exact · Dice	Roll two fair dice. Chance the total is 10 or more?	16.6666666666667%	Add the ways for each total from 10 to 12: 6/36 = 16.7%	0.1	1
+1	Exact · Bayes	Out of 1,000 people, 10 have a condition. A test flags 9 of them, and also flags 36 healthy people. You are flagged: chance you have it?	20%	Only the flagged people matter: 9 / (9 + 36) = 20%	0.1	1
+1	Exact · Urns	An urn holds 3 red and 4 blue balls. Draw two without replacement. Chance they are the same colour?	42.8571428571429%	Both red or both blue: (6 + 12) / 42 = 42.9%	0.1	1
+2	Estimate · Normal	A stock's daily returns are roughly normal with mean 0 and standard deviation 2%. Estimate the chance of a day worse than −2%.	15.8655253931457%	That is 1 sd down: 15.9%. Remember 1 sd → 16%, 2 sd → 2.3%.	5	10
+1	Exact · Games	You are paid the face of a fair 12-sided die, and may reroll once (keeping the second roll). Fair value of the game?	8	Reroll when the first roll is below 6.5, the value of a fresh roll. Value = 8	0.016	0.24
+2	Estimate · Expectation	Roll 5 fair 10-sided dice. Estimate the expected value of the highest.	8.79175	Roughly n/(n + 1) of the way up the range: E = Σ P(max ≥ k) = 8.79	0.879175	2.19794
+2	Estimate · Bayes	One of 100 coins is double-headed; the rest are fair. You pick one at random and flip it 5 times: all heads. Estimate the chance it is the double-headed coin.	24.4274809160305%	Odds 1 : 99 before, times 2^5 = 32 for the evidence: 32 / (32 + 99) = 24.4%	5	10
+1	Exact · Expectation	Deal 10 cards from a shuffled deck. Expected number of aces?	0.769230769230769	Each card is an ace with chance 4/52, and expectations add: 10 × 4/52 = 0.769	0.01	0.05
+1	Exact · Bayes	Out of 1,000 people, 20 have a condition. A test flags 16 of them, and also flags 18 healthy people. You are flagged: chance you have it?	47.0588235294118%	Only the flagged people matter: 16 / (16 + 18) = 47.1%	0.1	1
+1	Exact · Expectation	Roll a fair 8-sided die until you get 5 or more. Expected number of rolls?	2	Each roll succeeds with chance 4/8, so on average 8/4 = 2 rolls	0.01	0.06
+1	Exact · Expectation	Roll a fair 20-sided die until you get 18 or more. Expected number of rolls?	6.66666666666667	Each roll succeeds with chance 3/20, so on average 20/3 = 6.667 rolls	0.0133333	0.2
+1	Exact · Bayes	Out of 1,000 people, 10 have a condition. A test flags 9 of them, and also flags 18 healthy people. You are flagged: chance you have it?	33.3333333333333%	Only the flagged people matter: 9 / (9 + 18) = 33.3%	0.1	1
+2	Estimate · Bayes	A condition affects 2% of people. A test catches 95% of cases and flags 5% of healthy people. You test positive: estimate the chance you have it.	27.9411764705882%	Think of 1,000 people: 19 true positives against 49 false ones, so 27.9%	5.58824	11.1765
+1	Exact · Urns	An urn holds 3 red and 3 blue balls. Draw two without replacement. Chance of one of each colour?	60%	Red then blue or blue then red: 2 × 3 × 3 / (6 × 5) = 60%	0.1	1
+2	Estimate · Normal	Roll 36 fair dice. Estimate the chance the total is at least 146.	2.83551073110171%	Mean 126, sd √(36 × 35/12) = 10.25, so 146 is about 2 sd up: about 2.3%. Exact: 2.8%	5	10
+1	Exact · Bayes	Out of 1,000 people, 10 have a condition. A test flags 8 of them, and also flags 90 healthy people. You are flagged: chance you have it?	8.16326530612245%	Only the flagged people matter: 8 / (8 + 90) = 8.2%	0.1	1
+1	Exact · Expectation	Roll a fair 20-sided die until you get 11 or more. Expected number of rolls?	2	Each roll succeeds with chance 10/20, so on average 20/10 = 2 rolls	0.01	0.06
+2	Estimate · Bayes	A condition affects 2% of people. A test catches 90% of cases and flags 10% of healthy people. You test positive: estimate the chance you have it.	15.5172413793103%	Think of 1,000 people: 18 true positives against 98 false ones, so 15.5%	5	10
+2	Estimate · Cards	Deal 5 cards from a shuffled deck. Estimate the chance of at least one ace.	34.1158001662203%	1 − C(48,5)/C(52,5) = 34.1%. Roughly 1 − (12/13)^5.	6.82316	13.6463
+2	Estimate · Coins	Flip a fair coin 20 times. Estimate the chance of a run of at least 4 heads in a row.	47.8018760681152%	Track the current run length step by step: 47.8%. Rough guide: about n/2^(k+1) runs start in n flips.	9.56038	19.1208
+1	Exact · Dice	Roll two fair dice. Chance the total is exactly 7?	16.6666666666667%	6 of the 36 outcomes give 7: 6/36 = 16.7%	0.1	1
+2	Estimate · Normal	Roll 100 fair dice. Estimate the chance the total is at least 376.	6.7754102631664%	Mean 350, sd √(100 × 35/12) = 17.08, so 376 is about 1.5 sd up: about 6.7%. Exact: 6.8%	5	10
+2	Estimate · Expectation	Roll 4 fair 20-sided dice. Estimate the expected value of the highest.	16.4833375	Roughly n/(n + 1) of the way up the range: E = Σ P(max ≥ k) = 16.48	1.64833	4.12083
+2	Estimate · Dice	Roll a fair die 3 times. Estimate the chance of at least one six.	42.1296296296296%	1 − (5/6)^3 = 42.1%. Handy: (5/6)^4 ≈ 0.48, (5/6)^6 ≈ 1/3.	8.42593	16.8519
+2	Estimate · Bayes	A condition affects 1% of people. A test catches 90% of cases and flags 10% of healthy people. You test positive: estimate the chance you have it.	8.33333333333333%	Think of 1,000 people: 9 true positives against 99 false ones, so 8.3%	5	10
+2	Estimate · Cards	Deal 2 cards from a shuffled deck. Estimate the chance of at least one heart.	44.1176470588235%	1 − C(39,2)/C(52,2) = 44.1%. Roughly 1 − (3/4)^2.	8.82353	17.6471
+1	Exact · Expectation	Roll a fair die 12 times. Expected number of sixes?	2	12 × 1/6 = 2	0.01	0.06
+1	Exact · Coins	Flip 8 fair coins. Chance of exactly 4 heads?	27.34375%	C(8,4) / 2^8 = 70/256 = 27.3%	0.1	1

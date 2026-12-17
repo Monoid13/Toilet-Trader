@@ -1,0 +1,270 @@
+2		√851,881	922.973997466884	√851,881 ≈ 923	0	0
+2		1.05²³	3.07152375591781	Rule of 72: doubles every 14.4 years, so about 2 to the power 1.597; exactly 3.072	0	0
+2		1.09¹³	3.06580461214336	Rule of 72: doubles every 8 years, so about 2 to the power 1.625; exactly 3.066	0	0
+2		69,801 ÷ 84	830.964285714286	69,801 ÷ 84 ≈ 831	0	0
+1		Expected coin flips until 6 heads in a row	126	2⁷ − 2 = 126	0	0
+1		Expected number of different faces seen in 6 rolls of a die	3.99061213991769	6 × (1 − (5/6)⁶) ≈ 3.991	0	0
+0	%	Two dice total exactly 8	13.8888888888889	5 of 36 rolls = 5/36 ≈ 13.9%	0	0
+1		7 balls are dropped at random into 17 boxes. Expected number of empty boxes	11.1210642629339	17 × (1 − 1/17)⁷ ≈ 11.12	0	0
+0	%	A card drawn from a deck is a red king	3.84615384615385	2 of 52 cards = 2/52 = 1/26 ≈ 3.85%	0	0
+0	%	At least 1 head in 6 coin flips	98.4375	63 of the 2⁶ sequences = 63/64 ≈ 98.4%	0	0
+0	%	An urn has 4 red and 2 blue balls: two drawn are both red	40	4/6 × 3/5 = 12/30 = 2/5 ≈ 40.0%	0	0
+1		15 balls are dropped at random into 14 boxes. Expected number of empty boxes	4.60635903285817	14 × (1 − 1/14)¹⁵ ≈ 4.606	0	0
+0	%	Exactly 2 heads in 8 coin flips	10.9375	C(8, 2) / 2⁸ = 28/256 = 7/64 ≈ 10.9%	0	0
+2		86% of 31,139	26779.54	0.86 × 31,139 = 26,780	0	0
+0	%	8 coin flips all land the same way	0.78125	2 of the 2⁸ sequences = 2/256 = 1/128 ≈ 0.781%	0	0
+1		Expected highest number when rolling 6 dice	5.56029235253772	Sum over m = 1 to 6 of P(max ≥ m) = 1 − ((m − 1)/6)⁶ ≈ 5.56	0	0
+1		Expected highest number when rolling 3 dice	4.95833333333333	Sum over m = 1 to 6 of P(max ≥ m) = 1 − ((m − 1)/6)³ ≈ 4.958	0	0
+2		9,274 × 334	3097516	9,274 × 334 = 3,097,516	0	0
+2		38,786 ÷ 89	435.797752808989	38,786 ÷ 89 ≈ 435.8	0	0
+1		14 balls are dropped at random into 18 boxes. Expected number of empty boxes	8.08616004712131	18 × (1 − 1/18)¹⁴ ≈ 8.086	0	0
+0	%	Exactly 1 head in 3 coin flips	37.5	C(3, 1) / 2³ = 3/8 ≈ 37.5%	0	0
+0	%	3 coin flips all land the same way	25	2 of the 2³ sequences = 2/8 = 1/4 ≈ 25.0%	0	0
+2		92,617 ÷ 13	7124.38461538462	92,617 ÷ 13 ≈ 7,124	0	0
+1		Expected number of different faces seen in 12 rolls of a die	5.32706007129231	6 × (1 − (5/6)¹²) ≈ 5.327	0	0
+0	%	A random whole number from 1 to 100 is divisible by 7	14	14 of 100 = 14/100 = 7/50 ≈ 14.0%	0	0
+0	%	Exactly 2 heads in 10 coin flips	4.39453125	C(10, 2) / 2¹⁰ = 45/1024 ≈ 4.39%	0	0
+1		Expected highest number when rolling 2 dice	4.47222222222222	Sum over m = 1 to 6 of P(max ≥ m) = 1 − ((m − 1)/6)² ≈ 4.472	0	0
+2		80 × 30 × 94	225600	80 × 30 = 2,400; × 94 = 225,600	0	0
+0	%	Two dice total exactly 10	8.33333333333333	3 of 36 rolls = 3/36 = 1/12 ≈ 8.33%	0	0
+0	%	Two of 40 people share a birthday	89.1231809817949	1 − (365 × 364 × … × 326) / 365⁴⁰ ≈ 89.1%	0	0
+2		1.09²⁴	7.91108317468183	Rule of 72: doubles every 8 years, so about 2 to the power 3; exactly 7.911	0	0
+2		60% of 5,986	3591.6	0.60 × 5,986 = 3,592	0	0
+2		89% of 67,469	60047.41	0.89 × 67,469 = 60,047	0	0
+1		Expected lowest number when rolling 3 dice	2.04166666666667	Sum over m = 1 to 6 of P(min ≥ m) = ((7 − m)/6)³ ≈ 2.042	0	0
+1		Expected number of different faces seen in 5 rolls of a die	3.58873456790123	6 × (1 − (5/6)⁵) ≈ 3.589	0	0
+0	%	At least one six in 8 rolls of a die	76.7431960638622	1 − (5/6)⁸ ≈ 76.7%	0	0
+0	%	At least one six in 2 rolls of a die	30.5555555555555	1 − (5/6)² ≈ 30.6%	0	0
+1		Expected coin flips until 4 heads in a row	30	2⁵ − 2 = 30	0	0
+2		96 × 42 × 58	233856	96 × 42 = 4,032; × 58 = 233,856	0	0
+2		43 × 44 × 63	119196	43 × 44 = 1,892; × 63 = 119,196	0	0
+0	%	Three dice all show the same number	2.77777777777778	6 of 216 rolls = 6/216 = 1/36 ≈ 2.78%	0	0
+2		74,519 ÷ 28	2661.39285714286	74,519 ÷ 28 ≈ 2,661	0	0
+2		76,614 ÷ 71	1079.07042253521	76,614 ÷ 71 ≈ 1,079	0	0
+1		Expected highest number when rolling 5 dice	5.43094135802469	Sum over m = 1 to 6 of P(max ≥ m) = 1 − ((m − 1)/6)⁵ ≈ 5.431	0	0
+0	%	At least one six in a roll of three dice	42.1296296296296	216 − 125 of 216 rolls = 91/216 ≈ 42.1%	0	0
+2		71,922 ÷ 59	1219.01694915254	71,922 ÷ 59 ≈ 1,219	0	0
+2		√738,743	859.501599765818	√738,743 ≈ 859.5	0	0
+0	%	At least 3 heads in 4 coin flips	31.25	5 of the 2⁴ sequences = 5/16 ≈ 31.2%	0	0
+1		20 balls are dropped at random into 14 boxes. Expected number of empty boxes	3.18005307384387	14 × (1 − 1/14)²⁰ ≈ 3.18	0	0
+0	%	The first head comes on flip 4 exactly	6.25	(1/2)⁴ = 1/16 ≈ 6.25%	0	0
+1		Expected number of different faces seen in 8 rolls of a die	4.60459176383173	6 × (1 − (5/6)⁸) ≈ 4.605	0	0
+1		Expected draws, with replacement, to collect all 4 different coupons	8.33333333333333	4 × (1 + 1/2 + … + 1/4) ≈ 8.333	0	0
+2		√630,031	793.744921243594	√630,031 ≈ 793.7	0	0
+0	%	Two dice total exactly 9	11.1111111111111	4 of 36 rolls = 4/36 = 1/9 ≈ 11.1%	0	0
+2		√179,786	424.011792288847	√179,786 ≈ 424	0	0
+2		√213,693	462.269401972486	√213,693 ≈ 462.3	0	0
+0	%	Three dice total exactly 6	4.62962962962963	10 of 216 rolls = 10/216 = 5/108 ≈ 4.63%	0	0
+2		3,906 × 844	3296664	3,906 × 844 = 3,296,664	0	0
+0	%	Two of 55 people share a birthday	98.6262288816446	1 − (365 × 364 × … × 311) / 365⁵⁵ ≈ 98.6%	0	0
+2		62 × 97 × 20	120280	62 × 97 = 6,014; × 20 = 120,280	0	0
+1		Expected number of different faces seen in 11 rolls of a die	5.19247208555077	6 × (1 − (5/6)¹¹) ≈ 5.192	0	0
+0	%	Exactly 0 heads in 2 coin flips	25	C(2, 0) / 2² = 1/4 ≈ 25.0%	0	0
+0	%	At least one six in 4 rolls of a die	51.7746913580247	1 − (5/6)⁴ ≈ 51.8%	0	0
+1		Expected number of different faces seen in 9 rolls of a die	4.83715980319311	6 × (1 − (5/6)⁹) ≈ 4.837	0	0
+2		7,118 × 726	5167668	7,118 × 726 = 5,167,668	0	0
+0	%	Exactly 8 heads in 9 coin flips	1.7578125	C(9, 8) / 2⁹ = 9/512 ≈ 1.76%	0	0
+2		42,139 ÷ 95	443.568421052632	42,139 ÷ 95 ≈ 443.6	0	0
+0	%	At least one six in 5 rolls of a die	59.8122427983539	1 − (5/6)⁵ ≈ 59.8%	0	0
+0	%	7 coin flips all land the same way	1.5625	2 of the 2⁷ sequences = 2/128 = 1/64 ≈ 1.56%	0	0
+1		Expected number of different faces seen in 7 rolls of a die	4.32551011659808	6 × (1 − (5/6)⁷) ≈ 4.326	0	0
+2		√988,909	994.439037849983	√988,909 ≈ 994.4	0	0
+2		1.10²⁵	10.8347059433884	Rule of 72: doubles every 7.2 years, so about 2 to the power 3.472; exactly 10.83	0	0
+1		Expected lowest number when rolling 4 dice	1.7554012345679	Sum over m = 1 to 6 of P(min ≥ m) = ((7 − m)/6)⁴ ≈ 1.755	0	0
+1		Expected draws, with replacement, to collect all 8 different coupons	21.7428571428571	8 × (1 + 1/2 + … + 1/8) ≈ 21.74	0	0
+0	%	No six in the first 4 rolls of a die	48.2253086419753	(5/6)⁴ ≈ 48.2%	0	0
+2		34 × 16 × 39	21216	34 × 16 = 544; × 39 = 21,216	0	0
+0	%	Exactly 6 heads in 6 coin flips	1.5625	C(6, 6) / 2⁶ = 1/64 ≈ 1.56%	0	0
+2		17,208 ÷ 85	202.447058823529	17,208 ÷ 85 ≈ 202.4	0	0
+0	%	A random whole number from 1 to 100 has a 7 among its digits	19	19 of 100 = 19/100 ≈ 19.0%	0	0
+0	%	Two of 25 people share a birthday	56.8699703969464	1 − (365 × 364 × … × 341) / 365²⁵ ≈ 56.9%	0	0
+0	%	An urn has 4 red and 6 blue balls: two drawn are one of each colour	53.3333333333333	2 × 4/10 × 6/9 = 48/90 = 8/15 ≈ 53.3%	0	0
+1		Expected coin flips until 5 heads in a row	62	2⁶ − 2 = 62	0	0
+1		5 balls are dropped at random into 20 boxes. Expected number of empty boxes	15.47561875	20 × (1 − 1/20)⁵ ≈ 15.48	0	0
+2		√166,020	407.455519044717	√166,020 ≈ 407.5	0	0
+2		53% of 85,427	45276.31	0.53 × 85,427 = 45,276	0	0
+1		Expected draws, with replacement, to collect all 12 different coupons	37.2385281385281	12 × (1 + 1/2 + … + 1/12) ≈ 37.24	0	0
+2		35 × 60 × 54	113400	35 × 60 = 2,100; × 54 = 113,400	0	0
+2		√76,016	275.709992564651	√76,016 ≈ 275.7	0	0
+0	%	At least 5 heads in 8 coin flips	36.328125	93 of the 2⁸ sequences = 93/256 ≈ 36.3%	0	0
+1		12 balls are dropped at random into 19 boxes. Expected number of empty boxes	9.93071345507897	19 × (1 − 1/19)¹² ≈ 9.931	0	0
+2		1.04¹⁰	1.48024428491834	Rule of 72: doubles every 18 years, so about 2 to the power 0.5556; exactly 1.48	0	0
+2		√590,347	768.340419345488	√590,347 ≈ 768.3	0	0
+2		44% of 7,928	3488.32	0.44 × 7,928 = 3,488	0	0
+1		Expected draws, with replacement, to collect all 20 different coupons	71.9547931428736	20 × (1 + 1/2 + … + 1/20) ≈ 71.95	0	0
+0	%	A random whole number from 1 to 100 is a perfect cube	4	4 of 100 = 4/100 = 1/25 ≈ 4.00%	0	0
+1		Expected coin flips until 7 heads in a row	254	2⁸ − 2 = 254	0	0
+2		42 × 43 × 88	158928	42 × 43 = 1,806; × 88 = 158,928	0	0
+0	%	At least one six in 6 rolls of a die	66.5102023319616	1 − (5/6)⁶ ≈ 66.5%	0	0
+0	%	A card drawn from a deck is a heart or a face card	42.3076923076923	22 of 52 cards = 22/52 = 11/26 ≈ 42.3%	0	0
+2		13,887 ÷ 91	152.604395604396	13,887 ÷ 91 ≈ 152.6	0	0
+0	%	Two cards drawn from a deck are the same suit	23.5294117647059	12/51 for the second card = 624/2652 = 4/17 ≈ 23.5%	0	0
+0	%	A card drawn from a deck is an ace	7.69230769230769	4 of 52 cards = 4/52 = 1/13 ≈ 7.69%	0	0
+2		39 × 95 × 65	240825	39 × 95 = 3,705; × 65 = 240,825	0	0
+2		2,490 × 305	759450	2,490 × 305 = 759,450	0	0
+1		18 balls are dropped at random into 9 boxes. Expected number of empty boxes	1.08018242134054	9 × (1 − 1/9)¹⁸ ≈ 1.08	0	0
+2		6,897 × 604	4165788	6,897 × 604 = 4,165,788	0	0
+2		68 × 79 × 54	290088	68 × 79 = 5,372; × 54 = 290,088	0	0
+1		Expected draws, with replacement, to collect all 5 different coupons	11.4166666666667	5 × (1 + 1/2 + … + 1/5) ≈ 11.42	0	0
+0	%	The first head comes on flip 1 exactly	50	(1/2)¹ = 1/2 ≈ 50.0%	0	0
+1		20 balls are dropped at random into 16 boxes. Expected number of empty boxes	4.40094063821338	16 × (1 − 1/16)²⁰ ≈ 4.401	0	0
+2		7,758 × 766	5942628	7,758 × 766 = 5,942,628	0	0
+0	%	Exactly 2 heads in 4 coin flips	37.5	C(4, 2) / 2⁴ = 6/16 = 3/8 ≈ 37.5%	0	0
+1		Expected number of different faces seen in 10 rolls of a die	5.03096650266092	6 × (1 − (5/6)¹⁰) ≈ 5.031	0	0
+0	%	An urn has 4 red and 6 blue balls: two drawn are both red	13.3333333333333	4/10 × 3/9 = 12/90 = 2/15 ≈ 13.3%	0	0
+0	%	Two of 20 people share a birthday	41.143838358058	1 − (365 × 364 × … × 346) / 365²⁰ ≈ 41.1%	0	0
+2		1,354 × 976	1321504	1,354 × 976 = 1,321,504	0	0
+1		Expected coin flips until 2 heads in a row	6	2³ − 2 = 6	0	0
+0	%	At least 6 heads in 9 coin flips	25.390625	130 of the 2⁹ sequences = 130/512 = 65/256 ≈ 25.4%	0	0
+0	%	Two dice total exactly 7	16.6666666666667	6 of 36 rolls = 6/36 = 1/6 ≈ 16.7%	0	0
+2		48% of 85,266	40927.68	0.48 × 85,266 = 40,928	0	0
+2		91 × 74 × 53	356902	91 × 74 = 6,734; × 53 = 356,902	0	0
+2		√767,671	876.168362816188	√767,671 ≈ 876.2	0	0
+2		1.09¹⁶	3.9703058810594	Rule of 72: doubles every 8 years, so about 2 to the power 2; exactly 3.97	0	0
+0	%	At least one six in 3 rolls of a die	42.1296296296296	1 − (5/6)³ ≈ 42.1%	0	0
+0	%	Two dice total 6 or more	72.2222222222222	26 of 36 rolls = 26/36 = 13/18 ≈ 72.2%	0	0
+1		18 balls are dropped at random into 16 boxes. Expected number of empty boxes	5.00729245947834	16 × (1 − 1/16)¹⁸ ≈ 5.007	0	0
+2		76% of 18,919	14378.44	0.76 × 18,919 = 14,378	0	0
+2		82,450 ÷ 93	886.559139784946	82,450 ÷ 93 ≈ 886.6	0	0
+0	%	Two dice total 9 or more	27.7777777777778	10 of 36 rolls = 10/36 = 5/18 ≈ 27.8%	0	0
+1		23 balls are dropped at random into 14 boxes. Expected number of empty boxes	2.54612849972121	14 × (1 − 1/14)²³ ≈ 2.546	0	0
+1		Expected number of different faces seen in 4 rolls of a die	3.10648148148148	6 × (1 − (5/6)⁴) ≈ 3.106	0	0
+2		75,160 ÷ 64	1174.375	75,160 ÷ 64 ≈ 1,174	0	0
+1		Expected lowest number when rolling 5 dice	1.56905864197531	Sum over m = 1 to 6 of P(min ≥ m) = ((7 − m)/6)⁵ ≈ 1.569	0	0
+2		√653,353	808.302542368883	√653,353 ≈ 808.3	0	0
+0	%	Three dice total exactly 10	12.5	27 of 216 rolls = 27/216 = 1/8 ≈ 12.5%	0	0
+2		77% of 15,933	12268.41	0.77 × 15,933 = 12,268	0	0
+0	%	At least 3 heads in 6 coin flips	65.625	42 of the 2⁶ sequences = 42/64 = 21/32 ≈ 65.6%	0	0
+0	%	At least 3 heads in 7 coin flips	77.34375	99 of the 2⁷ sequences = 99/128 ≈ 77.3%	0	0
+0	%	No six in the first 7 rolls of a die	27.9081647233654	(5/6)⁷ ≈ 27.9%	0	0
+2		1.10¹⁵	4.17724816941566	Rule of 72: doubles every 7.2 years, so about 2 to the power 2.083; exactly 4.177	0	0
+2		69 × 26 × 56	100464	69 × 26 = 1,794; × 56 = 100,464	0	0
+2		3,720 × 863	3210360	3,720 × 863 = 3,210,360	0	0
+0	%	Two dice total 7 or more	58.3333333333333	21 of 36 rolls = 21/36 = 7/12 ≈ 58.3%	0	0
+2		√750,092	866.078518380406	√750,092 ≈ 866.1	0	0
+2		1,315 × 407	535205	1,315 × 407 = 535,205	0	0
+2		50 × 51 × 21	53550	50 × 51 = 2,550; × 21 = 53,550	0	0
+2		1.05²⁸	3.92012913845865	Rule of 72: doubles every 14.4 years, so about 2 to the power 1.944; exactly 3.92	0	0
+0	%	Two cards drawn from a deck are both face cards	4.97737556561086	12/52 × 11/51 = 132/2652 = 11/221 ≈ 4.98%	0	0
+0	%	No six in the first 3 rolls of a die	57.8703703703704	(5/6)³ ≈ 57.9%	0	0
+2		62% of 14,592	9047.04	0.62 × 14,592 = 9,047	0	0
+2		80,624 ÷ 42	1919.61904761905	80,624 ÷ 42 ≈ 1,920	0	0
+2		33,660 ÷ 81	415.555555555556	33,660 ÷ 81 ≈ 415.6	0	0
+1		Expected lowest number when rolling 2 dice	2.52777777777778	Sum over m = 1 to 6 of P(min ≥ m) = ((7 − m)/6)² ≈ 2.528	0	0
+2		36 × 22 × 60	47520	36 × 22 = 792; × 60 = 47,520	0	0
+0	%	Exactly 1 head in 4 coin flips	25	C(4, 1) / 2⁴ = 4/16 = 1/4 ≈ 25.0%	0	0
+0	%	A card drawn from a deck is a heart	25	13 of 52 cards = 13/52 = 1/4 ≈ 25.0%	0	0
+2		34,250 ÷ 71	482.394366197183	34,250 ÷ 71 ≈ 482.4	0	0
+2		72% of 22,191	15977.52	0.72 × 22,191 = 15,978	0	0
+0	%	Two dice total exactly 5	11.1111111111111	4 of 36 rolls = 4/36 = 1/9 ≈ 11.1%	0	0
+0	%	Three dice all show different numbers	55.5555555555556	6 × 5 × 4 of 216 = 120/216 = 5/9 ≈ 55.6%	0	0
+1		7 balls are dropped at random into 10 boxes. Expected number of empty boxes	4.782969	10 × (1 − 1/10)⁷ ≈ 4.783	0	0
+0	%	A die shows a six	16.6666666666667	1/6 ≈ 16.7%	0	0
+2		1.06²⁸	5.11168669714601	Rule of 72: doubles every 12 years, so about 2 to the power 2.333; exactly 5.112	0	0
+1		22 balls are dropped at random into 6 boxes. Expected number of empty boxes	0.108683555435787	6 × (1 − 1/6)²² ≈ 0.1087	0	0
+2		32 × 90 × 70	201600	32 × 90 = 2,880; × 70 = 201,600	0	0
+0	%	Exactly 3 heads in 3 coin flips	12.5	C(3, 3) / 2³ = 1/8 ≈ 12.5%	0	0
+2		1.07¹⁰	1.96715135728957	Rule of 72: doubles every 10.29 years, so about 2 to the power 0.9722; exactly 1.967	0	0
+1		Expected highest number when rolling 4 dice	5.2445987654321	Sum over m = 1 to 6 of P(max ≥ m) = 1 − ((m − 1)/6)⁴ ≈ 5.245	0	0
+2		8,482 × 847	7184254	8,482 × 847 = 7,184,254	0	0
+0	%	5 coin flips all land the same way	6.25	2 of the 2⁵ sequences = 2/32 = 1/16 ≈ 6.25%	0	0
+0	%	At least 2 heads in 4 coin flips	68.75	11 of the 2⁴ sequences = 11/16 ≈ 68.8%	0	0
+1		12 balls are dropped at random into 12 boxes. Expected number of empty boxes	4.22394753616964	12 × (1 − 1/12)¹² ≈ 4.224	0	0
+2		√936,525	967.742217741894	√936,525 ≈ 967.7	0	0
+2		49,099 ÷ 30	1636.63333333333	49,099 ÷ 30 ≈ 1,637	0	0
+2		93,930 ÷ 34	2762.64705882353	93,930 ÷ 34 ≈ 2,763	0	0
+0	%	Two dice total 11 or more	8.33333333333333	3 of 36 rolls = 3/36 = 1/12 ≈ 8.33%	0	0
+2		50 × 85 × 79	335750	50 × 85 = 4,250; × 79 = 335,750	0	0
+0	%	The first head comes on flip 5 exactly	3.125	(1/2)⁵ = 1/32 ≈ 3.12%	0	0
+2		8,126 × 127	1032002	8,126 × 127 = 1,032,002	0	0
+0	%	Two dice total exactly 3	5.55555555555556	2 of 36 rolls = 2/36 = 1/18 ≈ 5.56%	0	0
+2		7,293 × 330	2406690	7,293 × 330 = 2,406,690	0	0
+2		97,537 ÷ 54	1806.24074074074	97,537 ÷ 54 ≈ 1,806	0	0
+2		2,611 × 324	845964	2,611 × 324 = 845,964	0	0
+2		46% of 14,616	6723.36	0.46 × 14,616 = 6,723	0	0
+2		√241,167	491.087568565933	√241,167 ≈ 491.1	0	0
+0	%	Three dice total exactly 9	11.5740740740741	25 of 216 rolls = 25/216 ≈ 11.6%	0	0
+2		6,892 × 258	1778136	6,892 × 258 = 1,778,136	0	0
+2		√646,161	803.841402267885	√646,161 ≈ 803.8	0	0
+2		5,769 × 457	2636433	5,769 × 457 = 2,636,433	0	0
+0	%	A card drawn from a deck is red	50	26 of 52 cards = 26/52 = 1/2 ≈ 50.0%	0	0
+2		65 × 26 × 51	86190	65 × 26 = 1,690; × 51 = 86,190	0	0
+0	%	Two dice total exactly 4	8.33333333333333	3 of 36 rolls = 3/36 = 1/12 ≈ 8.33%	0	0
+2		√831,706	911.979166428707	√831,706 ≈ 912	0	0
+0	%	An urn has 6 red and 4 blue balls: two drawn are both red	33.3333333333333	6/10 × 5/9 = 30/90 = 1/3 ≈ 33.3%	0	0
+2		√525,228	724.72615517863	√525,228 ≈ 724.7	0	0
+2		1.08¹⁵	3.17216911419827	Rule of 72: doubles every 9 years, so about 2 to the power 1.667; exactly 3.172	0	0
+0	%	At least 6 heads in 7 coin flips	6.25	8 of the 2⁷ sequences = 8/128 = 1/16 ≈ 6.25%	0	0
+2		70,299 ÷ 86	817.43023255814	70,299 ÷ 86 ≈ 817.4	0	0
+0	%	Exactly 1 head in 10 coin flips	0.9765625	C(10, 1) / 2¹⁰ = 10/1024 = 5/512 ≈ 0.977%	0	0
+2		79 × 87 × 33	226809	79 × 87 = 6,873; × 33 = 226,809	0	0
+0	%	A random whole number from 1 to 100 is prime	25	25 of 100 = 25/100 = 1/4 ≈ 25.0%	0	0
+1		Expected coin flips until 3 heads in a row	14	2⁴ − 2 = 14	0	0
+0	%	At least 3 heads in 10 coin flips	94.53125	968 of the 2¹⁰ sequences = 968/1024 = 121/128 ≈ 94.5%	0	0
+2		10,768 ÷ 53	203.169811320755	10,768 ÷ 53 ≈ 203.2	0	0
+2		37% of 81,860	30288.2	0.37 × 81,860 = 30,288	0	0
+2		1.05²⁷	3.73345632234157	Rule of 72: doubles every 14.4 years, so about 2 to the power 1.875; exactly 3.733	0	0
+1		7 balls are dropped at random into 11 boxes. Expected number of empty boxes	5.64473930053777	11 × (1 − 1/11)⁷ ≈ 5.645	0	0
+0	%	Exactly 6 heads in 10 coin flips	20.5078125	C(10, 6) / 2¹⁰ = 210/1024 = 105/512 ≈ 20.5%	0	0
+2		3,677 × 562	2066474	3,677 × 562 = 2,066,474	0	0
+2		17,405 ÷ 93	187.150537634409	17,405 ÷ 93 ≈ 187.2	0	0
+0	%	Two of 35 people share a birthday	81.4383238874715	1 − (365 × 364 × … × 331) / 365³⁵ ≈ 81.4%	0	0
+0	%	Exactly 1 head in 8 coin flips	3.125	C(8, 1) / 2⁸ = 8/256 = 1/32 ≈ 3.12%	0	0
+2		46% of 35,922	16524.12	0.46 × 35,922 = 16,524	0	0
+1		16 balls are dropped at random into 9 boxes. Expected number of empty boxes	1.36710587700912	9 × (1 − 1/9)¹⁶ ≈ 1.367	0	0
+2		40,241 ÷ 77	522.61038961039	40,241 ÷ 77 ≈ 522.6	0	0
+0	%	No six in the first 6 rolls of a die	33.4897976680384	(5/6)⁶ ≈ 33.5%	0	0
+2		58% of 54,799	31783.42	0.58 × 54,799 = 31,783	0	0
+0	%	Two dice total exactly 11	5.55555555555556	2 of 36 rolls = 2/36 = 1/18 ≈ 5.56%	0	0
+2		4,798 × 377	1808846	4,798 × 377 = 1,808,846	0	0
+2		28,983 ÷ 17	1704.88235294118	28,983 ÷ 17 ≈ 1,705	0	0
+2		√881,482	938.872728329032	√881,482 ≈ 938.9	0	0
+0	%	Two cards drawn from a deck are both red	24.5098039215686	26/52 × 25/51 = 650/2652 = 25/102 ≈ 24.5%	0	0
+2		83,766 ÷ 15	5584.4	83,766 ÷ 15 ≈ 5,584	0	0
+2		2,879 × 486	1399194	2,879 × 486 = 1,399,194	0	0
+2		23 × 70 × 13	20930	23 × 70 = 1,610; × 13 = 20,930	0	0
+0	%	An urn has 4 red and 7 blue balls: two drawn are one of each colour	50.9090909090909	2 × 4/11 × 7/10 = 56/110 = 28/55 ≈ 50.9%	0	0
+2		8,204 × 382	3133928	8,204 × 382 = 3,133,928	0	0
+0	%	Two dice total 8 or more	41.6666666666667	15 of 36 rolls = 15/36 = 5/12 ≈ 41.7%	0	0
+2		78,215 ÷ 33	2370.15151515152	78,215 ÷ 33 ≈ 2,370	0	0
+2		37,611 ÷ 18	2089.5	37,611 ÷ 18 ≈ 2,090	0	0
+0	%	Two dice total 12 or more	2.77777777777778	1 of 36 rolls = 1/36 ≈ 2.78%	0	0
+2		1.07¹³	2.40984500018808	Rule of 72: doubles every 10.29 years, so about 2 to the power 1.264; exactly 2.41	0	0
+0	%	The first head comes on flip 6 exactly	1.5625	(1/2)⁶ = 1/64 ≈ 1.56%	0	0
+2		√672,736	820.204852460652	√672,736 ≈ 820.2	0	0
+2		√671,457	819.4247982579	√671,457 ≈ 819.4	0	0
+2		21,660 ÷ 81	267.407407407407	21,660 ÷ 81 ≈ 267.4	0	0
+0	%	An urn has 4 red and 4 blue balls: two drawn are both red	21.4285714285714	4/8 × 3/7 = 12/56 = 3/14 ≈ 21.4%	0	0
+2		60,016 ÷ 38	1579.36842105263	60,016 ÷ 38 ≈ 1,579	0	0
+0	%	Exactly 6 heads in 9 coin flips	16.40625	C(9, 6) / 2⁹ = 84/512 = 21/128 ≈ 16.4%	0	0
+2		3,852 × 376	1448352	3,852 × 376 = 1,448,352	0	0
+0	%	No six in the first 5 rolls of a die	40.1877572016461	(5/6)⁵ ≈ 40.2%	0	0
+2		77 × 26 × 66	132132	77 × 26 = 2,002; × 66 = 132,132	0	0
+2		1.08³⁰	10.0626568890734	Rule of 72: doubles every 9 years, so about 2 to the power 3.333; exactly 10.06	0	0
+2		√352,470	593.691839256697	√352,470 ≈ 593.7	0	0
+2		√328,263	572.942405482436	√328,263 ≈ 572.9	0	0
+1		14 balls are dropped at random into 12 boxes. Expected number of empty boxes	3.54928924914255	12 × (1 − 1/12)¹⁴ ≈ 3.549	0	0
+2		1.12¹³	4.36349311165262	Rule of 72: doubles every 6 years, so about 2 to the power 2.167; exactly 4.363	0	0
+2		84,052 ÷ 71	1183.83098591549	84,052 ÷ 71 ≈ 1,184	0	0
+2		86,431 ÷ 46	1878.9347826087	86,431 ÷ 46 ≈ 1,879	0	0
+0	%	Two of 15 people share a birthday	25.2901319763686	1 − (365 × 364 × … × 351) / 365¹⁵ ≈ 25.3%	0	0
+2		√424,815	651.778336553157	√424,815 ≈ 651.8	0	0
+1		Expected number of different faces seen in 3 rolls of a die	2.52777777777778	6 × (1 − (5/6)³) ≈ 2.528	0	0
+0	%	At least 3 heads in 9 coin flips	91.015625	466 of the 2⁹ sequences = 466/512 = 233/256 ≈ 91.0%	0	0
+2		51 × 74 × 17	64158	51 × 74 = 3,774; × 17 = 64,158	0	0
+0	%	A card drawn from a deck is a 2, 3, 4 or 5	30.7692307692308	16 of 52 cards = 16/52 = 4/13 ≈ 30.8%	0	0
+0	%	A random whole number from 1 to 100 is a multiple of 4	25	25 of 100 = 25/100 = 1/4 ≈ 25.0%	0	0
+2		34% of 47,209	16051.06	0.34 × 47,209 = 16,051	0	0
+1		26 balls are dropped at random into 10 boxes. Expected number of empty boxes	0.646108188922668	10 × (1 − 1/10)²⁶ ≈ 0.6461	0	0
+2		6,044 × 359	2169796	6,044 × 359 = 2,169,796	0	0
+1		17 balls are dropped at random into 18 boxes. Expected number of empty boxes	6.81195204243947	18 × (1 − 1/18)¹⁷ ≈ 6.812	0	0
+2		4,043 × 635	2567305	4,043 × 635 = 2,567,305	0	0
+2		19,825 ÷ 71	279.225352112676	19,825 ÷ 71 ≈ 279.2	0	0
+0	%	6 coin flips all land the same way	3.125	2 of the 2⁶ sequences = 2/64 = 1/32 ≈ 3.12%	0	0
+1		Expected rolls of a die until every face has come up	14.7	6 × (1 + 1/2 + … + 1/6) ≈ 14.7	0	0
+2		1.07¹¹	2.10485195229984	Rule of 72: doubles every 10.29 years, so about 2 to the power 1.069; exactly 2.105	0	0
+1		25 balls are dropped at random into 19 boxes. Expected number of empty boxes	4.91729433541263	19 × (1 − 1/19)²⁵ ≈ 4.917	0	0
+2		1,727 × 339	585453	1,727 × 339 = 585,453	0	0
+0	%	Two dice total 5 or more	83.3333333333333	30 of 36 rolls = 30/36 = 5/6 ≈ 83.3%	0	0
+1		22 balls are dropped at random into 19 boxes. Expected number of empty boxes	5.78321705188532	19 × (1 − 1/19)²² ≈ 5.783	0	0
+2		1.07²⁴	5.07236695338588	Rule of 72: doubles every 10.29 years, so about 2 to the power 2.333; exactly 5.072	0	0

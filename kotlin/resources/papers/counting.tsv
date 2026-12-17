@@ -1,0 +1,316 @@
+1	Combinations	How many ways are there to choose a committee of 4 from 9 people?	126	C(9, 4) = 9 × 8 × 7 × 6 ÷ 4! = 126. Order doesn't matter, so divide the ordered picks by 4!.	0	0
+1	Arrangements	In how many different orders can 6 runners finish a race, with no ties?	720	6! = 6 × 5 × 4 × 3 × 2 × 1 = 720.	0	0
+1	Ordered picks	How many 2-letter codes can be made from 10 different letters, using each letter at most once?	90	10P2 = 10 × 9 = 90: any of 10 first, then any of the 9 left, and so on.	0	0
+1	Pairs	17 points lie on a circle. How many straight lines join two of them?	136	One per pair: C(17, 2) = 17 × 16 ÷ 2 = 136.	0	0
+1	Two dice	A red die and a blue die are rolled. In how many of the 36 outcomes do they add up to 4?	3	Totals rise 1, 2, ... 6 ways up to 7, then fall: 6 − \n4 − 7\n = 3.	0	0
+2	Stars and bars	In how many ways can 5 identical coins be put into 4 different boxes, if some boxes may stay empty?	56	Stars and bars: 5 sweets and 3 dividers in a row, C(8, 3) = 8 × 7 × 6 ÷ 3! = 56.	0	0
+2	Repeated letters	How many different arrangements are there of the letters of LEVEL?	30	5 letters, with repeats: 5! ÷ (2! 2!) = 120 ÷ 4 = 30.	0	0
+2	Round table	In how many ways can 6 guests be seated at a round dinner table, if only who sits next to whom on each side matters (rotations count as the same)?	120	Fix one person's seat, then arrange the rest: (6 − 1)! = 5! = 120.	0	0
+2	Grid paths	A city has a grid of streets. You walk 6 blocks east and 6 blocks north, never going west or south. How many different routes are there?	924	12 steps, 6 of them right: C(12, 6) = 12 × 11 × 10 × 9 × 8 × 7 ÷ 6! = 924.	0	0
+2	Inclusion-exclusion	How many of the whole numbers from 1 to 300 are divisible by 4 or by 6?	100	Inclusion-exclusion: 75 + 50 − 25 (divisible by both, i.e. by 12) = 100.	0	0
+3	Derangements	3 letters are put into their 3 addressed envelopes at random. In how many ways can every letter end up in a wrong envelope?	2	Derangements: D(n) = (n − 1)(D(n − 1) + D(n − 2)), giving 1, 2, 9, 44, 265 for n = 2 to 6. D(3) = 2.	0	0
+3	Paths through a point	On a grid of streets you walk 6 blocks east and 3 blocks north, never west or south, and stop for coffee at the corner 5 east and 2 north of the start. How many routes are there?	42	Paths to (5, 2) times paths on from there: C(7, 5) × C(2, 1) = 21 × 2 = 42.	0	0
+3	No two adjacent	In how many ways can 2 people sit in a row of 8 seats so that no two of them sit side by side? (Only which seats are taken counts.)	21	Lay out the 6 zeros; the ones go in 2 of the 7 gaps: C(7, 2) = 7 × 6 ÷ 2! = 21.	0	0
+3	At least one	A committee of 3 is chosen from 5 men and 6 women. How many committees include at least one woman?	155	All committees minus the all-men ones: C(11, 3) − C(5, 3) = 165 − 10 = 155.	0	0
+3	Three dice	A red, a blue and a green die are rolled. In how many of the 216 outcomes do they add up to 5?	6	Count the ordered triples (or use C(t − 1, 2) for totals t up to 8, and symmetry about 10.5 above): 6.	0	0
+1	Arrangements	In how many ways can 6 different books be arranged on a shelf?	720	6! = 6 × 5 × 4 × 3 × 2 × 1 = 720.	0	0
+1	Combinations	A pizza place has 6 toppings. How many different pizzas have exactly 2 different toppings?	15	C(6, 2) = 6 × 5 ÷ 2! = 15. Order doesn't matter, so divide the ordered picks by 2!.	0	0
+1	Ordered picks	8 horses run a race. How many different orders are there for the first 2 to finish?	56	8P2 = 8 × 7 = 56: any of 8 first, then any of the 7 left, and so on.	0	0
+1	Two dice	A red die and a blue die are rolled. In how many of the 36 outcomes do they add up to 10?	3	Totals rise 1, 2, ... 6 ways up to 7, then fall: 6 − \n10 − 7\n = 3.	0	0
+1	Pairs	8 people meet and everyone shakes hands with everyone else once. How many handshakes are there?	28	One per pair: C(8, 2) = 8 × 7 ÷ 2 = 28.	0	0
+2	Inclusion-exclusion	Lockers are numbered 1 to 360. How many have a number that is a multiple of 2 or a multiple of 7 (or both)?	206	Inclusion-exclusion: 180 + 51 − 25 (divisible by both, i.e. by 14) = 206.	0	0
+2	Round table	In how many ways can 4 children stand in a ring for a game, if turning the whole ring round gives the same ring?	6	Fix one person's seat, then arrange the rest: (4 − 1)! = 3! = 6.	0	0
+2	Stars and bars	In how many ways can 10 identical sweets be shared among 4 children, if every child gets at least one?	84	Put 3 dividers in the 9 gaps between the sweets: C(9, 3) = 9 × 8 × 7 ÷ 3! = 84.	0	0
+2	Grid paths	Moving one step right or up at a time, how many shortest paths go from (0, 0) to (6, 5)?	462	11 steps, 6 of them right: C(11, 6) = 11 × 10 × 9 × 8 × 7 ÷ 5! = 462.	0	0
+3	Paths through a point	Moving one step right or up at a time, how many shortest paths from (0, 0) to (4, 6) pass through (2, 1)?	63	Paths to (2, 1) times paths on from there: C(3, 2) × C(7, 2) = 3 × 21 = 63.	0	0
+3	No two adjacent	In how many ways can 3 people sit in a row of 7 seats so that no two of them sit side by side? (Only which seats are taken counts.)	10	Lay out the 4 zeros; the ones go in 3 of the 5 gaps: C(5, 3) = 5 × 4 ÷ 2! = 10.	0	0
+3	Side by side	In how many ways can 4 different books go on a shelf if two of them, a dictionary and an atlas, must be side by side?	12	Glue Ann and Bob into one block: (4 − 1)! = 6 rows, times 2 for their order = 12.	0	0
+3	Three dice	A red, a blue and a green die are rolled. In how many of the 216 outcomes do they add up to 8?	21	Count the ordered triples (or use C(t − 1, 2) for totals t up to 8, and symmetry about 10.5 above): 21.	0	0
+3	Derangements	3 friends draw names for a gift swap. In how many ways can the draw go so that nobody draws their own name?	2	Derangements: D(n) = (n − 1)(D(n − 1) + D(n − 2)), giving 1, 2, 9, 44, 265 for n = 2 to 6. D(3) = 2.	0	0
+1	Ordered picks	How many 3-letter codes can be made from 8 different letters, using each letter at most once?	336	8P3 = 8 × 7 × 6 = 336: any of 8 first, then any of the 7 left, and so on.	0	0
+1	Two dice	A red die and a blue die are rolled. In how many of the 36 outcomes do they add up to 6?	5	Totals rise 1, 2, ... 6 ways up to 7, then fall: 6 − \n6 − 7\n = 5.	0	0
+1	Combinations	A coach picks 4 of 9 players for a training squad. How many different squads are possible?	126	C(9, 4) = 9 × 8 × 7 × 6 ÷ 4! = 126. Order doesn't matter, so divide the ordered picks by 4!.	0	0
+1	Arrangements	In how many different orders can 4 runners finish a race, with no ties?	24	4! = 4 × 3 × 2 × 1 = 24.	0	0
+1	Pairs	10 teams play a league in which every team meets every other once. How many matches are played?	45	One per pair: C(10, 2) = 10 × 9 ÷ 2 = 45.	0	0
+2	Round table	In how many ways can 5 guests be seated at a round dinner table, if only who sits next to whom on each side matters (rotations count as the same)?	24	Fix one person's seat, then arrange the rest: (5 − 1)! = 4! = 24.	0	0
+2	Stars and bars	In how many ways can 6 identical sweets be shared among 3 children, if some may get none?	28	Stars and bars: 6 sweets and 2 dividers in a row, C(8, 2) = 8 × 7 ÷ 2! = 28.	0	0
+2	Repeated letters	How many different arrangements are there of the letters of ALABAMA?	210	7 letters, with repeats: 7! ÷ (4!) = 5,040 ÷ 24 = 210.	0	0
+2	Inclusion-exclusion	Lockers are numbered 1 to 360. How many have a number that is a multiple of 6 or a multiple of 3 (or both)?	120	Inclusion-exclusion: 60 + 120 − 60 (divisible by both, i.e. by 6) = 120.	0	0
+3	Three dice	Three dice are rolled. In how many of the 216 ordered outcomes is the total 12?	25	Count the ordered triples (or use C(t − 1, 2) for totals t up to 8, and symmetry about 10.5 above): 25.	0	0
+3	Side by side	In how many ways can 5 different books go on a shelf if two of them, a dictionary and an atlas, must be side by side?	48	Glue Ann and Bob into one block: (5 − 1)! = 24 rows, times 2 for their order = 48.	0	0
+3	At least one	A bag holds 6 plain and 4 striped marbles, all different. How many ways are there to take 4 marbles that include at least one striped one?	195	All committees minus the all-men ones: C(10, 4) − C(6, 4) = 210 − 15 = 195.	0	0
+3	No two adjacent	In how many ways can 4 people sit in a row of 8 seats so that no two of them sit side by side? (Only which seats are taken counts.)	5	Lay out the 4 zeros; the ones go in 4 of the 5 gaps: C(5, 4) = 5.	0	0
+3	Paths through a point	On a grid of streets you walk 6 blocks east and 3 blocks north, never west or south, and stop for coffee at the corner 4 east and 2 north of the start. How many routes are there?	45	Paths to (4, 2) times paths on from there: C(6, 4) × C(3, 2) = 15 × 3 = 45.	0	0
+1	Combinations	A coach picks 2 of 9 players for a training squad. How many different squads are possible?	36	C(9, 2) = 9 × 8 ÷ 2! = 36. Order doesn't matter, so divide the ordered picks by 2!.	0	0
+1	Ordered picks	7 horses run a race. How many different orders are there for the first 3 to finish?	210	7P3 = 7 × 6 × 5 = 210: any of 7 first, then any of the 6 left, and so on.	0	0
+1	Pairs	How many diagonals does a convex polygon with 6 sides have?	9	Each corner joins to 3 others that aren't neighbours, and each diagonal has two ends: 6 × 3 ÷ 2 = 9.	0	0
+1	Two dice	A red die and a blue die are rolled. In how many of the 36 outcomes do they add up to 9?	4	Totals rise 1, 2, ... 6 ways up to 7, then fall: 6 − \n9 − 7\n = 4.	0	0
+2	Round table	In how many ways can 7 children stand in a ring for a game, if turning the whole ring round gives the same ring?	720	Fix one person's seat, then arrange the rest: (7 − 1)! = 6! = 720.	0	0
+2	Inclusion-exclusion	Lockers are numbered 1 to 360. How many have a number that is a multiple of 2 or a multiple of 4 (or both)?	180	Inclusion-exclusion: 180 + 90 − 90 (divisible by both, i.e. by 4) = 180.	0	0
+2	Grid paths	A city has a grid of streets. You walk 5 blocks east and 3 blocks north, never going west or south. How many different routes are there?	56	8 steps, 5 of them right: C(8, 5) = 8 × 7 × 6 ÷ 3! = 56.	0	0
+2	Stars and bars	In how many ways can 8 identical coins be put into 2 different boxes, if every box gets at least one?	7	Put 1 dividers in the 7 gaps between the sweets: C(7, 1) = 7.	0	0
+2	Repeated letters	How many different arrangements are there of the letters of GIGGLE?	120	6 letters, with repeats: 6! ÷ (3!) = 720 ÷ 6 = 120.	0	0
+3	Three dice	A red, a blue and a green die are rolled. In how many of the 216 outcomes do they add up to 9?	25	Count the ordered triples (or use C(t − 1, 2) for totals t up to 8, and symmetry about 10.5 above): 25.	0	0
+3	No two adjacent	How many strings of 10 bits have exactly 3 ones, with no two ones next to each other?	56	Lay out the 7 zeros; the ones go in 3 of the 8 gaps: C(8, 3) = 8 × 7 × 6 ÷ 3! = 56.	0	0
+3	At least one	A committee of 3 is chosen from 7 men and 6 women. How many committees include at least one woman?	251	All committees minus the all-men ones: C(13, 3) − C(7, 3) = 286 − 35 = 251.	0	0
+3	Derangements	6 friends draw names for a gift swap. In how many ways can the draw go so that nobody draws their own name?	265	Derangements: D(n) = (n − 1)(D(n − 1) + D(n − 2)), giving 1, 2, 9, 44, 265 for n = 2 to 6. D(6) = 265.	0	0
+1	Combinations	In how many ways can you pick 3 cards from 11 different cards, if the order doesn't matter?	165	C(11, 3) = 11 × 10 × 9 ÷ 3! = 165. Order doesn't matter, so divide the ordered picks by 3!.	0	0
+1	Pairs	17 people meet and everyone shakes hands with everyone else once. How many handshakes are there?	136	One per pair: C(17, 2) = 17 × 16 ÷ 2 = 136.	0	0
+1	Arrangements	In how many ways can 5 different books be arranged on a shelf?	120	5! = 5 × 4 × 3 × 2 × 1 = 120.	0	0
+1	Two dice	Two dice are rolled. In how many of the 36 ordered outcomes is the total 6?	5	Totals rise 1, 2, ... 6 ways up to 7, then fall: 6 − \n6 − 7\n = 5.	0	0
+1	Ordered picks	A club of 9 members picks 2 officers for 2 different posts. In how many ways can it do this?	72	9P2 = 9 × 8 = 72: any of 9 first, then any of the 8 left, and so on.	0	0
+2	Inclusion-exclusion	How many of the whole numbers from 1 to 360 are divisible by 5 or by 7?	113	Inclusion-exclusion: 72 + 51 − 10 (divisible by both, i.e. by 35) = 113.	0	0
+2	Stars and bars	In how many ways can 10 identical sweets be shared among 2 children, if every child gets at least one?	9	Put 1 dividers in the 9 gaps between the sweets: C(9, 1) = 9.	0	0
+2	Grid paths	A city has a grid of streets. You walk 5 blocks east and 2 blocks north, never going west or south. How many different routes are there?	21	7 steps, 5 of them right: C(7, 5) = 7 × 6 ÷ 2! = 21.	0	0
+2	Repeated letters	How many different arrangements are there of the letters of ARRAY?	30	5 letters, with repeats: 5! ÷ (2! 2!) = 120 ÷ 4 = 30.	0	0
+2	Round table	In how many ways can 5 people sit around a round table, if rotations of the same seating count as one?	24	Fix one person's seat, then arrange the rest: (5 − 1)! = 4! = 24.	0	0
+3	Three dice	Three dice are rolled. In how many of the 216 ordered outcomes is the total 7?	15	Count the ordered triples (or use C(t − 1, 2) for totals t up to 8, and symmetry about 10.5 above): 15.	0	0
+3	Side by side	In how many ways can 7 people stand in a row if two of them, Ann and Bob, must stand next to each other?	1440	Glue Ann and Bob into one block: (7 − 1)! = 720 rows, times 2 for their order = 1,440.	0	0
+3	Derangements	5 letters are put into their 5 addressed envelopes at random. In how many ways can every letter end up in a wrong envelope?	44	Derangements: D(n) = (n − 1)(D(n − 1) + D(n − 2)), giving 1, 2, 9, 44, 265 for n = 2 to 6. D(5) = 44.	0	0
+3	At least one	A bag holds 4 plain and 5 striped marbles, all different. How many ways are there to take 3 marbles that include at least one striped one?	80	All committees minus the all-men ones: C(9, 3) − C(4, 3) = 84 − 4 = 80.	0	0
+1	Pairs	6 teams play a league in which every team meets every other once. How many matches are played?	15	One per pair: C(6, 2) = 6 × 5 ÷ 2 = 15.	0	0
+1	Combinations	In how many ways can you pick 2 cards from 12 different cards, if the order doesn't matter?	66	C(12, 2) = 12 × 11 ÷ 2! = 66. Order doesn't matter, so divide the ordered picks by 2!.	0	0
+1	Ordered picks	A club of 8 members picks 3 officers for 3 different posts. In how many ways can it do this?	336	8P3 = 8 × 7 × 6 = 336: any of 8 first, then any of the 7 left, and so on.	0	0
+1	Arrangements	How many different orders are there to play 5 songs, each once?	120	5! = 5 × 4 × 3 × 2 × 1 = 120.	0	0
+2	Repeated letters	How many different arrangements are there of the letters of BOOKKEEPER?	151200	10 letters, with repeats: 10! ÷ (3! 2! 2!) = 3,628,800 ÷ 24 = 151,200.	0	0
+2	Round table	In how many ways can 4 people sit around a round table, if rotations of the same seating count as one?	6	Fix one person's seat, then arrange the rest: (4 − 1)! = 3! = 6.	0	0
+2	Stars and bars	In how many ways can 5 identical sweets be shared among 4 children, if every child gets at least one?	4	Put 3 dividers in the 4 gaps between the sweets: C(4, 3) = 4.	0	0
+2	Grid paths	Moving one step right or up at a time, how many shortest paths go from (0, 0) to (4, 6)?	210	10 steps, 4 of them right: C(10, 4) = 10 × 9 × 8 × 7 ÷ 4! = 210.	0	0
+2	Inclusion-exclusion	Lockers are numbered 1 to 100. How many have a number that is a multiple of 2 or a multiple of 5 (or both)?	60	Inclusion-exclusion: 50 + 20 − 10 (divisible by both, i.e. by 10) = 60.	0	0
+3	Paths through a point	On a grid of streets you walk 4 blocks east and 6 blocks north, never west or south, and stop for coffee at the corner 2 east and 3 north of the start. How many routes are there?	100	Paths to (2, 3) times paths on from there: C(5, 2) × C(5, 2) = 10 × 10 = 100.	0	0
+3	At least one	A team of 3 is picked from 4 juniors and 6 seniors. How many teams have at least one senior?	116	All committees minus the all-men ones: C(10, 3) − C(4, 3) = 120 − 4 = 116.	0	0
+3	No two adjacent	In how many ways can 2 people sit in a row of 9 seats so that no two of them sit side by side? (Only which seats are taken counts.)	28	Lay out the 7 zeros; the ones go in 2 of the 8 gaps: C(8, 2) = 8 × 7 ÷ 2! = 28.	0	0
+3	Side by side	In how many ways can 7 different books go on a shelf if two of them, a dictionary and an atlas, must be side by side?	1440	Glue Ann and Bob into one block: (7 − 1)! = 720 rows, times 2 for their order = 1,440.	0	0
+1	Two dice	Two dice are rolled. In how many of the 36 ordered outcomes is the total 10?	3	Totals rise 1, 2, ... 6 ways up to 7, then fall: 6 − \n10 − 7\n = 3.	0	0
+1	Ordered picks	In how many ways can the top 3 places (in order) be filled from 10 runners?	720	10P3 = 10 × 9 × 8 = 720: any of 10 first, then any of the 9 left, and so on.	0	0
+1	Pairs	How many diagonals does a convex polygon with 19 sides have?	152	Each corner joins to 16 others that aren't neighbours, and each diagonal has two ends: 19 × 16 ÷ 2 = 152.	0	0
+2	Grid paths	A city has a grid of streets. You walk 4 blocks east and 6 blocks north, never going west or south. How many different routes are there?	210	10 steps, 4 of them right: C(10, 4) = 10 × 9 × 8 × 7 ÷ 4! = 210.	0	0
+2	Repeated letters	How many different arrangements are there of the letters of BANANA?	60	6 letters, with repeats: 6! ÷ (3! 2!) = 720 ÷ 12 = 60.	0	0
+2	Stars and bars	In how many ways can 8 identical sweets be shared among 3 children, if some may get none?	45	Stars and bars: 8 sweets and 2 dividers in a row, C(10, 2) = 10 × 9 ÷ 2! = 45.	0	0
+2	Inclusion-exclusion	How many of the whole numbers from 1 to 100 are divisible by 4 or by 6?	33	Inclusion-exclusion: 25 + 16 − 8 (divisible by both, i.e. by 12) = 33.	0	0
+2	Round table	In how many ways can 7 people sit around a round table, if rotations of the same seating count as one?	720	Fix one person's seat, then arrange the rest: (7 − 1)! = 6! = 720.	0	0
+3	No two adjacent	In how many ways can you pick 3 of 6 fence posts in a line to paint red, with no two red posts next to each other?	4	Lay out the 3 zeros; the ones go in 3 of the 4 gaps: C(4, 3) = 4.	0	0
+3	Side by side	5 runners line up in a row of lanes for a photo. In how many ways can they stand if the two twins insist on standing next to each other?	48	Glue Ann and Bob into one block: (5 − 1)! = 24 rows, times 2 for their order = 48.	0	0
+3	At least one	A team of 3 is picked from 4 juniors and 4 seniors. How many teams have at least one senior?	52	All committees minus the all-men ones: C(8, 3) − C(4, 3) = 56 − 4 = 52.	0	0
+1	Arrangements	How many different orders are there to play 6 songs, each once?	720	6! = 6 × 5 × 4 × 3 × 2 × 1 = 720.	0	0
+1	Combinations	A pizza place has 12 toppings. How many different pizzas have exactly 2 different toppings?	66	C(12, 2) = 12 × 11 ÷ 2! = 66. Order doesn't matter, so divide the ordered picks by 2!.	0	0
+1	Pairs	How many diagonals does a convex polygon with 13 sides have?	65	Each corner joins to 10 others that aren't neighbours, and each diagonal has two ends: 13 × 10 ÷ 2 = 65.	0	0
+2	Inclusion-exclusion	How many of the whole numbers from 1 to 360 are divisible by 5 or by 4?	144	Inclusion-exclusion: 72 + 90 − 18 (divisible by both, i.e. by 20) = 144.	0	0
+2	Repeated letters	How many different arrangements are there of the letters of COFFEE?	180	6 letters, with repeats: 6! ÷ (2! 2!) = 720 ÷ 4 = 180.	0	0
+2	Stars and bars	In how many ways can 9 identical sweets be shared among 3 children, if every child gets at least one?	28	Put 2 dividers in the 8 gaps between the sweets: C(8, 2) = 8 × 7 ÷ 2! = 28.	0	0
+3	At least one	A committee of 4 is chosen from 6 men and 4 women. How many committees include at least one woman?	195	All committees minus the all-men ones: C(10, 4) − C(6, 4) = 210 − 15 = 195.	0	0
+3	Three dice	Three dice are rolled. In how many of the 216 ordered outcomes is the total 13?	21	Count the ordered triples (or use C(t − 1, 2) for totals t up to 8, and symmetry about 10.5 above): 21.	0	0
+3	Side by side	In how many ways can 4 people stand in a row if two of them, Ann and Bob, must stand next to each other?	12	Glue Ann and Bob into one block: (4 − 1)! = 6 rows, times 2 for their order = 12.	0	0
+3	Paths through a point	On a grid of streets you walk 5 blocks east and 4 blocks north, never west or south, and stop for coffee at the corner 2 east and 1 north of the start. How many routes are there?	60	Paths to (2, 1) times paths on from there: C(3, 2) × C(6, 3) = 3 × 20 = 60.	0	0
+1	Pairs	16 points lie on a circle. How many straight lines join two of them?	120	One per pair: C(16, 2) = 16 × 15 ÷ 2 = 120.	0	0
+1	Ordered picks	A club of 9 members picks 3 officers for 3 different posts. In how many ways can it do this?	504	9P3 = 9 × 8 × 7 = 504: any of 9 first, then any of the 8 left, and so on.	0	0
+1	Two dice	A red die and a blue die are rolled. In how many of the 36 outcomes do they add up to 8?	5	Totals rise 1, 2, ... 6 ways up to 7, then fall: 6 − \n8 − 7\n = 5.	0	0
+1	Combinations	A pizza place has 11 toppings. How many different pizzas have exactly 3 different toppings?	165	C(11, 3) = 11 × 10 × 9 ÷ 3! = 165. Order doesn't matter, so divide the ordered picks by 3!.	0	0
+2	Inclusion-exclusion	How many of the whole numbers from 1 to 100 are divisible by 2 or by 7?	57	Inclusion-exclusion: 50 + 14 − 7 (divisible by both, i.e. by 14) = 57.	0	0
+2	Grid paths	Moving one step right or up at a time, how many shortest paths go from (0, 0) to (4, 4)?	70	8 steps, 4 of them right: C(8, 4) = 8 × 7 × 6 × 5 ÷ 4! = 70.	0	0
+2	Stars and bars	In how many ways can 7 identical coins be put into 2 different boxes, if every box gets at least one?	6	Put 1 dividers in the 6 gaps between the sweets: C(6, 1) = 6.	0	0
+2	Repeated letters	How many different arrangements are there of the letters of TATTOO?	60	6 letters, with repeats: 6! ÷ (2! 3!) = 720 ÷ 12 = 60.	0	0
+3	Three dice	A red, a blue and a green die are rolled. In how many of the 216 outcomes do they add up to 6?	10	Count the ordered triples (or use C(t − 1, 2) for totals t up to 8, and symmetry about 10.5 above): 10.	0	0
+3	Paths through a point	Moving one step right or up at a time, how many shortest paths from (0, 0) to (3, 3) pass through (1, 1)?	12	Paths to (1, 1) times paths on from there: C(2, 1) × C(4, 2) = 2 × 6 = 12.	0	0
+3	At least one	A team of 3 is picked from 6 juniors and 5 seniors. How many teams have at least one senior?	145	All committees minus the all-men ones: C(11, 3) − C(6, 3) = 165 − 20 = 145.	0	0
+1	Arrangements	How many different orders are there to play 4 songs, each once?	24	4! = 4 × 3 × 2 × 1 = 24.	0	0
+1	Combinations	A pizza place has 8 toppings. How many different pizzas have exactly 3 different toppings?	56	C(8, 3) = 8 × 7 × 6 ÷ 3! = 56. Order doesn't matter, so divide the ordered picks by 3!.	0	0
+1	Pairs	How many diagonals does a convex polygon with 18 sides have?	135	Each corner joins to 15 others that aren't neighbours, and each diagonal has two ends: 18 × 15 ÷ 2 = 135.	0	0
+1	Two dice	Two dice are rolled. In how many of the 36 ordered outcomes is the total 8?	5	Totals rise 1, 2, ... 6 ways up to 7, then fall: 6 − \n8 − 7\n = 5.	0	0
+1	Ordered picks	How many 2-letter codes can be made from 9 different letters, using each letter at most once?	72	9P2 = 9 × 8 = 72: any of 9 first, then any of the 8 left, and so on.	0	0
+2	Repeated letters	How many different arrangements are there of the letters of MISSISSIPPI?	34650	11 letters, with repeats: 11! ÷ (4! 2! 4!) = 39,916,800 ÷ 1,152 = 34,650.	0	0
+2	Stars and bars	In how many ways can 7 identical sweets be shared among 3 children, if some may get none?	36	Stars and bars: 7 sweets and 2 dividers in a row, C(9, 2) = 9 × 8 ÷ 2! = 36.	0	0
+2	Inclusion-exclusion	Lockers are numbered 1 to 360. How many have a number that is a multiple of 4 or a multiple of 5 (or both)?	144	Inclusion-exclusion: 90 + 72 − 18 (divisible by both, i.e. by 20) = 144.	0	0
+3	Paths through a point	Moving one step right or up at a time, how many shortest paths from (0, 0) to (3, 4) pass through (2, 2)?	18	Paths to (2, 2) times paths on from there: C(4, 2) × C(3, 1) = 6 × 3 = 18.	0	0
+3	No two adjacent	In how many ways can you pick 3 of 8 fence posts in a line to paint red, with no two red posts next to each other?	20	Lay out the 5 zeros; the ones go in 3 of the 6 gaps: C(6, 3) = 6 × 5 × 4 ÷ 3! = 20.	0	0
+3	Derangements	3 people leave their hats at the door and get them back at random. In how many ways can nobody get their own hat?	2	Derangements: D(n) = (n − 1)(D(n − 1) + D(n − 2)), giving 1, 2, 9, 44, 265 for n = 2 to 6. D(3) = 2.	0	0
+3	At least one	A committee of 4 is chosen from 6 men and 6 women. How many committees include at least one woman?	480	All committees minus the all-men ones: C(12, 4) − C(6, 4) = 495 − 15 = 480.	0	0
+1	Two dice	A red die and a blue die are rolled. In how many of the 36 outcomes do they add up to 7?	6	Totals rise 1, 2, ... 6 ways up to 7, then fall: 6 − \n7 − 7\n = 6.	0	0
+1	Ordered picks	How many 2-letter codes can be made from 6 different letters, using each letter at most once?	30	6P2 = 6 × 5 = 30: any of 6 first, then any of the 5 left, and so on.	0	0
+1	Pairs	12 people meet and everyone shakes hands with everyone else once. How many handshakes are there?	66	One per pair: C(12, 2) = 12 × 11 ÷ 2 = 66.	0	0
+1	Combinations	In how many ways can you pick 4 cards from 8 different cards, if the order doesn't matter?	70	C(8, 4) = 8 × 7 × 6 × 5 ÷ 4! = 70. Order doesn't matter, so divide the ordered picks by 4!.	0	0
+2	Repeated letters	How many different arrangements are there of the letters of ASSESS?	30	6 letters, with repeats: 6! ÷ (4!) = 720 ÷ 24 = 30.	0	0
+2	Inclusion-exclusion	How many of the whole numbers from 1 to 60 are divisible by 7 or by 4?	21	Inclusion-exclusion: 8 + 15 − 2 (divisible by both, i.e. by 28) = 21.	0	0
+2	Grid paths	How many different strings can be made from 6 letters R and 3 letters U?	84	9 steps, 6 of them right: C(9, 6) = 9 × 8 × 7 ÷ 3! = 84.	0	0
+3	Paths through a point	Moving one step right or up at a time, how many shortest paths from (0, 0) to (5, 4) pass through (2, 1)?	60	Paths to (2, 1) times paths on from there: C(3, 2) × C(6, 3) = 3 × 20 = 60.	0	0
+3	Three dice	A red, a blue and a green die are rolled. In how many of the 216 outcomes do they add up to 12?	25	Count the ordered triples (or use C(t − 1, 2) for totals t up to 8, and symmetry about 10.5 above): 25.	0	0
+3	At least one	A committee of 3 is chosen from 7 men and 5 women. How many committees include at least one woman?	185	All committees minus the all-men ones: C(12, 3) − C(7, 3) = 220 − 35 = 185.	0	0
+1	Pairs	How many diagonals does a convex polygon with 17 sides have?	119	Each corner joins to 14 others that aren't neighbours, and each diagonal has two ends: 17 × 14 ÷ 2 = 119.	0	0
+1	Two dice	A red die and a blue die are rolled. In how many of the 36 outcomes do they add up to 11?	2	Totals rise 1, 2, ... 6 ways up to 7, then fall: 6 − \n11 − 7\n = 2.	0	0
+2	Inclusion-exclusion	How many of the whole numbers from 1 to 360 are divisible by 4 or by 3?	180	Inclusion-exclusion: 90 + 120 − 30 (divisible by both, i.e. by 12) = 180.	0	0
+2	Stars and bars	In how many ways can 9 identical sweets be shared among 4 children, if every child gets at least one?	56	Put 3 dividers in the 8 gaps between the sweets: C(8, 3) = 8 × 7 × 6 ÷ 3! = 56.	0	0
+3	Three dice	A red, a blue and a green die are rolled. In how many of the 216 outcomes do they add up to 14?	15	Count the ordered triples (or use C(t − 1, 2) for totals t up to 8, and symmetry about 10.5 above): 15.	0	0
+3	At least one	A team of 4 is picked from 6 juniors and 6 seniors. How many teams have at least one senior?	480	All committees minus the all-men ones: C(12, 4) − C(6, 4) = 495 − 15 = 480.	0	0
+3	Derangements	5 people leave their hats at the door and get them back at random. In how many ways can nobody get their own hat?	44	Derangements: D(n) = (n − 1)(D(n − 1) + D(n − 2)), giving 1, 2, 9, 44, 265 for n = 2 to 6. D(5) = 44.	0	0
+3	No two adjacent	How many strings of 10 bits have exactly 4 ones, with no two ones next to each other?	35	Lay out the 6 zeros; the ones go in 4 of the 7 gaps: C(7, 4) = 7 × 6 × 5 ÷ 3! = 35.	0	0
+1	Ordered picks	6 horses run a race. How many different orders are there for the first 2 to finish?	30	6P2 = 6 × 5 = 30: any of 6 first, then any of the 5 left, and so on.	0	0
+1	Combinations	A pizza place has 6 toppings. How many different pizzas have exactly 4 different toppings?	15	C(6, 4) = 6 × 5 ÷ 2! = 15. Order doesn't matter, so divide the ordered picks by 4!.	0	0
+2	Repeated letters	How many different arrangements are there of the letters of PARALLEL?	3360	8 letters, with repeats: 8! ÷ (2! 3!) = 40,320 ÷ 12 = 3,360.	0	0
+2	Grid paths	Moving one step right or up at a time, how many shortest paths go from (0, 0) to (2, 2)?	6	4 steps, 2 of them right: C(4, 2) = 4 × 3 ÷ 2! = 6.	0	0
+2	Stars and bars	In how many ways can 10 identical sweets be shared among 4 children, if some may get none?	286	Stars and bars: 10 sweets and 3 dividers in a row, C(13, 3) = 13 × 12 × 11 ÷ 3! = 286.	0	0
+2	Inclusion-exclusion	How many of the whole numbers from 1 to 300 are divisible by 3 or by 5?	140	Inclusion-exclusion: 100 + 60 − 20 (divisible by both, i.e. by 15) = 140.	0	0
+3	Three dice	Three dice are rolled. In how many of the 216 ordered outcomes is the total 15?	10	Count the ordered triples (or use C(t − 1, 2) for totals t up to 8, and symmetry about 10.5 above): 10.	0	0
+3	Paths through a point	Moving one step right or up at a time, how many shortest paths from (0, 0) to (5, 3) pass through (3, 1)?	24	Paths to (3, 1) times paths on from there: C(4, 3) × C(4, 2) = 4 × 6 = 24.	0	0
+3	At least one	A bag holds 6 plain and 6 striped marbles, all different. How many ways are there to take 4 marbles that include at least one striped one?	480	All committees minus the all-men ones: C(12, 4) − C(6, 4) = 495 − 15 = 480.	0	0
+3	Derangements	5 friends draw names for a gift swap. In how many ways can the draw go so that nobody draws their own name?	44	Derangements: D(n) = (n − 1)(D(n − 1) + D(n − 2)), giving 1, 2, 9, 44, 265 for n = 2 to 6. D(5) = 44.	0	0
+1	Pairs	7 teams play a league in which every team meets every other once. How many matches are played?	21	One per pair: C(7, 2) = 7 × 6 ÷ 2 = 21.	0	0
+1	Arrangements	In how many ways can 7 different books be arranged on a shelf?	5040	7! = 7 × 6 × 5 × 4 × 3 × 2 × 1 = 5,040.	0	0
+1	Ordered picks	A club of 8 members picks 2 officers for 2 different posts. In how many ways can it do this?	56	8P2 = 8 × 7 = 56: any of 8 first, then any of the 7 left, and so on.	0	0
+1	Combinations	A coach picks 3 of 10 players for a training squad. How many different squads are possible?	120	C(10, 3) = 10 × 9 × 8 ÷ 3! = 120. Order doesn't matter, so divide the ordered picks by 3!.	0	0
+2	Inclusion-exclusion	Lockers are numbered 1 to 360. How many have a number that is a multiple of 5 or a multiple of 3 (or both)?	168	Inclusion-exclusion: 72 + 120 − 24 (divisible by both, i.e. by 15) = 168.	0	0
+2	Stars and bars	In how many ways can 5 identical coins be put into 2 different boxes, if every box gets at least one?	4	Put 1 dividers in the 4 gaps between the sweets: C(4, 1) = 4.	0	0
+2	Round table	In how many ways can 6 children stand in a ring for a game, if turning the whole ring round gives the same ring?	120	Fix one person's seat, then arrange the rest: (6 − 1)! = 5! = 120.	0	0
+2	Grid paths	Moving one step right or up at a time, how many shortest paths go from (0, 0) to (5, 2)?	21	7 steps, 5 of them right: C(7, 5) = 7 × 6 ÷ 2! = 21.	0	0
+3	No two adjacent	How many strings of 7 bits have exactly 2 ones, with no two ones next to each other?	15	Lay out the 5 zeros; the ones go in 2 of the 6 gaps: C(6, 2) = 6 × 5 ÷ 2! = 15.	0	0
+3	Side by side	In how many ways can 5 people stand in a row if two of them, Ann and Bob, must stand next to each other?	48	Glue Ann and Bob into one block: (5 − 1)! = 24 rows, times 2 for their order = 48.	0	0
+3	Paths through a point	Moving one step right or up at a time, how many shortest paths from (0, 0) to (6, 3) pass through (5, 1)?	18	Paths to (5, 1) times paths on from there: C(6, 5) × C(3, 1) = 6 × 3 = 18.	0	0
+1	Combinations	How many ways are there to choose a committee of 2 from 6 people?	15	C(6, 2) = 6 × 5 ÷ 2! = 15. Order doesn't matter, so divide the ordered picks by 2!.	0	0
+1	Ordered picks	In how many ways can the top 2 places (in order) be filled from 7 runners?	42	7P2 = 7 × 6 = 42: any of 7 first, then any of the 6 left, and so on.	0	0
+1	Arrangements	In how many ways can 7 people line up in a queue?	5040	7! = 7 × 6 × 5 × 4 × 3 × 2 × 1 = 5,040.	0	0
+1	Two dice	A red die and a blue die are rolled. In how many of the 36 outcomes do they add up to 5?	4	Totals rise 1, 2, ... 6 ways up to 7, then fall: 6 − \n5 − 7\n = 4.	0	0
+2	Grid paths	How many different strings can be made from 3 letters R and 6 letters U?	84	9 steps, 3 of them right: C(9, 3) = 9 × 8 × 7 ÷ 3! = 84.	0	0
+2	Round table	In how many ways can 6 people sit around a round table, if rotations of the same seating count as one?	120	Fix one person's seat, then arrange the rest: (6 − 1)! = 5! = 120.	0	0
+2	Stars and bars	In how many ways can 9 identical sweets be shared among 3 children, if some may get none?	55	Stars and bars: 9 sweets and 2 dividers in a row, C(11, 2) = 11 × 10 ÷ 2! = 55.	0	0
+2	Inclusion-exclusion	Lockers are numbered 1 to 300. How many have a number that is a multiple of 3 or a multiple of 7 (or both)?	128	Inclusion-exclusion: 100 + 42 − 14 (divisible by both, i.e. by 21) = 128.	0	0
+3	At least one	A committee of 4 is chosen from 5 men and 5 women. How many committees include at least one woman?	205	All committees minus the all-men ones: C(10, 4) − C(5, 4) = 210 − 5 = 205.	0	0
+3	Derangements	6 letters are put into their 6 addressed envelopes at random. In how many ways can every letter end up in a wrong envelope?	265	Derangements: D(n) = (n − 1)(D(n − 1) + D(n − 2)), giving 1, 2, 9, 44, 265 for n = 2 to 6. D(6) = 265.	0	0
+1	Two dice	Two dice are rolled. In how many of the 36 ordered outcomes is the total 7?	6	Totals rise 1, 2, ... 6 ways up to 7, then fall: 6 − \n7 − 7\n = 6.	0	0
+1	Arrangements	In how many ways can 4 different books be arranged on a shelf?	24	4! = 4 × 3 × 2 × 1 = 24.	0	0
+1	Combinations	In how many ways can you pick 4 cards from 6 different cards, if the order doesn't matter?	15	C(6, 4) = 6 × 5 ÷ 2! = 15. Order doesn't matter, so divide the ordered picks by 4!.	0	0
+2	Inclusion-exclusion	Lockers are numbered 1 to 300. How many have a number that is a multiple of 5 or a multiple of 2 (or both)?	180	Inclusion-exclusion: 60 + 150 − 30 (divisible by both, i.e. by 10) = 180.	0	0
+2	Grid paths	How many different strings can be made from 2 letters R and 5 letters U?	21	7 steps, 2 of them right: C(7, 2) = 7 × 6 ÷ 2! = 21.	0	0
+2	Stars and bars	In how many ways can 10 identical sweets be shared among 2 children, if some may get none?	11	Stars and bars: 10 sweets and 1 dividers in a row, C(11, 1) = 11.	0	0
+3	Derangements	6 people leave their hats at the door and get them back at random. In how many ways can nobody get their own hat?	265	Derangements: D(n) = (n − 1)(D(n − 1) + D(n − 2)), giving 1, 2, 9, 44, 265 for n = 2 to 6. D(6) = 265.	0	0
+3	Three dice	A red, a blue and a green die are rolled. In how many of the 216 outcomes do they add up to 15?	10	Count the ordered triples (or use C(t − 1, 2) for totals t up to 8, and symmetry about 10.5 above): 10.	0	0
+3	No two adjacent	In how many ways can 2 people sit in a row of 6 seats so that no two of them sit side by side? (Only which seats are taken counts.)	10	Lay out the 4 zeros; the ones go in 2 of the 5 gaps: C(5, 2) = 5 × 4 ÷ 2! = 10.	0	0
+3	At least one	A bag holds 4 plain and 3 striped marbles, all different. How many ways are there to take 4 marbles that include at least one striped one?	34	All committees minus the all-men ones: C(7, 4) − C(4, 4) = 35 − 1 = 34.	0	0
+1	Combinations	A pizza place has 10 toppings. How many different pizzas have exactly 4 different toppings?	210	C(10, 4) = 10 × 9 × 8 × 7 ÷ 4! = 210. Order doesn't matter, so divide the ordered picks by 4!.	0	0
+1	Ordered picks	10 horses run a race. How many different orders are there for the first 3 to finish?	720	10P3 = 10 × 9 × 8 = 720: any of 10 first, then any of the 9 left, and so on.	0	0
+2	Repeated letters	How many different arrangements are there of the letters of TOFFEE?	180	6 letters, with repeats: 6! ÷ (2! 2!) = 720 ÷ 4 = 180.	0	0
+2	Grid paths	A city has a grid of streets. You walk 6 blocks east and 5 blocks north, never going west or south. How many different routes are there?	462	11 steps, 6 of them right: C(11, 6) = 11 × 10 × 9 × 8 × 7 ÷ 5! = 462.	0	0
+2	Stars and bars	In how many ways can 5 identical coins be put into 3 different boxes, if every box gets at least one?	6	Put 2 dividers in the 4 gaps between the sweets: C(4, 2) = 4 × 3 ÷ 2! = 6.	0	0
+2	Inclusion-exclusion	How many of the whole numbers from 1 to 300 are divisible by 2 or by 4?	150	Inclusion-exclusion: 150 + 75 − 75 (divisible by both, i.e. by 4) = 150.	0	0
+3	Three dice	A red, a blue and a green die are rolled. In how many of the 216 outcomes do they add up to 7?	15	Count the ordered triples (or use C(t − 1, 2) for totals t up to 8, and symmetry about 10.5 above): 15.	0	0
+1	Ordered picks	In how many ways can the top 3 places (in order) be filled from 9 runners?	504	9P3 = 9 × 8 × 7 = 504: any of 9 first, then any of the 8 left, and so on.	0	0
+1	Pairs	How many diagonals does a convex polygon with 14 sides have?	77	Each corner joins to 11 others that aren't neighbours, and each diagonal has two ends: 14 × 11 ÷ 2 = 77.	0	0
+1	Two dice	Two dice are rolled. In how many of the 36 ordered outcomes is the total 5?	4	Totals rise 1, 2, ... 6 ways up to 7, then fall: 6 − \n5 − 7\n = 4.	0	0
+1	Combinations	A pizza place has 8 toppings. How many different pizzas have exactly 2 different toppings?	28	C(8, 2) = 8 × 7 ÷ 2! = 28. Order doesn't matter, so divide the ordered picks by 2!.	0	0
+2	Round table	In how many ways can 5 children stand in a ring for a game, if turning the whole ring round gives the same ring?	24	Fix one person's seat, then arrange the rest: (5 − 1)! = 4! = 24.	0	0
+2	Inclusion-exclusion	Lockers are numbered 1 to 120. How many have a number that is a multiple of 2 or a multiple of 5 (or both)?	72	Inclusion-exclusion: 60 + 24 − 12 (divisible by both, i.e. by 10) = 72.	0	0
+2	Grid paths	Moving one step right or up at a time, how many shortest paths go from (0, 0) to (6, 3)?	84	9 steps, 6 of them right: C(9, 6) = 9 × 8 × 7 ÷ 3! = 84.	0	0
+3	Paths through a point	Moving one step right or up at a time, how many shortest paths from (0, 0) to (6, 3) pass through (1, 2)?	18	Paths to (1, 2) times paths on from there: C(3, 1) × C(6, 5) = 3 × 6 = 18.	0	0
+3	Derangements	4 friends draw names for a gift swap. In how many ways can the draw go so that nobody draws their own name?	9	Derangements: D(n) = (n − 1)(D(n − 1) + D(n − 2)), giving 1, 2, 9, 44, 265 for n = 2 to 6. D(4) = 9.	0	0
+3	No two adjacent	How many strings of 7 bits have exactly 3 ones, with no two ones next to each other?	10	Lay out the 4 zeros; the ones go in 3 of the 5 gaps: C(5, 3) = 5 × 4 ÷ 2! = 10.	0	0
+1	Arrangements	In how many different orders can 5 runners finish a race, with no ties?	120	5! = 5 × 4 × 3 × 2 × 1 = 120.	0	0
+1	Combinations	A pizza place has 9 toppings. How many different pizzas have exactly 2 different toppings?	36	C(9, 2) = 9 × 8 ÷ 2! = 36. Order doesn't matter, so divide the ordered picks by 2!.	0	0
+1	Ordered picks	A club of 7 members picks 2 officers for 2 different posts. In how many ways can it do this?	42	7P2 = 7 × 6 = 42: any of 7 first, then any of the 6 left, and so on.	0	0
+1	Pairs	18 teams play a league in which every team meets every other once. How many matches are played?	153	One per pair: C(18, 2) = 18 × 17 ÷ 2 = 153.	0	0
+2	Inclusion-exclusion	Lockers are numbered 1 to 360. How many have a number that is a multiple of 4 or a multiple of 2 (or both)?	180	Inclusion-exclusion: 90 + 180 − 90 (divisible by both, i.e. by 4) = 180.	0	0
+2	Grid paths	How many different strings can be made from 2 letters R and 3 letters U?	10	5 steps, 2 of them right: C(5, 2) = 5 × 4 ÷ 2! = 10.	0	0
+2	Round table	In how many ways can 7 guests be seated at a round dinner table, if only who sits next to whom on each side matters (rotations count as the same)?	720	Fix one person's seat, then arrange the rest: (7 − 1)! = 6! = 720.	0	0
+2	Stars and bars	In how many ways can 6 identical coins be put into 2 different boxes, if every box gets at least one?	5	Put 1 dividers in the 5 gaps between the sweets: C(5, 1) = 5.	0	0
+3	No two adjacent	In how many ways can 2 people sit in a row of 7 seats so that no two of them sit side by side? (Only which seats are taken counts.)	15	Lay out the 5 zeros; the ones go in 2 of the 6 gaps: C(6, 2) = 6 × 5 ÷ 2! = 15.	0	0
+3	At least one	A committee of 3 is chosen from 6 men and 4 women. How many committees include at least one woman?	100	All committees minus the all-men ones: C(10, 3) − C(6, 3) = 120 − 20 = 100.	0	0
+3	Paths through a point	On a grid of streets you walk 4 blocks east and 3 blocks north, never west or south, and stop for coffee at the corner 1 east and 2 north of the start. How many routes are there?	12	Paths to (1, 2) times paths on from there: C(3, 1) × C(4, 3) = 3 × 4 = 12.	0	0
+3	Three dice	Three dice are rolled. In how many of the 216 ordered outcomes is the total 5?	6	Count the ordered triples (or use C(t − 1, 2) for totals t up to 8, and symmetry about 10.5 above): 6.	0	0
+1	Pairs	11 people meet and everyone shakes hands with everyone else once. How many handshakes are there?	55	One per pair: C(11, 2) = 11 × 10 ÷ 2 = 55.	0	0
+2	Repeated letters	How many different arrangements are there of the letters of PEPPER?	60	6 letters, with repeats: 6! ÷ (2! 3!) = 720 ÷ 12 = 60.	0	0
+2	Inclusion-exclusion	Lockers are numbered 1 to 360. How many have a number that is a multiple of 3 or a multiple of 7 (or both)?	154	Inclusion-exclusion: 120 + 51 − 17 (divisible by both, i.e. by 21) = 154.	0	0
+3	At least one	A committee of 4 is chosen from 4 men and 4 women. How many committees include at least one woman?	69	All committees minus the all-men ones: C(8, 4) − C(4, 4) = 70 − 1 = 69.	0	0
+3	Derangements	4 letters are put into their 4 addressed envelopes at random. In how many ways can every letter end up in a wrong envelope?	9	Derangements: D(n) = (n − 1)(D(n − 1) + D(n − 2)), giving 1, 2, 9, 44, 265 for n = 2 to 6. D(4) = 9.	0	0
+3	No two adjacent	In how many ways can 3 people sit in a row of 6 seats so that no two of them sit side by side? (Only which seats are taken counts.)	4	Lay out the 3 zeros; the ones go in 3 of the 4 gaps: C(4, 3) = 4.	0	0
+3	Three dice	Three dice are rolled. In how many of the 216 ordered outcomes is the total 10?	27	Count the ordered triples (or use C(t − 1, 2) for totals t up to 8, and symmetry about 10.5 above): 27.	0	0
+1	Combinations	In how many ways can you pick 2 cards from 11 different cards, if the order doesn't matter?	55	C(11, 2) = 11 × 10 ÷ 2! = 55. Order doesn't matter, so divide the ordered picks by 2!.	0	0
+2	Grid paths	Moving one step right or up at a time, how many shortest paths go from (0, 0) to (5, 4)?	126	9 steps, 5 of them right: C(9, 5) = 9 × 8 × 7 × 6 ÷ 4! = 126.	0	0
+2	Inclusion-exclusion	How many of the whole numbers from 1 to 60 are divisible by 7 or by 6?	17	Inclusion-exclusion: 8 + 10 − 1 (divisible by both, i.e. by 42) = 17.	0	0
+2	Repeated letters	How many different arrangements are there of the letters of BUBBLE?	120	6 letters, with repeats: 6! ÷ (3!) = 720 ÷ 6 = 120.	0	0
+2	Stars and bars	In how many ways can 7 identical coins be put into 4 different boxes, if every box gets at least one?	20	Put 3 dividers in the 6 gaps between the sweets: C(6, 3) = 6 × 5 × 4 ÷ 3! = 20.	0	0
+3	Paths through a point	Moving one step right or up at a time, how many shortest paths from (0, 0) to (4, 5) pass through (1, 1)?	70	Paths to (1, 1) times paths on from there: C(2, 1) × C(7, 3) = 2 × 35 = 70.	0	0
+3	At least one	A team of 4 is picked from 7 juniors and 3 seniors. How many teams have at least one senior?	175	All committees minus the all-men ones: C(10, 4) − C(7, 4) = 210 − 35 = 175.	0	0
+1	Combinations	In how many ways can you pick 3 cards from 7 different cards, if the order doesn't matter?	35	C(7, 3) = 7 × 6 × 5 ÷ 3! = 35. Order doesn't matter, so divide the ordered picks by 3!.	0	0
+1	Ordered picks	In how many ways can the top 3 places (in order) be filled from 7 runners?	210	7P3 = 7 × 6 × 5 = 210: any of 7 first, then any of the 6 left, and so on.	0	0
+2	Stars and bars	In how many ways can 6 identical coins be put into 3 different boxes, if every box gets at least one?	10	Put 2 dividers in the 5 gaps between the sweets: C(5, 2) = 5 × 4 ÷ 2! = 10.	0	0
+2	Inclusion-exclusion	How many of the whole numbers from 1 to 300 are divisible by 7 or by 2?	171	Inclusion-exclusion: 42 + 150 − 21 (divisible by both, i.e. by 14) = 171.	0	0
+3	No two adjacent	In how many ways can 4 people sit in a row of 10 seats so that no two of them sit side by side? (Only which seats are taken counts.)	35	Lay out the 6 zeros; the ones go in 4 of the 7 gaps: C(7, 4) = 7 × 6 × 5 ÷ 3! = 35.	0	0
+3	Side by side	6 runners line up in a row of lanes for a photo. In how many ways can they stand if the two twins insist on standing next to each other?	240	Glue Ann and Bob into one block: (6 − 1)! = 120 rows, times 2 for their order = 240.	0	0
+3	At least one	A team of 3 is picked from 7 juniors and 5 seniors. How many teams have at least one senior?	185	All committees minus the all-men ones: C(12, 3) − C(7, 3) = 220 − 35 = 185.	0	0
+1	Combinations	How many ways are there to choose a committee of 3 from 9 people?	84	C(9, 3) = 9 × 8 × 7 ÷ 3! = 84. Order doesn't matter, so divide the ordered picks by 3!.	0	0
+1	Pairs	How many diagonals does a convex polygon with 20 sides have?	170	Each corner joins to 17 others that aren't neighbours, and each diagonal has two ends: 20 × 17 ÷ 2 = 170.	0	0
+2	Stars and bars	In how many ways can 9 identical coins be put into 3 different boxes, if some boxes may stay empty?	55	Stars and bars: 9 sweets and 2 dividers in a row, C(11, 2) = 11 × 10 ÷ 2! = 55.	0	0
+2	Grid paths	How many different strings can be made from 3 letters R and 4 letters U?	35	7 steps, 3 of them right: C(7, 3) = 7 × 6 × 5 ÷ 3! = 35.	0	0
+2	Inclusion-exclusion	Lockers are numbered 1 to 1000. How many have a number that is a multiple of 5 or a multiple of 4 (or both)?	400	Inclusion-exclusion: 200 + 250 − 50 (divisible by both, i.e. by 20) = 400.	0	0
+3	At least one	A bag holds 7 plain and 5 striped marbles, all different. How many ways are there to take 4 marbles that include at least one striped one?	460	All committees minus the all-men ones: C(12, 4) − C(7, 4) = 495 − 35 = 460.	0	0
+3	Paths through a point	On a grid of streets you walk 5 blocks east and 3 blocks north, never west or south, and stop for coffee at the corner 2 east and 2 north of the start. How many routes are there?	24	Paths to (2, 2) times paths on from there: C(4, 2) × C(4, 3) = 6 × 4 = 24.	0	0
+3	Three dice	Three dice are rolled. In how many of the 216 ordered outcomes is the total 11?	27	Count the ordered triples (or use C(t − 1, 2) for totals t up to 8, and symmetry about 10.5 above): 27.	0	0
+1	Combinations	How many ways are there to choose a committee of 4 from 8 people?	70	C(8, 4) = 8 × 7 × 6 × 5 ÷ 4! = 70. Order doesn't matter, so divide the ordered picks by 4!.	0	0
+2	Inclusion-exclusion	Lockers are numbered 1 to 120. How many have a number that is a multiple of 4 or a multiple of 3 (or both)?	60	Inclusion-exclusion: 30 + 40 − 10 (divisible by both, i.e. by 12) = 60.	0	0
+2	Stars and bars	In how many ways can 7 identical sweets be shared among 2 children, if some may get none?	8	Stars and bars: 7 sweets and 1 dividers in a row, C(8, 1) = 8.	0	0
+2	Grid paths	How many different strings can be made from 5 letters R and 2 letters U?	21	7 steps, 5 of them right: C(7, 5) = 7 × 6 ÷ 2! = 21.	0	0
+3	At least one	A team of 4 is picked from 4 juniors and 4 seniors. How many teams have at least one senior?	69	All committees minus the all-men ones: C(8, 4) − C(4, 4) = 70 − 1 = 69.	0	0
+3	Side by side	In how many ways can 6 different books go on a shelf if two of them, a dictionary and an atlas, must be side by side?	240	Glue Ann and Bob into one block: (6 − 1)! = 120 rows, times 2 for their order = 240.	0	0
+3	No two adjacent	How many strings of 6 bits have exactly 2 ones, with no two ones next to each other?	10	Lay out the 4 zeros; the ones go in 2 of the 5 gaps: C(5, 2) = 5 × 4 ÷ 2! = 10.	0	0
+1	Pairs	How many diagonals does a convex polygon with 15 sides have?	90	Each corner joins to 12 others that aren't neighbours, and each diagonal has two ends: 15 × 12 ÷ 2 = 90.	0	0
+2	Grid paths	A city has a grid of streets. You walk 6 blocks east and 2 blocks north, never going west or south. How many different routes are there?	28	8 steps, 6 of them right: C(8, 6) = 8 × 7 ÷ 2! = 28.	0	0
+2	Inclusion-exclusion	How many of the whole numbers from 1 to 200 are divisible by 5 or by 4?	80	Inclusion-exclusion: 40 + 50 − 10 (divisible by both, i.e. by 20) = 80.	0	0
+3	At least one	A committee of 4 is chosen from 4 men and 5 women. How many committees include at least one woman?	125	All committees minus the all-men ones: C(9, 4) − C(4, 4) = 126 − 1 = 125.	0	0
+3	Paths through a point	Moving one step right or up at a time, how many shortest paths from (0, 0) to (6, 5) pass through (2, 1)?	210	Paths to (2, 1) times paths on from there: C(3, 2) × C(8, 4) = 3 × 70 = 210.	0	0
+3	Side by side	7 runners line up in a row of lanes for a photo. In how many ways can they stand if the two twins insist on standing next to each other?	1440	Glue Ann and Bob into one block: (7 − 1)! = 720 rows, times 2 for their order = 1,440.	0	0
+3	No two adjacent	How many strings of 7 bits have exactly 4 ones, with no two ones next to each other?	1	Lay out the 3 zeros; the ones go in 4 of the 4 gaps: C(4, 4) = 1.	0	0
+1	Pairs	11 teams play a league in which every team meets every other once. How many matches are played?	55	One per pair: C(11, 2) = 11 × 10 ÷ 2 = 55.	0	0
+2	Stars and bars	In how many ways can 10 identical coins be put into 4 different boxes, if some boxes may stay empty?	286	Stars and bars: 10 sweets and 3 dividers in a row, C(13, 3) = 13 × 12 × 11 ÷ 3! = 286.	0	0
+2	Inclusion-exclusion	Lockers are numbered 1 to 1000. How many have a number that is a multiple of 5 or a multiple of 3 (or both)?	467	Inclusion-exclusion: 200 + 333 − 66 (divisible by both, i.e. by 15) = 467.	0	0
+3	Side by side	4 runners line up in a row of lanes for a photo. In how many ways can they stand if the two twins insist on standing next to each other?	12	Glue Ann and Bob into one block: (4 − 1)! = 6 rows, times 2 for their order = 12.	0	0
+3	Paths through a point	On a grid of streets you walk 5 blocks east and 5 blocks north, never west or south, and stop for coffee at the corner 1 east and 4 north of the start. How many routes are there?	25	Paths to (1, 4) times paths on from there: C(5, 1) × C(5, 4) = 5 × 5 = 25.	0	0
+3	No two adjacent	In how many ways can 4 people sit in a row of 7 seats so that no two of them sit side by side? (Only which seats are taken counts.)	1	Lay out the 3 zeros; the ones go in 4 of the 4 gaps: C(4, 4) = 1.	0	0
+1	Combinations	In how many ways can you pick 2 cards from 10 different cards, if the order doesn't matter?	45	C(10, 2) = 10 × 9 ÷ 2! = 45. Order doesn't matter, so divide the ordered picks by 2!.	0	0
+1	Arrangements	In how many ways can 5 people line up in a queue?	120	5! = 5 × 4 × 3 × 2 × 1 = 120.	0	0
+1	Ordered picks	6 horses run a race. How many different orders are there for the first 3 to finish?	120	6P3 = 6 × 5 × 4 = 120: any of 6 first, then any of the 5 left, and so on.	0	0
+1	Pairs	How many diagonals does a convex polygon with 10 sides have?	35	Each corner joins to 7 others that aren't neighbours, and each diagonal has two ends: 10 × 7 ÷ 2 = 35.	0	0
+2	Grid paths	Moving one step right or up at a time, how many shortest paths go from (0, 0) to (4, 3)?	35	7 steps, 4 of them right: C(7, 4) = 7 × 6 × 5 ÷ 3! = 35.	0	0
+2	Stars and bars	In how many ways can 9 identical coins be put into 2 different boxes, if every box gets at least one?	8	Put 1 dividers in the 8 gaps between the sweets: C(8, 1) = 8.	0	0
+2	Inclusion-exclusion	Lockers are numbered 1 to 1000. How many have a number that is a multiple of 4 or a multiple of 3 (or both)?	500	Inclusion-exclusion: 250 + 333 − 83 (divisible by both, i.e. by 12) = 500.	0	0
+3	At least one	A bag holds 7 plain and 4 striped marbles, all different. How many ways are there to take 4 marbles that include at least one striped one?	295	All committees minus the all-men ones: C(11, 4) − C(7, 4) = 330 − 35 = 295.	0	0
+3	Paths through a point	Moving one step right or up at a time, how many shortest paths from (0, 0) to (4, 4) pass through (2, 3)?	30	Paths to (2, 3) times paths on from there: C(5, 2) × C(3, 2) = 10 × 3 = 30.	0	0
+1	Combinations	In how many ways can you pick 2 cards from 6 different cards, if the order doesn't matter?	15	C(6, 2) = 6 × 5 ÷ 2! = 15. Order doesn't matter, so divide the ordered picks by 2!.	0	0
+1	Arrangements	How many different orders are there to play 7 songs, each once?	5040	7! = 7 × 6 × 5 × 4 × 3 × 2 × 1 = 5,040.	0	0
+1	Two dice	A red die and a blue die are rolled. In how many of the 36 outcomes do they add up to 3?	2	Totals rise 1, 2, ... 6 ways up to 7, then fall: 6 − \n3 − 7\n = 2.	0	0
+1	Pairs	15 people meet and everyone shakes hands with everyone else once. How many handshakes are there?	105	One per pair: C(15, 2) = 15 × 14 ÷ 2 = 105.	0	0
+2	Grid paths	How many different strings can be made from 6 letters R and 5 letters U?	462	11 steps, 6 of them right: C(11, 6) = 11 × 10 × 9 × 8 × 7 ÷ 5! = 462.	0	0
+2	Stars and bars	In how many ways can 10 identical coins be put into 4 different boxes, if every box gets at least one?	84	Put 3 dividers in the 9 gaps between the sweets: C(9, 3) = 9 × 8 × 7 ÷ 3! = 84.	0	0
+2	Inclusion-exclusion	Lockers are numbered 1 to 1000. How many have a number that is a multiple of 2 or a multiple of 3 (or both)?	667	Inclusion-exclusion: 500 + 333 − 166 (divisible by both, i.e. by 6) = 667.	0	0
+3	Paths through a point	On a grid of streets you walk 3 blocks east and 5 blocks north, never west or south, and stop for coffee at the corner 2 east and 3 north of the start. How many routes are there?	30	Paths to (2, 3) times paths on from there: C(5, 2) × C(3, 1) = 10 × 3 = 30.	0	0
+3	Three dice	Three dice are rolled. In how many of the 216 ordered outcomes is the total 16?	6	Count the ordered triples (or use C(t − 1, 2) for totals t up to 8, and symmetry about 10.5 above): 6.	0	0
+1	Arrangements	In how many ways can 4 people line up in a queue?	24	4! = 4 × 3 × 2 × 1 = 24.	0	0
+1	Combinations	A pizza place has 10 toppings. How many different pizzas have exactly 3 different toppings?	120	C(10, 3) = 10 × 9 × 8 ÷ 3! = 120. Order doesn't matter, so divide the ordered picks by 3!.	0	0
+1	Ordered picks	How many 3-letter codes can be made from 9 different letters, using each letter at most once?	504	9P3 = 9 × 8 × 7 = 504: any of 9 first, then any of the 8 left, and so on.	0	0
+2	Stars and bars	In how many ways can 10 identical sweets be shared among 3 children, if every child gets at least one?	36	Put 2 dividers in the 9 gaps between the sweets: C(9, 2) = 9 × 8 ÷ 2! = 36.	0	0
+2	Inclusion-exclusion	How many of the whole numbers from 1 to 100 are divisible by 4 or by 3?	50	Inclusion-exclusion: 25 + 33 − 8 (divisible by both, i.e. by 12) = 50.	0	0
+2	Grid paths	A city has a grid of streets. You walk 5 blocks east and 6 blocks north, never going west or south. How many different routes are there?	462	11 steps, 5 of them right: C(11, 5) = 11 × 10 × 9 × 8 × 7 ÷ 5! = 462.	0	0
+2	Round table	In how many ways can 4 guests be seated at a round dinner table, if only who sits next to whom on each side matters (rotations count as the same)?	6	Fix one person's seat, then arrange the rest: (4 − 1)! = 3! = 6.	0	0
+3	At least one	A team of 4 is picked from 5 juniors and 3 seniors. How many teams have at least one senior?	65	All committees minus the all-men ones: C(8, 4) − C(5, 4) = 70 − 5 = 65.	0	0
+3	Three dice	A red, a blue and a green die are rolled. In how many of the 216 outcomes do they add up to 16?	6	Count the ordered triples (or use C(t − 1, 2) for totals t up to 8, and symmetry about 10.5 above): 6.	0	0
+3	No two adjacent	In how many ways can 3 people sit in a row of 10 seats so that no two of them sit side by side? (Only which seats are taken counts.)	56	Lay out the 7 zeros; the ones go in 3 of the 8 gaps: C(8, 3) = 8 × 7 × 6 ÷ 3! = 56.	0	0
+3	Paths through a point	On a grid of streets you walk 4 blocks east and 3 blocks north, never west or south, and stop for coffee at the corner 3 east and 1 north of the start. How many routes are there?	12	Paths to (3, 1) times paths on from there: C(4, 3) × C(3, 1) = 4 × 3 = 12.	0	0
+1	Arrangements	In how many different orders can 7 runners finish a race, with no ties?	5040	7! = 7 × 6 × 5 × 4 × 3 × 2 × 1 = 5,040.	0	0
+1	Combinations	How many ways are there to choose a committee of 3 from 8 people?	56	C(8, 3) = 8 × 7 × 6 ÷ 3! = 56. Order doesn't matter, so divide the ordered picks by 3!.	0	0
+1	Pairs	17 teams play a league in which every team meets every other once. How many matches are played?	136	One per pair: C(17, 2) = 17 × 16 ÷ 2 = 136.	0	0
+2	Grid paths	A city has a grid of streets. You walk 3 blocks east and 2 blocks north, never going west or south. How many different routes are there?	10	5 steps, 3 of them right: C(5, 3) = 5 × 4 ÷ 2! = 10.	0	0
+2	Inclusion-exclusion	Lockers are numbered 1 to 100. How many have a number that is a multiple of 6 or a multiple of 5 (or both)?	33	Inclusion-exclusion: 16 + 20 − 3 (divisible by both, i.e. by 30) = 33.	0	0
+2	Stars and bars	In how many ways can 5 identical coins be put into 4 different boxes, if every box gets at least one?	4	Put 3 dividers in the 4 gaps between the sweets: C(4, 3) = 4.	0	0
+3	No two adjacent	In how many ways can you pick 2 of 8 fence posts in a line to paint red, with no two red posts next to each other?	21	Lay out the 6 zeros; the ones go in 2 of the 7 gaps: C(7, 2) = 7 × 6 ÷ 2! = 21.	0	0
+3	Paths through a point	On a grid of streets you walk 6 blocks east and 6 blocks north, never west or south, and stop for coffee at the corner 5 east and 4 north of the start. How many routes are there?	378	Paths to (5, 4) times paths on from there: C(9, 5) × C(3, 1) = 126 × 3 = 378.	0	0
+1	Ordered picks	9 horses run a race. How many different orders are there for the first 2 to finish?	72	9P2 = 9 × 8 = 72: any of 9 first, then any of the 8 left, and so on.	0	0
+1	Pairs	15 points lie on a circle. How many straight lines join two of them?	105	One per pair: C(15, 2) = 15 × 14 ÷ 2 = 105.	0	0
+1	Combinations	A coach picks 4 of 11 players for a training squad. How many different squads are possible?	330	C(11, 4) = 11 × 10 × 9 × 8 ÷ 4! = 330. Order doesn't matter, so divide the ordered picks by 4!.	0	0
+2	Grid paths	A city has a grid of streets. You walk 2 blocks east and 5 blocks north, never going west or south. How many different routes are there?	21	7 steps, 2 of them right: C(7, 2) = 7 × 6 ÷ 2! = 21.	0	0
+2	Inclusion-exclusion	How many of the whole numbers from 1 to 360 are divisible by 7 or by 3?	154	Inclusion-exclusion: 51 + 120 − 17 (divisible by both, i.e. by 21) = 154.	0	0
+3	Paths through a point	Moving one step right or up at a time, how many shortest paths from (0, 0) to (3, 3) pass through (2, 2)?	12	Paths to (2, 2) times paths on from there: C(4, 2) × C(2, 1) = 6 × 2 = 12.	0	0
+3	No two adjacent	In how many ways can you pick 2 of 10 fence posts in a line to paint red, with no two red posts next to each other?	36	Lay out the 8 zeros; the ones go in 2 of the 9 gaps: C(9, 2) = 9 × 8 ÷ 2! = 36.	0	0
+1	Arrangements	In how many ways can 6 people line up in a queue?	720	6! = 6 × 5 × 4 × 3 × 2 × 1 = 720.	0	0
+1	Pairs	How many diagonals does a convex polygon with 7 sides have?	14	Each corner joins to 4 others that aren't neighbours, and each diagonal has two ends: 7 × 4 ÷ 2 = 14.	0	0
+1	Ordered picks	A club of 6 members picks 3 officers for 3 different posts. In how many ways can it do this?	120	6P3 = 6 × 5 × 4 = 120: any of 6 first, then any of the 5 left, and so on.	0	0
+1	Combinations	A coach picks 2 of 7 players for a training squad. How many different squads are possible?	21	C(7, 2) = 7 × 6 ÷ 2! = 21. Order doesn't matter, so divide the ordered picks by 2!.	0	0
+2	Inclusion-exclusion	How many of the whole numbers from 1 to 1000 are divisible by 2 or by 4?	500	Inclusion-exclusion: 500 + 250 − 250 (divisible by both, i.e. by 4) = 500.	0	0
+2	Stars and bars	In how many ways can 10 identical coins be put into 2 different boxes, if every box gets at least one?	9	Put 1 dividers in the 9 gaps between the sweets: C(9, 1) = 9.	0	0
+2	Grid paths	A city has a grid of streets. You walk 4 blocks east and 3 blocks north, never going west or south. How many different routes are there?	35	7 steps, 4 of them right: C(7, 4) = 7 × 6 × 5 ÷ 3! = 35.	0	0
+3	At least one	A bag holds 6 plain and 4 striped marbles, all different. How many ways are there to take 3 marbles that include at least one striped one?	100	All committees minus the all-men ones: C(10, 3) − C(6, 3) = 120 − 20 = 100.	0	0

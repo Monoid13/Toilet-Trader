@@ -1,0 +1,197 @@
+import androidx.compose.foundation.*
+import androidx.compose.foundation.layout.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.delay
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.text.input.ImeAction
+import java.time.LocalDate
+
+internal fun clockMs() = System.nanoTime() / 1_000_000
+internal data class GameResult(val history: Double, val detail: String, val answers: List<Response> = emptyList(),
+                               val save: Boolean = true, val unit: String = "points")
+internal typealias Finish = (GameResult) -> Unit
+
+@Composable
+internal fun Entry(text: String, label: String, change: (String) -> Unit, enter: (() -> Unit)? = null) {
+    val focus = remember { FocusRequester() }
+    OutlinedTextField(text, change, Modifier.fillMaxWidth().focusRequester(focus), label = { Text(label) },
+        singleLine = true, shape = shape, keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+        keyboardActions = KeyboardActions(onDone = { enter?.invoke() ?: defaultKeyboardAction(ImeAction.Done) }))
+    if (enter != null) LaunchedEffect(Unit) { focus.requestFocus() }
+}
+
+@Composable
+internal fun Setup(mode: Mode, data: Notebook, start: () -> Unit) {
+    val key = mode.key
+    val history = data.scores(key)
+    val due = if (key == "review") data.cards(false).size else 0
+    val early = key == "review" && due == 0
+    val empty = early && data.cards(false, early = true).isEmpty()
+    Scroll {
+        Sheet {
+            Label(mode.group.ifBlank { "PRACTICE" }, mode.tint)
+            Heading(mode.title)
+            Text(mode.guidance)
+            formats[key]?.plan?.let {
+                val time = if (it.seconds == 0) "Untimed" else timeText(it.seconds) +
+                    if (it.secondSeconds > 0) " + " + timeText(it.secondSeconds) else ""
+                Label("${it.count} questions  ·  $time", mint)
+                if (mode.group == "MOCK ASSESSMENTS") Text("Independent practice. Content and timing may differ from the employer’s assessment.", color = muted)
+            }
+            if (key == "daily" && data.read("daily.${LocalDate.now()}").isNotEmpty())
+                Text("Already completed today. Replays won’t change your recorded score.")
+            if (empty) Text("No mistakes to review. Missed questions will appear here.")
+            if (early && !empty) Text("Nothing due today. You can review early.")
+            if (key == "eighty" || key == "sizeup") Label("+1 right   −1 wrong   0 skipped")
+            Action(if (early && !empty) "Review early" else "Start", Modifier.fillMaxWidth(), true, !empty, start)
+        }
+        if (history.isNotEmpty()) Sheet {
+            Label("RECENT SCORES")
+            Heading(history.take(6).joinToString("   ") { scoreText(it) })
+        }
+        val related = lessons.filter { key in it.games }
+        if (related.isNotEmpty()) Sheet {
+            Label("IN THE LEARN TAB")
+            related.forEach { Text(it.title) }
+        }
+    }
+}
+
+@Composable
+internal fun Play(mode: Mode, data: Notebook, done: Finish) {
+    val stream = remember { practiceRandom() }
+    when (val name = mode.key) {
+        "chain" -> Chains(stream, done)
+        "tower" -> Towers(stream, done)
+        "reaction" -> Reaction(stream, done)
+        "memory" -> Memory(stream, done)
+        "lookback" -> LookBack(stream, done)
+        "multitask" -> FocusGame(stream, done)
+        "tworules" -> Rules(stream, done)
+        "intervals", "fermi" -> Ranges(name, stream, done)
+        "likelihood" -> Likelihood(stream, done)
+        "position" -> Position(stream, done)
+        "etf" -> Etf(stream, done)
+        "market" -> Market(stream, done)
+        "battery" -> Battery(stream, done)
+        else -> Quiz(name, stream, data, done)
+    }
+}
+
+@Composable
+private fun Quiz(name: String, stream: PracticeRandom, data: Notebook, done: Finish) {
+    val round = remember {
+        val cards = questions(name, stream, data)
+        Round(name, cards, planFor(name, cards.size), clockMs(), name in setOf("sizeup", "eighty", "arrows"))
+    }
+    var step by remember { mutableIntStateOf(0) }
+    var seconds by remember { mutableIntStateOf(round.duration) }
+    var value by remember(step) { mutableStateOf("") }
+    var visible by remember(step) { mutableStateOf(round.choicesVisible) }
+    fun refresh() {
+        step = round.answers.size
+        seconds = round.remaining(clockMs())
+    }
+    LaunchedEffect(round) {
+        while (!round.complete && round.duration > 0) {
+            round.expire(clockMs())
+            refresh()
+            delay(100)
+        }
+    }
+    if (step >= round.cards.size) {
+        LaunchedEffect(Unit) {
+            val seen = round.answers.filter { it.reached }
+            if (name == "review" || name != "arrows" && data.read("saveMistakes", "yes") == "yes") data.review(seen, name == "review")
+            done(GameResult(round.history, "${round.correct} correct   ·   ${round.wrong} wrong   ·   ${round.skipped} skipped" +
+                if (name in formats) "\n${round.cards.size - seen.size} unreached   ·   Score out of 10" else "", seen))
+        }
+        return
+    }
+    val current = step
+    val card = round.cards[current]
+    fun answer(v: String?) {
+        if (round.answers.size != current) return
+        round.submit(v, clockMs())
+        refresh()
+    }
+    val sprint = name in listOf("zetamac", "arrows", "estimates")
+    val matrix = card.topic == "Pattern matrix"
+    val input = card.options.isEmpty()
+    Scroll {
+        Row {
+            Label(if (sprint) "SCORE   ${scoreText(round.score)}" else "${step + 1} / ${round.cards.size}", mint)
+            Spacer(Modifier.weight(1f))
+            if (round.duration > 0) Label(timeText(seconds), if (seconds <= 10) red else ink)
+        }
+        if (!sprint) LinearProgressIndicator({ step.toFloat() / round.cards.size }, Modifier.fillMaxWidth())
+        Sheet {
+            Label(card.topic + if (card.level.isNotEmpty() && card.level.toIntOrNull() == null) "   ·   ${card.level}" else "")
+            if (matrix) MatrixGrid(card)
+            else Text(card.prompt, fontSize = when {
+                name == "arrows" -> 32.sp
+                card.prompt.length < 20 -> 25.sp
+                else -> 17.sp
+            }, color = if (card.topic == "Opposite") red else ink, lineHeight = 30.sp)
+        }
+        when {
+            !visible -> Action("Reveal choices", Modifier.fillMaxWidth(), true) { round.revealed = true; visible = true }
+            matrix -> MatrixChoices(card, ::answer)
+            input -> {
+                fun send() { if (value.isNotBlank() && name != "zetamac") answer(value) }
+                Entry(value, if (card.answer.endsWith("%")) "Answer in %" else "Your answer", {
+                    value = it
+                    if (name == "zetamac" && card.accepts(it)) answer(it)
+                }, ::send)
+                if (name != "zetamac") Action("Submit", Modifier.fillMaxWidth(), true, value.isNotBlank(), ::send)
+            }
+            card.options.size == 2 -> Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                card.options.forEach { Action(it, Modifier.weight(1f).height(84.dp)) { answer(it) } }
+            }
+            else -> card.options.forEach { Action(it, Modifier.fillMaxWidth()) { answer(it) } }
+        }
+        if (name != "arrows") TextButton({ answer(null) }) { Text("Skip") }
+    }
+}
+
+@Composable
+internal fun Results(result: GameResult, start: () -> Unit, back: () -> Unit) {
+    Scroll {
+        Sheet {
+            Label("ROUND COMPLETE", mint)
+            Heading("${scoreText(result.history)} ${result.unit}")
+            Text(result.detail)
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Action("Done", Modifier.weight(1f), onClick = back)
+                if (result.answers.none { it.card.id.startsWith("mistake.") })
+                    Action("Play again", Modifier.weight(1f), true, onClick = start)
+            }
+        }
+        for (answer in result.answers.sortedBy { it.right }) Sheet {
+            val card = answer.card
+            Label(card.topic + "   ·   " + when {
+                answer.right -> "Correct"
+                answer.close -> "Close"
+                answer.value == null -> "Skipped"
+                else -> "Missed"
+            }, if (answer.right) mint else amber)
+            if (card.topic == "Pattern matrix") {
+                MatrixGrid(card)
+                Row { Figure(card.answer, Modifier.size(60.dp)); Text("Correct figure") }
+            } else {
+                Text(card.prompt)
+                if (!answer.right && answer.value != null) Text("You entered ${answer.value}", color = muted)
+                Heading(card.answer)
+            }
+            if (card.why.isNotEmpty()) Text(card.why, color = muted)
+        }
+    }
+}

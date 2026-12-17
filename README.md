@@ -261,6 +261,46 @@ See [More detail](#more-detail) for how to import questions.
 
 ## Build from source
 
+### Kotlin desktop and Android preview
+
+The standalone app in [kotlin](kotlin) uses Kotlin and Compose for its screens, navigation,
+timers, question selection, grading and local storage. It runs independently of Qt and C++.
+It has 52 practice entries including Daily and Review, 44 lessons with 164 worked examples,
+a personal question bank and score history. This preview keeps its data separate from the
+released app. On Windows, it uses %APPDATA%\QuantPrep\ToiletTraderKotlin.
+
+From the repository root on Windows, use a full JDK 21 and run
+
+~~~powershell
+cd kotlin
+.\gradlew.bat :desktop:test
+.\gradlew.bat :desktop:run
+.\gradlew.bat :desktop:createDistributable
+~~~
+
+The last command puts the executable and its bundled runtime under
+[kotlin/desktop/build/compose/binaries/main/app](kotlin/desktop/build/compose/binaries/main/app).
+Keep that folder together. On other platforms use ./gradlew in place of .\gradlew.bat.
+The optional Android module uses SDK 36. Its debug build command is
+~~~
+.\gradlew.bat -Pandroid :android:assembleDebug
+~~~
+
+**Differences from the release**
+
+- The seven reasoning drills and 15 mocks share the Kotlin generators with the Qt app.
+  Other modes use a mix of Kotlin generators and [4,291 saved question variants](kotlin/resources/papers)
+  from the original banks. The saved sets cover statistics, options, order books, counting,
+  probability, harder sequences, whole numbers, interval estimates, Fermi and matrix puzzles.
+  Repeat coverage, exact seeds, scoring and timing can differ from the release.
+- Market Making currently uses one scenario. Battery has four stages. Hold’em Lab, Edge & Sizing,
+  Fair Price and Balloon Risk are absent from this build.
+- The preview has its own study cards, notes and scores. Photos, text highlights, existing
+  backup imports and some display and game settings are still exclusive to the released app.
+  Keep the original app installed to access that data.
+
+### Qt release build
+
 The application uses Qt 6.8.3, CMake 3.21 or newer and JDK 17 or newer. Install Qt Quick,
 Qt Quick Controls and Qt Qml. CMake downloads the checksum-pinned Kotlin 2.2.21 compiler on
 the first build. For an offline build, set `KOTLIN_HOME` to an extracted compiler directory

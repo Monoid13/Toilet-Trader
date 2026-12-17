@@ -1,0 +1,433 @@
+1	Sum and product	Two whole numbers add to 33 and multiply to 182. What is the larger?	26	7 + 26 = 33 and 7 × 26 = 182	0	0
+1	Items and costs	Large boxes cost $6 and small boxes $3. 6 boxes cost $21. How many large boxes?	1	All at $3 would be $18; each of the dearer adds $3: (21 − 18) / 3 = 1	0	0
+1	Consecutive numbers	4 consecutive whole numbers add to 58. What is the largest?	16	Their average is 58 / 4 = 14.5, so they run 13 to 16	0	0
+1	Ages	Ann is 6 times as old as Ben. In 24 years she will be 2 times as old as him. How old is Ann now?	36	6B + 24 = 2(B + 24) gives B = 6, so Ann is 36	0	0
+1	Ratio split	$91 is split between Cal and Dee in the ratio 6 : 1. How much does Dee get?	13	7 parts of $13; Dee gets 1 × $13	0	0
+2	Reversed digits	Reversing the digits of a two-digit number adds 9 to it, and its digits add to 13. What is the number?	67	Reversing adds 9 × (units − tens), so the digits differ by 1 and add to 13: 67	0	0
+2	Remainders	What is the smallest whole number that leaves 3 when divided by 5 and 3 when divided by 6?	3	Step through 3, 9, 15, … (all leave 3 on 6) until one leaves 3 on 5: 3	0	0
+2	Integer equation	11x + 8y = 95, where x and y are whole numbers of at least 1. What is x?	5	y = (95 − 11x) / 8 is whole and at least 1 only for x = 5 (y = 5)	0	0
+2	Missing digit	□938 is divisible by 9. What is the missing nonzero digit?	7	7938 = 9 × 882, and no other digit works	0	0
+2	Digit relation	A two-digit number is 10 times the sum of its digits, and its digits differ by 3. What is the number?	30	30 = 10 × (3 + 0)	0	0
+3	Cryptarithm	AB and BA are two-digit numbers with digits A, B. AB + BA = 44 and A × B = 3 with A > B. What is AB?	31	AB + BA = 11(A + B), so A + B = 4; with A × B = 3, A = 3 and B = 1	0	0
+3	Divisible counts	How many of the whole numbers 1 to 230 are divisible by 2 or by 5?	138	115 + 46 − 23 (divisible by both, i.e. by 10) = 138	0	0
+3	Difference of squares	x² − y² = 208 with whole numbers x > y ≥ 1. What is the largest possible x?	53	(x − y)(x + y) = 208; the most lopsided pair of factors of the same parity, 2 × 104, gives x = 53, y = 51	0	0
+3	Counting solutions	How many pairs of whole numbers x, y ≥ 1 solve 7x + 5y = 64?	2	x = 2, then every 5 more up to 7 (y falls by 7): 2 pairs	0	0
+3	Three coins	17 coins of 1¢, 5¢ and 10¢, at least one of each, make 80¢. How many 10¢ coins?	3	5 × 1¢ + 9 × 5¢ + 3 × 10¢ = 80¢; no other count fits	0	0
+1	Consecutive numbers	3 consecutive whole numbers add to 57. What is the smallest?	18	Their average is 57 / 3 = 19, so they run 18 to 20	0	0
+1	Items and costs	Pens cost $11 and pencils $1. 7 items cost $37. How many pens?	3	All at $1 would be $7; each of the dearer adds $10: (37 − 7) / 10 = 3	0	0
+1	Ages	Ann is 4 times as old as Ben. In 18 years she will be 2 times as old as him. How old is Ann now?	36	4B + 18 = 2(B + 18) gives B = 9, so Ann is 36	0	0
+1	Sum and product	Two whole numbers add to 45 and multiply to 506. What is the larger?	23	22 + 23 = 45 and 22 × 23 = 506	0	0
+1	Ratio split	$136 is split between Cal and Dee in the ratio 7 : 1. How much does Dee get?	17	8 parts of $17; Dee gets 1 × $17	0	0
+2	Remainders	What is the smallest whole number that leaves 3 when divided by 9 and 3 when divided by 10?	3	Step through 3, 13, 23, … (all leave 3 on 10) until one leaves 3 on 9: 3	0	0
+2	Reversed digits	Reversing the digits of a two-digit number adds 45 to it, and its digits add to 9. What is the number?	27	Reversing adds 9 × (units − tens), so the digits differ by 5 and add to 9: 27	0	0
+2	Missing digit	7□59 is divisible by 11. What is the missing digit?	3	7359 = 11 × 669, and no other digit works	0	0
+2	Digit relation	A two-digit number is 4 times the sum of its digits, and its digits differ by 4. What is the number?	48	48 = 4 × (4 + 8)	0	0
+2	Integer equation	13x + 7y = 34, where x and y are whole numbers of at least 1. What is x?	1	y = (34 − 13x) / 7 is whole and at least 1 only for x = 1 (y = 3)	0	0
+3	Difference of squares	x² − y² = 319 with whole numbers x > y ≥ 1. What is the largest possible x?	160	(x − y)(x + y) = 319; the most lopsided pair of factors of the same parity, 1 × 319, gives x = 160, y = 159	0	0
+3	Three coins	16 coins of 5¢, 10¢ and 25¢, at least one of each, make $2.45. There are more 10¢ coins than 25¢ coins. How many 25¢ coins?	6	1 × 5¢ + 9 × 10¢ + 6 × 25¢ = $2.45; no other count fits	0	0
+3	Counting solutions	How many pairs of whole numbers x, y ≥ 1 solve 6x + 5y = 78?	2	x = 3, then every 5 more up to 8 (y falls by 6): 2 pairs	0	0
+3	Divisible counts	How many of the whole numbers 1 to 261 are divisible by 4 or by 9?	87	65 + 29 − 7 (divisible by both, i.e. by 36) = 87	0	0
+3	Cryptarithm	AB and BA are two-digit numbers with digits A, B. AB + BA = 154 and A − B = 2. What is AB?	86	AB + BA = 11(A + B), so A + B = 14; with A − B = 2, A = 8 and B = 6	0	0
+1	Ratio split	$36 is split between Cal and Dee in the ratio 3 : 1. How much does Dee get?	9	4 parts of $9; Dee gets 1 × $9	0	0
+1	Items and costs	Adult tickets cost $10 and child tickets $2. 10 tickets cost $60. How many adult tickets?	5	All at $2 would be $20; each of the dearer adds $8: (60 − 20) / 8 = 5	0	0
+1	Sum and product	Two whole numbers add to 24 and multiply to 135. What is the larger?	15	9 + 15 = 24 and 9 × 15 = 135	0	0
+1	Consecutive numbers	4 consecutive whole numbers add to 194. What is the smallest?	47	Their average is 194 / 4 = 48.5, so they run 47 to 50	0	0
+1	Ages	Ann is 4 times as old as Ben. In 12 years she will be 2 times as old as him. How old is Ann now?	24	4B + 12 = 2(B + 12) gives B = 6, so Ann is 24	0	0
+2	Integer equation	13x + 9y = 159, where x and y are whole numbers of at least 1. What is x?	6	y = (159 − 13x) / 9 is whole and at least 1 only for x = 6 (y = 9)	0	0
+2	Reversed digits	Reversing the digits of a two-digit number adds 27 to it, and its digits add to 13. What is the number?	58	Reversing adds 9 × (units − tens), so the digits differ by 3 and add to 13: 58	0	0
+2	Missing digit	3□3 is divisible by 11. What is the missing digit?	6	363 = 11 × 33, and no other digit works	0	0
+2	Digit relation	A two-digit number is 10 times the sum of its digits, and its digits differ by 2. What is the number?	20	20 = 10 × (2 + 0)	0	0
+2	Remainders	What is the smallest whole number that leaves 2 when divided by 5 and 4 when divided by 9?	22	Step through 4, 13, 22, … (all leave 4 on 9) until one leaves 2 on 5: 22	0	0
+3	Divisible counts	How many of the whole numbers 1 to 148 are divisible by 7 or by 9?	35	21 + 16 − 2 (divisible by both, i.e. by 63) = 35	0	0
+3	Counting solutions	How many pairs of whole numbers x, y ≥ 1 solve 2x + 7y = 108?	7	x = 5, then every 7 more up to 47 (y falls by 2): 7 pairs	0	0
+3	Cryptarithm	AB and BA are two-digit numbers with digits A, B. AB + BA = 55 and A × B = 6 with A > B. What is AB?	32	AB + BA = 11(A + B), so A + B = 5; with A × B = 6, A = 3 and B = 2	0	0
+3	Three coins	17 coins of 2¢, 5¢ and 20¢, at least one of each, make $1.33. There are fewer 2¢ coins than 5¢ coins. How many 20¢ coins?	4	4 × 2¢ + 9 × 5¢ + 4 × 20¢ = $1.33; no other count fits	0	0
+3	Difference of squares	x² − y² = 221 with whole numbers x > y ≥ 1. What is the largest possible x?	111	(x − y)(x + y) = 221; the most lopsided pair of factors of the same parity, 1 × 221, gives x = 111, y = 110	0	0
+1	Items and costs	Large boxes cost $10 and small boxes $6. 14 boxes cost $92. How many large boxes?	2	All at $6 would be $84; each of the dearer adds $4: (92 − 84) / 4 = 2	0	0
+1	Sum and product	Two whole numbers add to 43 and multiply to 450. What is the larger?	25	18 + 25 = 43 and 18 × 25 = 450	0	0
+1	Consecutive numbers	3 consecutive whole numbers add to 87. What is the largest?	30	Their average is 87 / 3 = 29, so they run 28 to 30	0	0
+1	Ratio split	$36 is split between Cal and Dee in the ratio 2 : 1. How much does Dee get?	12	3 parts of $12; Dee gets 1 × $12	0	0
+1	Ages	Ann is 4 times as old as Ben. In 30 years she will be 2 times as old as him. How old is Ann now?	60	4B + 30 = 2(B + 30) gives B = 15, so Ann is 60	0	0
+2	Integer equation	7x + 8y = 82, where x and y are whole numbers of at least 1. What is x?	6	y = (82 − 7x) / 8 is whole and at least 1 only for x = 6 (y = 5)	0	0
+2	Remainders	What is the smallest whole number that leaves 1 when divided by 3 and 7 when divided by 11?	7	Step through 7, 18, 29, … (all leave 7 on 11) until one leaves 1 on 3: 7	0	0
+2	Missing digit	61□ is divisible by 8. What is the missing digit?	6	616 = 8 × 77, and no other digit works	0	0
+2	Reversed digits	Reversing the digits of a two-digit number adds 63 to it, and its digits add to 11. What is the number?	29	Reversing adds 9 × (units − tens), so the digits differ by 7 and add to 11: 29	0	0
+3	Divisible counts	How many of the whole numbers 1 to 206 are divisible by 2 or by 9?	114	103 + 22 − 11 (divisible by both, i.e. by 18) = 114	0	0
+3	Difference of squares	x² − y² = 368 with whole numbers x > y ≥ 1. What is the largest possible x?	93	(x − y)(x + y) = 368; the most lopsided pair of factors of the same parity, 2 × 184, gives x = 93, y = 91	0	0
+3	Three coins	13 coins of 10¢, 20¢ and 50¢, at least one of each, make $3.00. There are fewer 10¢ coins than 20¢ coins. How many 50¢ coins?	2	2 × 10¢ + 9 × 20¢ + 2 × 50¢ = $3.00; no other count fits	0	0
+3	Cryptarithm	AB and BA are two-digit numbers with digits A, B. AB + BA = 66 and A × B = 8 with A > B. What is AB?	42	AB + BA = 11(A + B), so A + B = 6; with A × B = 8, A = 4 and B = 2	0	0
+3	Counting solutions	How many pairs of whole numbers x, y ≥ 1 solve 7x + 2y = 112?	7	x = 2, then every 2 more up to 14 (y falls by 7): 7 pairs	0	0
+1	Items and costs	Large boxes cost $11 and small boxes $4. 19 boxes cost $97. How many large boxes?	3	All at $4 would be $76; each of the dearer adds $7: (97 − 76) / 7 = 3	0	0
+1	Sum and product	Two whole numbers add to 51 and multiply to 648. What is the larger?	27	24 + 27 = 51 and 24 × 27 = 648	0	0
+1	Ages	Ann is 5 times as old as Ben. In 15 years she will be 3 times as old as him. How old is Ann now?	75	5B + 15 = 3(B + 15) gives B = 15, so Ann is 75	0	0
+1	Ratio split	$110 is split between Cal and Dee in the ratio 7 : 4. How much does Dee get?	40	11 parts of $10; Dee gets 4 × $10	0	0
+1	Consecutive numbers	3 consecutive whole numbers add to 150. What is the smallest?	49	Their average is 150 / 3 = 50, so they run 49 to 51	0	0
+2	Remainders	What is the smallest whole number that leaves 7 when divided by 10 and 6 when divided by 11?	17	Step through 6, 17, 28, … (all leave 6 on 11) until one leaves 7 on 10: 17	0	0
+2	Integer equation	10x + 11y = 111, where x and y are whole numbers of at least 1. What is x?	10	y = (111 − 10x) / 11 is whole and at least 1 only for x = 10 (y = 1)	0	0
+2	Reversed digits	Reversing the digits of a two-digit number adds 72 to it, and its digits add to 10. What is the number?	19	Reversing adds 9 × (units − tens), so the digits differ by 8 and add to 10: 19	0	0
+2	Missing digit	4□3 is divisible by 9. What is the missing digit?	2	423 = 9 × 47, and no other digit works	0	0
+2	Digit relation	A two-digit number is 10 times the sum of its digits, and its digits differ by 6. What is the number?	60	60 = 10 × (6 + 0)	0	0
+3	Divisible counts	How many of the whole numbers 1 to 395 are divisible by 2 or by 3?	263	197 + 131 − 65 (divisible by both, i.e. by 6) = 263	0	0
+3	Difference of squares	x² − y² = 112 with whole numbers x > y ≥ 1. What is the largest possible x?	29	(x − y)(x + y) = 112; the most lopsided pair of factors of the same parity, 2 × 56, gives x = 29, y = 27	0	0
+3	Three coins	18 coins of 5¢, 10¢ and 25¢, at least one of each, make $2.10. There are more 5¢ coins than 10¢ coins. How many 25¢ coins?	5	9 × 5¢ + 4 × 10¢ + 5 × 25¢ = $2.10; no other count fits	0	0
+3	Counting solutions	How many pairs of whole numbers x, y ≥ 1 solve 4x + 5y = 106?	5	x = 4, then every 5 more up to 24 (y falls by 4): 5 pairs	0	0
+1	Sum and product	Two whole numbers add to 33 and multiply to 272. What is the larger?	17	16 + 17 = 33 and 16 × 17 = 272	0	0
+1	Ages	Ann is 3 times as old as Ben. In 8 years she will be 2 times as old as him. How old is Ann now?	24	3B + 8 = 2(B + 8) gives B = 8, so Ann is 24	0	0
+1	Ratio split	$42 is split between Cal and Dee in the ratio 3 : 4. How much does Dee get?	24	7 parts of $6; Dee gets 4 × $6	0	0
+1	Consecutive numbers	3 consecutive whole numbers add to 159. What is the smallest?	52	Their average is 159 / 3 = 53, so they run 52 to 54	0	0
+1	Items and costs	Coffees cost $9 and teas $2. 12 drinks cost $73. How many coffees?	7	All at $2 would be $24; each of the dearer adds $7: (73 − 24) / 7 = 7	0	0
+2	Reversed digits	Reversing the digits of a two-digit number adds 9 to it, and its digits add to 17. What is the number?	89	Reversing adds 9 × (units − tens), so the digits differ by 1 and add to 17: 89	0	0
+2	Digit relation	A two-digit number is 9 times the sum of its digits, and its digits differ by 7. What is the number?	81	81 = 9 × (8 + 1)	0	0
+2	Integer equation	7x + 9y = 126, where x and y are whole numbers of at least 1. What is x?	9	y = (126 − 7x) / 9 is whole and at least 1 only for x = 9 (y = 7)	0	0
+2	Remainders	What is the smallest whole number that leaves 5 when divided by 11 and 9 when divided by 12?	93	Step through 9, 21, 33, … (all leave 9 on 12) until one leaves 5 on 11: 93	0	0
+2	Missing digit	82□2 is divisible by 7. What is the missing digit?	3	8232 = 7 × 1176, and no other digit works	0	0
+3	Difference of squares	x² − y² = 187 with whole numbers x > y ≥ 1. What is the largest possible x?	94	(x − y)(x + y) = 187; the most lopsided pair of factors of the same parity, 1 × 187, gives x = 94, y = 93	0	0
+3	Three coins	8 coins of 10¢, 20¢ and 50¢, at least one of each, make $2.10. There are more 10¢ coins than 20¢ coins. How many 50¢ coins?	3	4 × 10¢ + 1 × 20¢ + 3 × 50¢ = $2.10; no other count fits	0	0
+3	Counting solutions	How many pairs of whole numbers x, y ≥ 1 solve 7x + 6y = 115?	3	x = 1, then every 6 more up to 13 (y falls by 7): 3 pairs	0	0
+3	Cryptarithm	AB and BA are two-digit numbers with digits A, B. AB + BA = 77 and A × B = 12 with A > B. What is AB?	43	AB + BA = 11(A + B), so A + B = 7; with A × B = 12, A = 4 and B = 3	0	0
+3	Divisible counts	How many of the whole numbers 1 to 303 are divisible by 7 or by 8?	75	43 + 37 − 5 (divisible by both, i.e. by 56) = 75	0	0
+1	Items and costs	Coffees cost $7 and teas $5. 15 drinks cost $103. How many coffees?	14	All at $5 would be $75; each of the dearer adds $2: (103 − 75) / 2 = 14	0	0
+1	Ratio split	$120 is split between Cal and Dee in the ratio 3 : 5. How much does Dee get?	75	8 parts of $15; Dee gets 5 × $15	0	0
+1	Sum and product	Two whole numbers add to 48 and multiply to 560. What is the larger?	28	20 + 28 = 48 and 20 × 28 = 560	0	0
+1	Consecutive numbers	3 consecutive whole numbers add to 126. What is the largest?	43	Their average is 126 / 3 = 42, so they run 41 to 43	0	0
+1	Ages	Ann is 3 times as old as Ben. In 5 years she will be 2 times as old as him. How old is Ann now?	15	3B + 5 = 2(B + 5) gives B = 5, so Ann is 15	0	0
+2	Digit relation	A two-digit number is 7 times the sum of its digits, and its digits differ by 2. What is the number?	42	42 = 7 × (4 + 2)	0	0
+2	Integer equation	10x + 9y = 83, where x and y are whole numbers of at least 1. What is x?	2	y = (83 − 10x) / 9 is whole and at least 1 only for x = 2 (y = 7)	0	0
+2	Reversed digits	Reversing the digits of a two-digit number adds 45 to it, and its digits add to 7. What is the number?	16	Reversing adds 9 × (units − tens), so the digits differ by 5 and add to 7: 16	0	0
+2	Missing digit	□68 is divisible by 11. What is the missing nonzero digit?	9	968 = 11 × 88, and no other digit works	0	0
+2	Remainders	What is the smallest whole number that leaves 1 when divided by 4 and 9 when divided by 11?	9	Step through 9, 20, 31, … (all leave 9 on 11) until one leaves 1 on 4: 9	0	0
+3	Counting solutions	How many pairs of whole numbers x, y ≥ 1 solve 8x + 5y = 107?	2	x = 4, then every 5 more up to 9 (y falls by 8): 2 pairs	0	0
+3	Cryptarithm	AB and BA are two-digit numbers with digits A, B. AB + BA = 77 and A − B = 3. What is AB?	52	AB + BA = 11(A + B), so A + B = 7; with A − B = 3, A = 5 and B = 2	0	0
+3	Difference of squares	x² − y² = 243 with whole numbers x > y ≥ 1. What is the largest possible x?	122	(x − y)(x + y) = 243; the most lopsided pair of factors of the same parity, 1 × 243, gives x = 122, y = 121	0	0
+3	Divisible counts	How many of the whole numbers 1 to 160 are divisible by 10 or by 12?	27	16 + 13 − 2 (divisible by both, i.e. by 60) = 27	0	0
+3	Three coins	13 coins of 10¢, 20¢ and 50¢, at least one of each, make $3.80. There are fewer 10¢ coins than 20¢ coins. How many 50¢ coins?	5	3 × 10¢ + 5 × 20¢ + 5 × 50¢ = $3.80; no other count fits	0	0
+1	Items and costs	Large boxes cost $5 and small boxes $4. 11 boxes cost $45. How many large boxes?	1	All at $4 would be $44; each of the dearer adds $1: (45 − 44) / 1 = 1	0	0
+1	Ages	Ann is 3 times as old as Ben. In 12 years she will be 2 times as old as him. How old is Ann now?	36	3B + 12 = 2(B + 12) gives B = 12, so Ann is 36	0	0
+1	Sum and product	Two whole numbers add to 48 and multiply to 572. What is the larger?	26	22 + 26 = 48 and 22 × 26 = 572	0	0
+1	Consecutive numbers	4 consecutive whole numbers add to 86. What is the largest?	23	Their average is 86 / 4 = 21.5, so they run 20 to 23	0	0
+1	Ratio split	$300 is split between Cal and Dee in the ratio 7 : 8. How much does Dee get?	160	15 parts of $20; Dee gets 8 × $20	0	0
+2	Missing digit	1□6 is divisible by 9. What is the missing digit?	2	126 = 9 × 14, and no other digit works	0	0
+2	Reversed digits	Reversing the digits of a two-digit number adds 18 to it, and its digits add to 12. What is the number?	57	Reversing adds 9 × (units − tens), so the digits differ by 2 and add to 12: 57	0	0
+2	Integer equation	11x + 3y = 29, where x and y are whole numbers of at least 1. What is x?	1	y = (29 − 11x) / 3 is whole and at least 1 only for x = 1 (y = 6)	0	0
+2	Remainders	What is the smallest whole number that leaves 7 when divided by 11 and 7 when divided by 12?	7	Step through 7, 19, 31, … (all leave 7 on 12) until one leaves 7 on 11: 7	0	0
+3	Difference of squares	x² − y² = 176 with whole numbers x > y ≥ 1. What is the largest possible x?	45	(x − y)(x + y) = 176; the most lopsided pair of factors of the same parity, 2 × 88, gives x = 45, y = 43	0	0
+3	Divisible counts	How many of the whole numbers 1 to 172 are divisible by 4 or by 7?	61	43 + 24 − 6 (divisible by both, i.e. by 28) = 61	0	0
+3	Counting solutions	How many pairs of whole numbers x, y ≥ 1 solve 3x + 5y = 62?	4	x = 4, then every 5 more up to 19 (y falls by 3): 4 pairs	0	0
+3	Cryptarithm	AB and BA are two-digit numbers with digits A, B. AB + BA = 165 and A × B = 56 with A > B. What is AB?	87	AB + BA = 11(A + B), so A + B = 15; with A × B = 56, A = 8 and B = 7	0	0
+3	Three coins	16 coins of 10¢, 20¢ and 50¢, at least one of each, make $2.80. There are fewer 10¢ coins than 20¢ coins. How many 50¢ coins?	1	7 × 10¢ + 8 × 20¢ + 1 × 50¢ = $2.80; no other count fits	0	0
+1	Consecutive numbers	3 consecutive whole numbers add to 147. What is the smallest?	48	Their average is 147 / 3 = 49, so they run 48 to 50	0	0
+1	Ratio split	$108 is split between Cal and Dee in the ratio 4 : 5. How much does Dee get?	60	9 parts of $12; Dee gets 5 × $12	0	0
+1	Items and costs	Large boxes cost $5 and small boxes $2. 12 boxes cost $36. How many large boxes?	4	All at $2 would be $24; each of the dearer adds $3: (36 − 24) / 3 = 4	0	0
+1	Sum and product	Two whole numbers add to 26 and multiply to 168. What is the larger?	14	12 + 14 = 26 and 12 × 14 = 168	0	0
+2	Missing digit	7□0 is divisible by 9. What is the missing digit?	2	720 = 9 × 80, and no other digit works	0	0
+2	Remainders	What is the smallest whole number that leaves 3 when divided by 5 and 4 when divided by 9?	13	Step through 4, 13, 22, … (all leave 4 on 9) until one leaves 3 on 5: 13	0	0
+2	Reversed digits	Reversing the digits of a two-digit number adds 36 to it, and its digits add to 14. What is the number?	59	Reversing adds 9 × (units − tens), so the digits differ by 4 and add to 14: 59	0	0
+2	Integer equation	8x + 7y = 60, where x and y are whole numbers of at least 1. What is x?	4	y = (60 − 8x) / 7 is whole and at least 1 only for x = 4 (y = 4)	0	0
+2	Digit relation	A two-digit number is 3 times the sum of its digits, and its digits differ by 5. What is the number?	27	27 = 3 × (2 + 7)	0	0
+3	Counting solutions	How many pairs of whole numbers x, y ≥ 1 solve 3x + 7y = 111?	5	x = 2, then every 7 more up to 30 (y falls by 3): 5 pairs	0	0
+3	Three coins	10 coins of 5¢, 10¢ and 25¢, at least one of each, make $1.60. How many 25¢ coins?	5	3 × 5¢ + 2 × 10¢ + 5 × 25¢ = $1.60; no other count fits	0	0
+3	Difference of squares	x² − y² = 255 with whole numbers x > y ≥ 1. What is the largest possible x?	128	(x − y)(x + y) = 255; the most lopsided pair of factors of the same parity, 1 × 255, gives x = 128, y = 127	0	0
+3	Divisible counts	How many of the whole numbers 1 to 296 are divisible by 9 or by 10?	58	32 + 29 − 3 (divisible by both, i.e. by 90) = 58	0	0
+1	Consecutive numbers	4 consecutive whole numbers add to 102. What is the largest?	27	Their average is 102 / 4 = 25.5, so they run 24 to 27	0	0
+1	Ratio split	$88 is split between Cal and Dee in the ratio 7 : 1. How much does Dee get?	11	8 parts of $11; Dee gets 1 × $11	0	0
+1	Items and costs	Adult tickets cost $9 and child tickets $6. 16 tickets cost $135. How many adult tickets?	13	All at $6 would be $96; each of the dearer adds $3: (135 − 96) / 3 = 13	0	0
+1	Sum and product	Two whole numbers add to 36 and multiply to 203. What is the larger?	29	7 + 29 = 36 and 7 × 29 = 203	0	0
+2	Remainders	What is the smallest whole number that leaves 3 when divided by 6 and 2 when divided by 7?	9	Step through 2, 9, 16, … (all leave 2 on 7) until one leaves 3 on 6: 9	0	0
+2	Missing digit	23□ is divisible by 8. What is the missing digit?	2	232 = 8 × 29, and no other digit works	0	0
+2	Digit relation	A two-digit number is 7 times the sum of its digits, and its digits differ by 1. What is the number?	21	21 = 7 × (2 + 1)	0	0
+2	Integer equation	11x + 9y = 123, where x and y are whole numbers of at least 1. What is x?	3	y = (123 − 11x) / 9 is whole and at least 1 only for x = 3 (y = 10)	0	0
+3	Divisible counts	How many of the whole numbers 1 to 367 are divisible by 7 or by 9?	87	52 + 40 − 5 (divisible by both, i.e. by 63) = 87	0	0
+3	Difference of squares	x² − y² = 245 with whole numbers x > y ≥ 1. What is the largest possible x?	123	(x − y)(x + y) = 245; the most lopsided pair of factors of the same parity, 1 × 245, gives x = 123, y = 122	0	0
+3	Counting solutions	How many pairs of whole numbers x, y ≥ 1 solve 7x + 3y = 113?	5	x = 2, then every 3 more up to 14 (y falls by 7): 5 pairs	0	0
+3	Cryptarithm	AB and BA are two-digit numbers with digits A, B. AB + BA = 132 and A − B = 2. What is AB?	75	AB + BA = 11(A + B), so A + B = 12; with A − B = 2, A = 7 and B = 5	0	0
+3	Three coins	11 coins of 2¢, 5¢ and 20¢, at least one of each, make 49¢. How many 20¢ coins?	1	7 × 2¢ + 3 × 5¢ + 1 × 20¢ = 49¢; no other count fits	0	0
+1	Ratio split	$60 is split between Cal and Dee in the ratio 2 : 3. How much does Dee get?	36	5 parts of $12; Dee gets 3 × $12	0	0
+1	Sum and product	Two whole numbers add to 41 and multiply to 414. What is the larger?	23	18 + 23 = 41 and 18 × 23 = 414	0	0
+1	Consecutive numbers	4 consecutive whole numbers add to 90. What is the largest?	24	Their average is 90 / 4 = 22.5, so they run 21 to 24	0	0
+1	Items and costs	Adult tickets cost $7 and child tickets $2. 8 tickets cost $26. How many adult tickets?	2	All at $2 would be $16; each of the dearer adds $5: (26 − 16) / 5 = 2	0	0
+1	Ages	Ann is 6 times as old as Ben. In 21 years she will be 3 times as old as him. How old is Ann now?	84	6B + 21 = 3(B + 21) gives B = 14, so Ann is 84	0	0
+2	Integer equation	7x + 6y = 39, where x and y are whole numbers of at least 1. What is x?	3	y = (39 − 7x) / 6 is whole and at least 1 only for x = 3 (y = 3)	0	0
+2	Reversed digits	Reversing the digits of a two-digit number adds 63 to it, and its digits add to 9. What is the number?	18	Reversing adds 9 × (units − tens), so the digits differ by 7 and add to 9: 18	0	0
+2	Remainders	What is the smallest whole number that leaves 6 when divided by 10 and 5 when divided by 11?	16	Step through 5, 16, 27, … (all leave 5 on 11) until one leaves 6 on 10: 16	0	0
+2	Missing digit	□62 is divisible by 7. What is the missing nonzero digit?	4	462 = 7 × 66, and no other digit works	0	0
+3	Divisible counts	How many of the whole numbers 1 to 355 are divisible by 10 or by 12?	59	35 + 29 − 5 (divisible by both, i.e. by 60) = 59	0	0
+3	Three coins	16 coins of 1¢, 5¢ and 10¢, at least one of each, make 84¢. How many 10¢ coins?	4	4 × 1¢ + 8 × 5¢ + 4 × 10¢ = 84¢; no other count fits	0	0
+3	Difference of squares	x² − y² = 272 with whole numbers x > y ≥ 1. What is the largest possible x?	69	(x − y)(x + y) = 272; the most lopsided pair of factors of the same parity, 2 × 136, gives x = 69, y = 67	0	0
+3	Cryptarithm	AB and BA are two-digit numbers with digits A, B. AB + BA = 55 and A × B = 4 with A > B. What is AB?	41	AB + BA = 11(A + B), so A + B = 5; with A × B = 4, A = 4 and B = 1	0	0
+3	Counting solutions	How many pairs of whole numbers x, y ≥ 1 solve 6x + 5y = 65?	2	x = 5, then every 5 more up to 10 (y falls by 6): 2 pairs	0	0
+1	Consecutive numbers	6 consecutive whole numbers add to 291. What is the smallest?	46	Their average is 291 / 6 = 48.5, so they run 46 to 51	0	0
+1	Ratio split	$190 is split between Cal and Dee in the ratio 3 : 7. How much does Dee get?	133	10 parts of $19; Dee gets 7 × $19	0	0
+1	Ages	Ann is 4 times as old as Ben. In 8 years she will be 2 times as old as him. How old is Ann now?	16	4B + 8 = 2(B + 8) gives B = 4, so Ann is 16	0	0
+1	Items and costs	Coffees cost $6 and teas $2. 14 drinks cost $72. How many coffees?	11	All at $2 would be $28; each of the dearer adds $4: (72 − 28) / 4 = 11	0	0
+1	Sum and product	Two whole numbers add to 36 and multiply to 224. What is the larger?	28	8 + 28 = 36 and 8 × 28 = 224	0	0
+2	Missing digit	□59 is divisible by 9. What is the missing nonzero digit?	4	459 = 9 × 51, and no other digit works	0	0
+2	Reversed digits	Reversing the digits of a two-digit number adds 27 to it, and its digits add to 9. What is the number?	36	Reversing adds 9 × (units − tens), so the digits differ by 3 and add to 9: 36	0	0
+2	Digit relation	A two-digit number is 4 times the sum of its digits, and its digits differ by 1. What is the number?	12	12 = 4 × (1 + 2)	0	0
+2	Integer equation	10x + 11y = 71, where x and y are whole numbers of at least 1. What is x?	6	y = (71 − 10x) / 11 is whole and at least 1 only for x = 6 (y = 1)	0	0
+2	Remainders	What is the smallest whole number that leaves 1 when divided by 4 and 3 when divided by 5?	13	Step through 3, 8, 13, … (all leave 3 on 5) until one leaves 1 on 4: 13	0	0
+3	Cryptarithm	AB and BA are two-digit numbers with digits A, B. AB + BA = 99 and A − B = 3. What is AB?	63	AB + BA = 11(A + B), so A + B = 9; with A − B = 3, A = 6 and B = 3	0	0
+3	Three coins	9 coins of 2¢, 5¢ and 20¢, at least one of each, make 57¢. There are fewer 2¢ coins than 5¢ coins. How many 20¢ coins?	1	1 × 2¢ + 7 × 5¢ + 1 × 20¢ = 57¢; no other count fits	0	0
+3	Counting solutions	How many pairs of whole numbers x, y ≥ 1 solve 9x + 5y = 69?	2	x = 1, then every 5 more up to 6 (y falls by 9): 2 pairs	0	0
+3	Difference of squares	x² − y² = 136 with whole numbers x > y ≥ 1. What is the largest possible x?	35	(x − y)(x + y) = 136; the most lopsided pair of factors of the same parity, 2 × 68, gives x = 35, y = 33	0	0
+3	Divisible counts	How many of the whole numbers 1 to 124 are divisible by 2 or by 11?	68	62 + 11 − 5 (divisible by both, i.e. by 22) = 68	0	0
+1	Ratio split	$90 is split between Cal and Dee in the ratio 4 : 5. How much does Dee get?	50	9 parts of $10; Dee gets 5 × $10	0	0
+1	Sum and product	Two whole numbers add to 42 and multiply to 405. What is the larger?	27	15 + 27 = 42 and 15 × 27 = 405	0	0
+1	Consecutive numbers	5 consecutive whole numbers add to 45. What is the largest?	11	Their average is 45 / 5 = 9, so they run 7 to 11	0	0
+1	Ages	Ann is 5 times as old as Ben. In 13 years she will be 3 times as old as him. How old is Ann now?	65	5B + 13 = 3(B + 13) gives B = 13, so Ann is 65	0	0
+1	Items and costs	Adult tickets cost $12 and child tickets $1. 6 tickets cost $61. How many adult tickets?	5	All at $1 would be $6; each of the dearer adds $11: (61 − 6) / 11 = 5	0	0
+2	Missing digit	□059 is divisible by 11. What is the missing nonzero digit?	4	4059 = 11 × 369, and no other digit works	0	0
+2	Remainders	What is the smallest whole number that leaves 1 when divided by 3 and 2 when divided by 4?	10	Step through 2, 6, 10, … (all leave 2 on 4) until one leaves 1 on 3: 10	0	0
+2	Integer equation	12x + 7y = 107, where x and y are whole numbers of at least 1. What is x?	6	y = (107 − 12x) / 7 is whole and at least 1 only for x = 6 (y = 5)	0	0
+3	Divisible counts	How many of the whole numbers 1 to 193 are divisible by 4 or by 6?	64	48 + 32 − 16 (divisible by both, i.e. by 12) = 64	0	0
+3	Counting solutions	How many pairs of whole numbers x, y ≥ 1 solve 5x + 7y = 69?	2	x = 4, then every 7 more up to 11 (y falls by 5): 2 pairs	0	0
+3	Three coins	17 coins of 2¢, 5¢ and 20¢, at least one of each, make $1.48. There are fewer 2¢ coins than 5¢ coins. How many 20¢ coins?	5	4 × 2¢ + 8 × 5¢ + 5 × 20¢ = $1.48; no other count fits	0	0
+3	Cryptarithm	AB and BA are two-digit numbers with digits A, B. AB + BA = 110 and A − B = 6. What is AB?	82	AB + BA = 11(A + B), so A + B = 10; with A − B = 6, A = 8 and B = 2	0	0
+1	Ratio split	$119 is split between Cal and Dee in the ratio 1 : 6. How much does Dee get?	102	7 parts of $17; Dee gets 6 × $17	0	0
+1	Sum and product	Two whole numbers add to 35 and multiply to 304. What is the larger?	19	16 + 19 = 35 and 16 × 19 = 304	0	0
+1	Consecutive numbers	3 consecutive whole numbers add to 27. What is the largest?	10	Their average is 27 / 3 = 9, so they run 8 to 10	0	0
+1	Items and costs	Coffees cost $12 and teas $8. 11 drinks cost $124. How many coffees?	9	All at $8 would be $88; each of the dearer adds $4: (124 − 88) / 4 = 9	0	0
+1	Ages	Ann is 3 times as old as Ben. In 9 years she will be 2 times as old as him. How old is Ann now?	27	3B + 9 = 2(B + 9) gives B = 9, so Ann is 27	0	0
+2	Remainders	What is the smallest whole number that leaves 2 when divided by 5 and 2 when divided by 11?	2	Step through 2, 13, 24, … (all leave 2 on 11) until one leaves 2 on 5: 2	0	0
+2	Reversed digits	Reversing the digits of a two-digit number adds 27 to it, and its digits add to 7. What is the number?	25	Reversing adds 9 × (units − tens), so the digits differ by 3 and add to 7: 25	0	0
+2	Digit relation	A two-digit number is 10 times the sum of its digits, and its digits differ by 4. What is the number?	40	40 = 10 × (4 + 0)	0	0
+2	Missing digit	□19 is divisible by 9. What is the missing nonzero digit?	8	819 = 9 × 91, and no other digit works	0	0
+2	Integer equation	9x + 5y = 42, where x and y are whole numbers of at least 1. What is x?	3	y = (42 − 9x) / 5 is whole and at least 1 only for x = 3 (y = 3)	0	0
+3	Difference of squares	x² − y² = 385 with whole numbers x > y ≥ 1. What is the largest possible x?	193	(x − y)(x + y) = 385; the most lopsided pair of factors of the same parity, 1 × 385, gives x = 193, y = 192	0	0
+3	Counting solutions	How many pairs of whole numbers x, y ≥ 1 solve 3x + 8y = 84?	3	x = 4, then every 8 more up to 20 (y falls by 3): 3 pairs	0	0
+3	Divisible counts	How many of the whole numbers 1 to 374 are divisible by 6 or by 9?	83	62 + 41 − 20 (divisible by both, i.e. by 18) = 83	0	0
+3	Three coins	18 coins of 2¢, 5¢ and 20¢, at least one of each, make $1.23. There are more 2¢ coins than 5¢ coins. How many 20¢ coins?	4	9 × 2¢ + 5 × 5¢ + 4 × 20¢ = $1.23; no other count fits	0	0
+3	Cryptarithm	AB and BA are two-digit numbers with digits A, B. AB + BA = 33 and A − B = 1. What is AB?	21	AB + BA = 11(A + B), so A + B = 3; with A − B = 1, A = 2 and B = 1	0	0
+1	Items and costs	Adult tickets cost $5 and child tickets $3. 11 tickets cost $49. How many adult tickets?	8	All at $3 would be $33; each of the dearer adds $2: (49 − 33) / 2 = 8	0	0
+1	Ages	Ann is 3 times as old as Ben. In 11 years she will be 2 times as old as him. How old is Ann now?	33	3B + 11 = 2(B + 11) gives B = 11, so Ann is 33	0	0
+1	Sum and product	Two whole numbers add to 23 and multiply to 126. What is the larger?	14	9 + 14 = 23 and 9 × 14 = 126	0	0
+1	Consecutive numbers	4 consecutive whole numbers add to 82. What is the largest?	22	Their average is 82 / 4 = 20.5, so they run 19 to 22	0	0
+1	Ratio split	$32 is split between Cal and Dee in the ratio 3 : 5. How much does Dee get?	20	8 parts of $4; Dee gets 5 × $4	0	0
+2	Remainders	What is the smallest whole number that leaves 9 when divided by 10 and 5 when divided by 11?	49	Step through 5, 16, 27, … (all leave 5 on 11) until one leaves 9 on 10: 49	0	0
+2	Reversed digits	Reversing the digits of a two-digit number adds 9 to it, and its digits add to 15. What is the number?	78	Reversing adds 9 × (units − tens), so the digits differ by 1 and add to 15: 78	0	0
+2	Missing digit	□793 is divisible by 11. What is the missing nonzero digit?	1	1793 = 11 × 163, and no other digit works	0	0
+2	Integer equation	12x + 11y = 186, where x and y are whole numbers of at least 1. What is x?	10	y = (186 − 12x) / 11 is whole and at least 1 only for x = 10 (y = 6)	0	0
+3	Three coins	18 coins of 2¢, 5¢ and 20¢, at least one of each, make $1.26. There are more 2¢ coins than 5¢ coins. How many 20¢ coins?	4	8 × 2¢ + 6 × 5¢ + 4 × 20¢ = $1.26; no other count fits	0	0
+3	Divisible counts	How many of the whole numbers 1 to 303 are divisible by 3 or by 4?	151	101 + 75 − 25 (divisible by both, i.e. by 12) = 151	0	0
+3	Difference of squares	x² − y² = 88 with whole numbers x > y ≥ 1. What is the largest possible x?	23	(x − y)(x + y) = 88; the most lopsided pair of factors of the same parity, 2 × 44, gives x = 23, y = 21	0	0
+3	Counting solutions	How many pairs of whole numbers x, y ≥ 1 solve 8x + 5y = 108?	3	x = 1, then every 5 more up to 11 (y falls by 8): 3 pairs	0	0
+3	Cryptarithm	AB and BA are two-digit numbers with digits A, B. AB + BA = 33 and A × B = 2 with A > B. What is AB?	21	AB + BA = 11(A + B), so A + B = 3; with A × B = 2, A = 2 and B = 1	0	0
+1	Ratio split	$162 is split between Cal and Dee in the ratio 1 : 8. How much does Dee get?	144	9 parts of $18; Dee gets 8 × $18	0	0
+1	Sum and product	Two whole numbers add to 29 and multiply to 180. What is the larger?	20	9 + 20 = 29 and 9 × 20 = 180	0	0
+1	Items and costs	Large boxes cost $4 and small boxes $3. 7 boxes cost $25. How many large boxes?	4	All at $3 would be $21; each of the dearer adds $1: (25 − 21) / 1 = 4	0	0
+1	Ages	Ann is 6 times as old as Ben. In 28 years she will be 2 times as old as him. How old is Ann now?	42	6B + 28 = 2(B + 28) gives B = 7, so Ann is 42	0	0
+1	Consecutive numbers	4 consecutive whole numbers add to 118. What is the largest?	31	Their average is 118 / 4 = 29.5, so they run 28 to 31	0	0
+2	Integer equation	11x + 10y = 122, where x and y are whole numbers of at least 1. What is x?	2	y = (122 − 11x) / 10 is whole and at least 1 only for x = 2 (y = 10)	0	0
+2	Remainders	What is the smallest whole number that leaves 2 when divided by 3 and 5 when divided by 11?	5	Step through 5, 16, 27, … (all leave 5 on 11) until one leaves 2 on 3: 5	0	0
+2	Digit relation	A two-digit number is 8 times the sum of its digits, and its digits differ by 5. What is the number?	72	72 = 8 × (7 + 2)	0	0
+2	Missing digit	11□ is divisible by 6. What is the missing digit?	4	114 = 6 × 19, and no other digit works	0	0
+3	Cryptarithm	AB and BA are two-digit numbers with digits A, B. AB + BA = 99 and A − B = 1. What is AB?	54	AB + BA = 11(A + B), so A + B = 9; with A − B = 1, A = 5 and B = 4	0	0
+3	Difference of squares	x² − y² = 249 with whole numbers x > y ≥ 1. What is the largest possible x?	125	(x − y)(x + y) = 249; the most lopsided pair of factors of the same parity, 1 × 249, gives x = 125, y = 124	0	0
+3	Divisible counts	How many of the whole numbers 1 to 326 are divisible by 2 or by 5?	196	163 + 65 − 32 (divisible by both, i.e. by 10) = 196	0	0
+3	Counting solutions	How many pairs of whole numbers x, y ≥ 1 solve 3x + 4y = 96?	7	x = 4, then every 4 more up to 28 (y falls by 3): 7 pairs	0	0
+3	Three coins	12 coins of 2¢, 5¢ and 20¢, at least one of each, make 96¢. How many 20¢ coins?	3	3 × 2¢ + 6 × 5¢ + 3 × 20¢ = 96¢; no other count fits	0	0
+1	Sum and product	Two whole numbers add to 7 and multiply to 12. What is the larger?	4	3 + 4 = 7 and 3 × 4 = 12	0	0
+1	Items and costs	Pens cost $6 and pencils $5. 10 items cost $56. How many pens?	6	All at $5 would be $50; each of the dearer adds $1: (56 − 50) / 1 = 6	0	0
+1	Consecutive numbers	4 consecutive whole numbers add to 94. What is the smallest?	22	Their average is 94 / 4 = 23.5, so they run 22 to 25	0	0
+1	Ratio split	$150 is split between Cal and Dee in the ratio 1 : 5. How much does Dee get?	125	6 parts of $25; Dee gets 5 × $25	0	0
+2	Missing digit	2□35 is divisible by 11. What is the missing digit?	0	2035 = 11 × 185, and no other digit works	0	0
+2	Reversed digits	Reversing the digits of a two-digit number adds 9 to it, and its digits add to 5. What is the number?	23	Reversing adds 9 × (units − tens), so the digits differ by 1 and add to 5: 23	0	0
+2	Remainders	What is the smallest whole number that leaves 3 when divided by 7 and 9 when divided by 11?	31	Step through 9, 20, 31, … (all leave 9 on 11) until one leaves 3 on 7: 31	0	0
+2	Integer equation	7x + 8y = 91, where x and y are whole numbers of at least 1. What is x?	5	y = (91 − 7x) / 8 is whole and at least 1 only for x = 5 (y = 7)	0	0
+3	Cryptarithm	AB and BA are two-digit numbers with digits A, B. AB + BA = 121 and A − B = 3. What is AB?	74	AB + BA = 11(A + B), so A + B = 11; with A − B = 3, A = 7 and B = 4	0	0
+3	Counting solutions	How many pairs of whole numbers x, y ≥ 1 solve 9x + 2y = 50?	2	x = 2, then every 2 more up to 4 (y falls by 9): 2 pairs	0	0
+3	Three coins	15 coins of 5¢, 10¢ and 25¢, at least one of each, make $1.50. There are more 5¢ coins than 10¢ coins. How many 25¢ coins?	3	9 × 5¢ + 3 × 10¢ + 3 × 25¢ = $1.50; no other count fits	0	0
+3	Difference of squares	x² − y² = 72 with whole numbers x > y ≥ 1. What is the largest possible x?	19	(x − y)(x + y) = 72; the most lopsided pair of factors of the same parity, 2 × 36, gives x = 19, y = 17	0	0
+3	Divisible counts	How many of the whole numbers 1 to 73 are divisible by 10 or by 12?	12	7 + 6 − 1 (divisible by both, i.e. by 60) = 12	0	0
+1	Items and costs	Coffees cost $12 and teas $2. 10 drinks cost $90. How many coffees?	7	All at $2 would be $20; each of the dearer adds $10: (90 − 20) / 10 = 7	0	0
+1	Consecutive numbers	6 consecutive whole numbers add to 111. What is the smallest?	16	Their average is 111 / 6 = 18.5, so they run 16 to 21	0	0
+1	Ratio split	$81 is split between Cal and Dee in the ratio 7 : 2. How much does Dee get?	18	9 parts of $9; Dee gets 2 × $9	0	0
+1	Ages	Ann is 4 times as old as Ben. In 14 years she will be 2 times as old as him. How old is Ann now?	28	4B + 14 = 2(B + 14) gives B = 7, so Ann is 28	0	0
+1	Sum and product	Two whole numbers add to 29 and multiply to 198. What is the larger?	18	11 + 18 = 29 and 11 × 18 = 198	0	0
+2	Integer equation	5x + 13y = 72, where x and y are whole numbers of at least 1. What is x?	4	y = (72 − 5x) / 13 is whole and at least 1 only for x = 4 (y = 4)	0	0
+2	Remainders	What is the smallest whole number that leaves 1 when divided by 4 and 2 when divided by 5?	17	Step through 2, 7, 12, … (all leave 2 on 5) until one leaves 1 on 4: 17	0	0
+2	Missing digit	□507 is divisible by 7. What is the missing nonzero digit?	3	3507 = 7 × 501, and no other digit works	0	0
+3	Divisible counts	How many of the whole numbers 1 to 433 are divisible by 5 or by 12?	115	86 + 36 − 7 (divisible by both, i.e. by 60) = 115	0	0
+3	Three coins	15 coins of 1¢, 5¢ and 10¢, at least one of each, make $1.01. How many 10¢ coins?	6	1 × 1¢ + 8 × 5¢ + 6 × 10¢ = $1.01; no other count fits	0	0
+3	Counting solutions	How many pairs of whole numbers x, y ≥ 1 solve 4x + 3y = 93?	7	x = 3, then every 3 more up to 21 (y falls by 4): 7 pairs	0	0
+3	Difference of squares	x² − y² = 144 with whole numbers x > y ≥ 1. What is the largest possible x?	37	(x − y)(x + y) = 144; the most lopsided pair of factors of the same parity, 2 × 72, gives x = 37, y = 35	0	0
+3	Cryptarithm	AB and BA are two-digit numbers with digits A, B. AB + BA = 132 and A × B = 27 with A > B. What is AB?	93	AB + BA = 11(A + B), so A + B = 12; with A × B = 27, A = 9 and B = 3	0	0
+1	Consecutive numbers	6 consecutive whole numbers add to 147. What is the largest?	27	Their average is 147 / 6 = 24.5, so they run 22 to 27	0	0
+1	Ratio split	$90 is split between Cal and Dee in the ratio 1 : 8. How much does Dee get?	80	9 parts of $10; Dee gets 8 × $10	0	0
+1	Items and costs	Coffees cost $10 and teas $1. 13 drinks cost $40. How many coffees?	3	All at $1 would be $13; each of the dearer adds $9: (40 − 13) / 9 = 3	0	0
+1	Sum and product	Two whole numbers add to 19 and multiply to 34. What is the larger?	17	2 + 17 = 19 and 2 × 17 = 34	0	0
+2	Missing digit	31□2 is divisible by 11. What is the missing digit?	0	3102 = 11 × 282, and no other digit works	0	0
+2	Digit relation	A two-digit number is 4 times the sum of its digits, and its digits differ by 3. What is the number?	36	36 = 4 × (3 + 6)	0	0
+2	Remainders	What is the smallest whole number that leaves 7 when divided by 8 and 10 when divided by 11?	87	Step through 10, 21, 32, … (all leave 10 on 11) until one leaves 7 on 8: 87	0	0
+2	Integer equation	9x + 7y = 85, where x and y are whole numbers of at least 1. What is x?	4	y = (85 − 9x) / 7 is whole and at least 1 only for x = 4 (y = 7)	0	0
+3	Divisible counts	How many of the whole numbers 1 to 439 are divisible by 6 or by 9?	97	73 + 48 − 24 (divisible by both, i.e. by 18) = 97	0	0
+3	Three coins	19 coins of 1¢, 5¢ and 10¢, at least one of each, make 97¢. There are more 1¢ coins than 5¢ coins. How many 10¢ coins?	6	7 × 1¢ + 6 × 5¢ + 6 × 10¢ = 97¢; no other count fits	0	0
+3	Counting solutions	How many pairs of whole numbers x, y ≥ 1 solve 7x + 3y = 83?	4	x = 2, then every 3 more up to 11 (y falls by 7): 4 pairs	0	0
+3	Difference of squares	x² − y² = 273 with whole numbers x > y ≥ 1. What is the largest possible x?	137	(x − y)(x + y) = 273; the most lopsided pair of factors of the same parity, 1 × 273, gives x = 137, y = 136	0	0
+3	Cryptarithm	AB and BA are two-digit numbers with digits A, B. AB + BA = 176 and A × B = 63 with A > B. What is AB?	97	AB + BA = 11(A + B), so A + B = 16; with A × B = 63, A = 9 and B = 7	0	0
+1	Ages	Ann is 5 times as old as Ben. In 18 years she will be 2 times as old as him. How old is Ann now?	30	5B + 18 = 2(B + 18) gives B = 6, so Ann is 30	0	0
+1	Ratio split	$63 is split between Cal and Dee in the ratio 6 : 1. How much does Dee get?	9	7 parts of $9; Dee gets 1 × $9	0	0
+1	Consecutive numbers	3 consecutive whole numbers add to 156. What is the largest?	53	Their average is 156 / 3 = 52, so they run 51 to 53	0	0
+1	Sum and product	Two whole numbers add to 38 and multiply to 297. What is the larger?	27	11 + 27 = 38 and 11 × 27 = 297	0	0
+1	Items and costs	Coffees cost $5 and teas $3. 10 drinks cost $36. How many coffees?	3	All at $3 would be $30; each of the dearer adds $2: (36 − 30) / 2 = 3	0	0
+2	Remainders	What is the smallest whole number that leaves 2 when divided by 3 and 3 when divided by 4?	11	Step through 3, 7, 11, … (all leave 3 on 4) until one leaves 2 on 3: 11	0	0
+2	Integer equation	11x + 13y = 149, where x and y are whole numbers of at least 1. What is x?	10	y = (149 − 11x) / 13 is whole and at least 1 only for x = 10 (y = 3)	0	0
+2	Missing digit	64□8 is divisible by 11. What is the missing digit?	6	6468 = 11 × 588, and no other digit works	0	0
+2	Digit relation	A two-digit number is 5 times the sum of its digits, and its digits differ by 1. What is the number?	45	45 = 5 × (4 + 5)	0	0
+2	Reversed digits	Reversing the digits of a two-digit number adds 27 to it, and its digits add to 15. What is the number?	69	Reversing adds 9 × (units − tens), so the digits differ by 3 and add to 15: 69	0	0
+3	Counting solutions	How many pairs of whole numbers x, y ≥ 1 solve 8x + 9y = 106?	2	x = 2, then every 9 more up to 11 (y falls by 8): 2 pairs	0	0
+3	Divisible counts	How many of the whole numbers 1 to 438 are divisible by 2 or by 9?	243	219 + 48 − 24 (divisible by both, i.e. by 18) = 243	0	0
+3	Cryptarithm	AB and BA are two-digit numbers with digits A, B. AB + BA = 187 and A × B = 72 with A > B. What is AB?	98	AB + BA = 11(A + B), so A + B = 17; with A × B = 72, A = 9 and B = 8	0	0
+3	Difference of squares	x² − y² = 299 with whole numbers x > y ≥ 1. What is the largest possible x?	150	(x − y)(x + y) = 299; the most lopsided pair of factors of the same parity, 1 × 299, gives x = 150, y = 149	0	0
+3	Three coins	9 coins of 1¢, 5¢ and 10¢, at least one of each, make 51¢. How many 10¢ coins?	2	1 × 1¢ + 6 × 5¢ + 2 × 10¢ = 51¢; no other count fits	0	0
+1	Ages	Ann is 4 times as old as Ben. In 20 years she will be 2 times as old as him. How old is Ann now?	40	4B + 20 = 2(B + 20) gives B = 10, so Ann is 40	0	0
+1	Ratio split	$55 is split between Cal and Dee in the ratio 6 : 5. How much does Dee get?	25	11 parts of $5; Dee gets 5 × $5	0	0
+1	Items and costs	Adult tickets cost $5 and child tickets $3. 12 tickets cost $48. How many adult tickets?	6	All at $3 would be $36; each of the dearer adds $2: (48 − 36) / 2 = 6	0	0
+1	Sum and product	Two whole numbers add to 32 and multiply to 192. What is the larger?	24	8 + 24 = 32 and 8 × 24 = 192	0	0
+1	Consecutive numbers	6 consecutive whole numbers add to 69. What is the largest?	14	Their average is 69 / 6 = 11.5, so they run 9 to 14	0	0
+2	Remainders	What is the smallest whole number that leaves 3 when divided by 4 and 2 when divided by 11?	35	Step through 2, 13, 24, … (all leave 2 on 11) until one leaves 3 on 4: 35	0	0
+2	Missing digit	□196 is divisible by 11. What is the missing nonzero digit?	9	9196 = 11 × 836, and no other digit works	0	0
+2	Digit relation	A two-digit number is 2 times the sum of its digits, and its digits differ by 7. What is the number?	18	18 = 2 × (1 + 8)	0	0
+2	Integer equation	11x + 7y = 84, where x and y are whole numbers of at least 1. What is x?	7	y = (84 − 11x) / 7 is whole and at least 1 only for x = 7 (y = 1)	0	0
+3	Divisible counts	How many of the whole numbers 1 to 135 are divisible by 3 or by 8?	56	45 + 16 − 5 (divisible by both, i.e. by 24) = 56	0	0
+3	Counting solutions	How many pairs of whole numbers x, y ≥ 1 solve 9x + 2y = 71?	4	x = 1, then every 2 more up to 7 (y falls by 9): 4 pairs	0	0
+3	Difference of squares	x² − y² = 147 with whole numbers x > y ≥ 1. What is the largest possible x?	74	(x − y)(x + y) = 147; the most lopsided pair of factors of the same parity, 1 × 147, gives x = 74, y = 73	0	0
+3	Three coins	12 coins of 1¢, 5¢ and 10¢, at least one of each, make 45¢. How many 10¢ coins?	1	5 × 1¢ + 6 × 5¢ + 1 × 10¢ = 45¢; no other count fits	0	0
+3	Cryptarithm	AB and BA are two-digit numbers with digits A, B. AB + BA = 143 and A × B = 36 with A > B. What is AB?	94	AB + BA = 11(A + B), so A + B = 13; with A × B = 36, A = 9 and B = 4	0	0
+1	Consecutive numbers	4 consecutive whole numbers add to 130. What is the largest?	34	Their average is 130 / 4 = 32.5, so they run 31 to 34	0	0
+1	Sum and product	Two whole numbers add to 49 and multiply to 580. What is the larger?	29	20 + 29 = 49 and 20 × 29 = 580	0	0
+1	Items and costs	Large boxes cost $7 and small boxes $1. 9 boxes cost $27. How many large boxes?	3	All at $1 would be $9; each of the dearer adds $6: (27 − 9) / 6 = 3	0	0
+1	Ratio split	$56 is split between Cal and Dee in the ratio 6 : 1. How much does Dee get?	8	7 parts of $8; Dee gets 1 × $8	0	0
+1	Ages	Ann is 6 times as old as Ben. In 20 years she will be 2 times as old as him. How old is Ann now?	30	6B + 20 = 2(B + 20) gives B = 5, so Ann is 30	0	0
+2	Reversed digits	Reversing the digits of a two-digit number adds 45 to it, and its digits add to 13. What is the number?	49	Reversing adds 9 × (units − tens), so the digits differ by 5 and add to 13: 49	0	0
+2	Integer equation	13x + 9y = 127, where x and y are whole numbers of at least 1. What is x?	7	y = (127 − 13x) / 9 is whole and at least 1 only for x = 7 (y = 4)	0	0
+2	Remainders	What is the smallest whole number that leaves 3 when divided by 8 and 7 when divided by 9?	43	Step through 7, 16, 25, … (all leave 7 on 9) until one leaves 3 on 8: 43	0	0
+2	Missing digit	842□ is divisible by 8. What is the missing digit?	4	8424 = 8 × 1053, and no other digit works	0	0
+3	Three coins	11 coins of 2¢, 5¢ and 20¢, at least one of each, make 61¢. There are more 2¢ coins than 5¢ coins. How many 20¢ coins?	2	8 × 2¢ + 1 × 5¢ + 2 × 20¢ = 61¢; no other count fits	0	0
+3	Counting solutions	How many pairs of whole numbers x, y ≥ 1 solve 5x + 2y = 67?	7	x = 1, then every 2 more up to 13 (y falls by 5): 7 pairs	0	0
+3	Cryptarithm	AB and BA are two-digit numbers with digits A, B. AB + BA = 143 and A − B = 1. What is AB?	76	AB + BA = 11(A + B), so A + B = 13; with A − B = 1, A = 7 and B = 6	0	0
+3	Divisible counts	How many of the whole numbers 1 to 58 are divisible by 11 or by 12?	9	5 + 4 − 0 (divisible by both, i.e. by 132) = 9	0	0
+3	Difference of squares	x² − y² = 48 with whole numbers x > y ≥ 1. What is the largest possible x?	13	(x − y)(x + y) = 48; the most lopsided pair of factors of the same parity, 2 × 24, gives x = 13, y = 11	0	0
+1	Ratio split	$150 is split between Cal and Dee in the ratio 9 : 1. How much does Dee get?	15	10 parts of $15; Dee gets 1 × $15	0	0
+1	Consecutive numbers	4 consecutive whole numbers add to 186. What is the largest?	48	Their average is 186 / 4 = 46.5, so they run 45 to 48	0	0
+1	Ages	Ann is 3 times as old as Ben. In 4 years she will be 2 times as old as him. How old is Ann now?	12	3B + 4 = 2(B + 4) gives B = 4, so Ann is 12	0	0
+1	Sum and product	Two whole numbers add to 44 and multiply to 420. What is the larger?	30	14 + 30 = 44 and 14 × 30 = 420	0	0
+1	Items and costs	Large boxes cost $11 and small boxes $3. 13 boxes cost $47. How many large boxes?	1	All at $3 would be $39; each of the dearer adds $8: (47 − 39) / 8 = 1	0	0
+2	Missing digit	16□ is divisible by 11. What is the missing digit?	5	165 = 11 × 15, and no other digit works	0	0
+2	Integer equation	13x + 11y = 111, where x and y are whole numbers of at least 1. What is x?	6	y = (111 − 13x) / 11 is whole and at least 1 only for x = 6 (y = 3)	0	0
+2	Remainders	What is the smallest whole number that leaves 3 when divided by 11 and 7 when divided by 12?	91	Step through 7, 19, 31, … (all leave 7 on 12) until one leaves 3 on 11: 91	0	0
+3	Difference of squares	x² − y² = 235 with whole numbers x > y ≥ 1. What is the largest possible x?	118	(x − y)(x + y) = 235; the most lopsided pair of factors of the same parity, 1 × 235, gives x = 118, y = 117	0	0
+3	Three coins	16 coins of 1¢, 5¢ and 10¢, at least one of each, make 75¢. How many 10¢ coins?	3	5 × 1¢ + 8 × 5¢ + 3 × 10¢ = 75¢; no other count fits	0	0
+3	Counting solutions	How many pairs of whole numbers x, y ≥ 1 solve 7x + 4y = 57?	2	x = 3, then every 4 more up to 7 (y falls by 7): 2 pairs	0	0
+3	Cryptarithm	AB and BA are two-digit numbers with digits A, B. AB + BA = 55 and A − B = 1. What is AB?	32	AB + BA = 11(A + B), so A + B = 5; with A − B = 1, A = 3 and B = 2	0	0
+3	Divisible counts	How many of the whole numbers 1 to 452 are divisible by 9 or by 12?	75	50 + 37 − 12 (divisible by both, i.e. by 36) = 75	0	0
+1	Ages	Ann is 4 times as old as Ben. In 2 years she will be 3 times as old as him. How old is Ann now?	16	4B + 2 = 3(B + 2) gives B = 4, so Ann is 16	0	0
+1	Sum and product	Two whole numbers add to 38 and multiply to 336. What is the larger?	24	14 + 24 = 38 and 14 × 24 = 336	0	0
+1	Ratio split	$40 is split between Cal and Dee in the ratio 3 : 7. How much does Dee get?	28	10 parts of $4; Dee gets 7 × $4	0	0
+1	Items and costs	Coffees cost $7 and teas $6. 7 drinks cost $44. How many coffees?	2	All at $6 would be $42; each of the dearer adds $1: (44 − 42) / 1 = 2	0	0
+1	Consecutive numbers	5 consecutive whole numbers add to 160. What is the largest?	34	Their average is 160 / 5 = 32, so they run 30 to 34	0	0
+2	Remainders	What is the smallest whole number that leaves 4 when divided by 5 and 9 when divided by 12?	9	Step through 9, 21, 33, … (all leave 9 on 12) until one leaves 4 on 5: 9	0	0
+2	Integer equation	11x + 5y = 89, where x and y are whole numbers of at least 1. What is x?	4	y = (89 − 11x) / 5 is whole and at least 1 only for x = 4 (y = 9)	0	0
+2	Missing digit	66□ is divisible by 11. What is the missing digit?	0	660 = 11 × 60, and no other digit works	0	0
+3	Cryptarithm	AB and BA are two-digit numbers with digits A, B. AB + BA = 77 and A × B = 6 with A > B. What is AB?	61	AB + BA = 11(A + B), so A + B = 7; with A × B = 6, A = 6 and B = 1	0	0
+3	Three coins	12 coins of 1¢, 5¢ and 10¢, at least one of each, make 51¢. How many 10¢ coins?	3	6 × 1¢ + 3 × 5¢ + 3 × 10¢ = 51¢; no other count fits	0	0
+3	Difference of squares	x² − y² = 120 with whole numbers x > y ≥ 1. What is the largest possible x?	31	(x − y)(x + y) = 120; the most lopsided pair of factors of the same parity, 2 × 60, gives x = 31, y = 29	0	0
+3	Divisible counts	How many of the whole numbers 1 to 303 are divisible by 6 or by 9?	67	50 + 33 − 16 (divisible by both, i.e. by 18) = 67	0	0
+3	Counting solutions	How many pairs of whole numbers x, y ≥ 1 solve 7x + 9y = 106?	2	x = 1, then every 9 more up to 10 (y falls by 7): 2 pairs	0	0
+1	Ages	Ann is 4 times as old as Ben. In 10 years she will be 2 times as old as him. How old is Ann now?	20	4B + 10 = 2(B + 10) gives B = 5, so Ann is 20	0	0
+1	Items and costs	Pens cost $6 and pencils $5. 12 items cost $71. How many pens?	11	All at $5 would be $60; each of the dearer adds $1: (71 − 60) / 1 = 11	0	0
+1	Sum and product	Two whole numbers add to 38 and multiply to 312. What is the larger?	26	12 + 26 = 38 and 12 × 26 = 312	0	0
+1	Consecutive numbers	3 consecutive whole numbers add to 96. What is the largest?	33	Their average is 96 / 3 = 32, so they run 31 to 33	0	0
+1	Ratio split	$210 is split between Cal and Dee in the ratio 5 : 9. How much does Dee get?	135	14 parts of $15; Dee gets 9 × $15	0	0
+2	Integer equation	7x + 8y = 39, where x and y are whole numbers of at least 1. What is x?	1	y = (39 − 7x) / 8 is whole and at least 1 only for x = 1 (y = 4)	0	0
+2	Remainders	What is the smallest whole number that leaves 3 when divided by 4 and 3 when divided by 7?	3	Step through 3, 10, 17, … (all leave 3 on 7) until one leaves 3 on 4: 3	0	0
+2	Missing digit	5□6 is divisible by 9. What is the missing digit?	7	576 = 9 × 64, and no other digit works	0	0
+3	Counting solutions	How many pairs of whole numbers x, y ≥ 1 solve 5x + 3y = 116?	8	x = 1, then every 3 more up to 22 (y falls by 5): 8 pairs	0	0
+3	Divisible counts	How many of the whole numbers 1 to 81 are divisible by 7 or by 10?	18	11 + 8 − 1 (divisible by both, i.e. by 70) = 18	0	0
+3	Difference of squares	x² − y² = 305 with whole numbers x > y ≥ 1. What is the largest possible x?	153	(x − y)(x + y) = 305; the most lopsided pair of factors of the same parity, 1 × 305, gives x = 153, y = 152	0	0
+3	Three coins	16 coins of 10¢, 20¢ and 50¢, at least one of each, make $3.90. There are more 10¢ coins than 20¢ coins. How many 50¢ coins?	5	8 × 10¢ + 3 × 20¢ + 5 × 50¢ = $3.90; no other count fits	0	0
+1	Items and costs	Adult tickets cost $5 and child tickets $3. 8 tickets cost $26. How many adult tickets?	1	All at $3 would be $24; each of the dearer adds $2: (26 − 24) / 2 = 1	0	0
+1	Sum and product	Two whole numbers add to 19 and multiply to 88. What is the larger?	11	8 + 11 = 19 and 8 × 11 = 88	0	0
+1	Consecutive numbers	5 consecutive whole numbers add to 150. What is the smallest?	28	Their average is 150 / 5 = 30, so they run 28 to 32	0	0
+1	Ratio split	$208 is split between Cal and Dee in the ratio 9 : 7. How much does Dee get?	91	16 parts of $13; Dee gets 7 × $13	0	0
+2	Missing digit	80□9 is divisible by 9. What is the missing digit?	1	8019 = 9 × 891, and no other digit works	0	0
+2	Integer equation	9x + 13y = 160, where x and y are whole numbers of at least 1. What is x?	12	y = (160 − 9x) / 13 is whole and at least 1 only for x = 12 (y = 4)	0	0
+2	Remainders	What is the smallest whole number that leaves 3 when divided by 5 and 3 when divided by 8?	3	Step through 3, 11, 19, … (all leave 3 on 8) until one leaves 3 on 5: 3	0	0
+3	Counting solutions	How many pairs of whole numbers x, y ≥ 1 solve 2x + 9y = 84?	4	x = 6, then every 9 more up to 33 (y falls by 2): 4 pairs	0	0
+3	Three coins	16 coins of 5¢, 10¢ and 25¢, at least one of each, make $2.25. There are fewer 5¢ coins than 10¢ coins. How many 25¢ coins?	5	2 × 5¢ + 9 × 10¢ + 5 × 25¢ = $2.25; no other count fits	0	0
+3	Difference of squares	x² − y² = 395 with whole numbers x > y ≥ 1. What is the largest possible x?	198	(x − y)(x + y) = 395; the most lopsided pair of factors of the same parity, 1 × 395, gives x = 198, y = 197	0	0
+3	Divisible counts	How many of the whole numbers 1 to 432 are divisible by 6 or by 8?	108	72 + 54 − 18 (divisible by both, i.e. by 24) = 108	0	0
+3	Cryptarithm	AB and BA are two-digit numbers with digits A, B. AB + BA = 88 and A − B = 6. What is AB?	71	AB + BA = 11(A + B), so A + B = 8; with A − B = 6, A = 7 and B = 1	0	0
+1	Sum and product	Two whole numbers add to 21 and multiply to 110. What is the larger?	11	10 + 11 = 21 and 10 × 11 = 110	0	0
+1	Consecutive numbers	5 consecutive whole numbers add to 45. What is the smallest?	7	Their average is 45 / 5 = 9, so they run 7 to 11	0	0
+1	Ratio split	$156 is split between Cal and Dee in the ratio 5 : 7. How much does Dee get?	91	12 parts of $13; Dee gets 7 × $13	0	0
+1	Items and costs	Pens cost $4 and pencils $3. 10 items cost $35. How many pens?	5	All at $3 would be $30; each of the dearer adds $1: (35 − 30) / 1 = 5	0	0
+1	Ages	Ann is 5 times as old as Ben. In 30 years she will be 2 times as old as him. How old is Ann now?	50	5B + 30 = 2(B + 30) gives B = 10, so Ann is 50	0	0
+2	Integer equation	11x + 7y = 107, where x and y are whole numbers of at least 1. What is x?	4	y = (107 − 11x) / 7 is whole and at least 1 only for x = 4 (y = 9)	0	0
+2	Reversed digits	Reversing the digits of a two-digit number adds 18 to it, and its digits add to 14. What is the number?	68	Reversing adds 9 × (units − tens), so the digits differ by 2 and add to 14: 68	0	0
+2	Remainders	What is the smallest whole number that leaves 2 when divided by 3 and 1 when divided by 7?	8	Step through 1, 8, 15, … (all leave 1 on 7) until one leaves 2 on 3: 8	0	0
+2	Missing digit	25□ is divisible by 9. What is the missing digit?	2	252 = 9 × 28, and no other digit works	0	0
+3	Divisible counts	How many of the whole numbers 1 to 447 are divisible by 5 or by 6?	149	89 + 74 − 14 (divisible by both, i.e. by 30) = 149	0	0
+3	Three coins	10 coins of 2¢, 5¢ and 20¢, at least one of each, make 83¢. How many 20¢ coins?	3	4 × 2¢ + 3 × 5¢ + 3 × 20¢ = 83¢; no other count fits	0	0
+3	Counting solutions	How many pairs of whole numbers x, y ≥ 1 solve 3x + 11y = 89?	3	x = 4, then every 11 more up to 26 (y falls by 3): 3 pairs	0	0
+3	Difference of squares	x² − y² = 143 with whole numbers x > y ≥ 1. What is the largest possible x?	72	(x − y)(x + y) = 143; the most lopsided pair of factors of the same parity, 1 × 143, gives x = 72, y = 71	0	0
+1	Consecutive numbers	5 consecutive whole numbers add to 55. What is the largest?	13	Their average is 55 / 5 = 11, so they run 9 to 13	0	0
+1	Ratio split	$180 is split between Cal and Dee in the ratio 7 : 8. How much does Dee get?	96	15 parts of $12; Dee gets 8 × $12	0	0
+1	Items and costs	Large boxes cost $8 and small boxes $4. 10 boxes cost $56. How many large boxes?	4	All at $4 would be $40; each of the dearer adds $4: (56 − 40) / 4 = 4	0	0
+1	Sum and product	Two whole numbers add to 46 and multiply to 480. What is the larger?	30	16 + 30 = 46 and 16 × 30 = 480	0	0
+2	Integer equation	13x + 6y = 105, where x and y are whole numbers of at least 1. What is x?	3	y = (105 − 13x) / 6 is whole and at least 1 only for x = 3 (y = 11)	0	0
+2	Reversed digits	Reversing the digits of a two-digit number adds 18 to it, and its digits add to 16. What is the number?	79	Reversing adds 9 × (units − tens), so the digits differ by 2 and add to 16: 79	0	0
+2	Remainders	What is the smallest whole number that leaves 3 when divided by 5 and 4 when divided by 12?	28	Step through 4, 16, 28, … (all leave 4 on 12) until one leaves 3 on 5: 28	0	0
+2	Missing digit	140□ is divisible by 6. What is the missing digit?	4	1404 = 6 × 234, and no other digit works	0	0
+3	Counting solutions	How many pairs of whole numbers x, y ≥ 1 solve 5x + 2y = 85?	8	x = 1, then every 2 more up to 15 (y falls by 5): 8 pairs	0	0
+3	Three coins	12 coins of 2¢, 5¢ and 20¢, at least one of each, make $1.02. There are more 2¢ coins than 5¢ coins. How many 20¢ coins?	4	6 × 2¢ + 2 × 5¢ + 4 × 20¢ = $1.02; no other count fits	0	0
+3	Difference of squares	x² − y² = 267 with whole numbers x > y ≥ 1. What is the largest possible x?	134	(x − y)(x + y) = 267; the most lopsided pair of factors of the same parity, 1 × 267, gives x = 134, y = 133	0	0
+3	Divisible counts	How many of the whole numbers 1 to 218 are divisible by 3 or by 11?	85	72 + 19 − 6 (divisible by both, i.e. by 33) = 85	0	0
+1	Consecutive numbers	3 consecutive whole numbers add to 120. What is the largest?	41	Their average is 120 / 3 = 40, so they run 39 to 41	0	0
+1	Items and costs	Adult tickets cost $12 and child tickets $11. 10 tickets cost $116. How many adult tickets?	6	All at $11 would be $110; each of the dearer adds $1: (116 − 110) / 1 = 6	0	0
+1	Ages	Ann is 6 times as old as Ben. In 6 years she will be 3 times as old as him. How old is Ann now?	24	6B + 6 = 3(B + 6) gives B = 4, so Ann is 24	0	0
+1	Ratio split	$132 is split between Cal and Dee in the ratio 9 : 2. How much does Dee get?	24	11 parts of $12; Dee gets 2 × $12	0	0
+2	Remainders	What is the smallest whole number that leaves 8 when divided by 11 and 10 when divided by 12?	118	Step through 10, 22, 34, … (all leave 10 on 12) until one leaves 8 on 11: 118	0	0
+2	Integer equation	6x + 13y = 37, where x and y are whole numbers of at least 1. What is x?	4	y = (37 − 6x) / 13 is whole and at least 1 only for x = 4 (y = 1)	0	0
+2	Missing digit	596□ is divisible by 7. What is the missing digit?	4	5964 = 7 × 852, and no other digit works	0	0
+3	Counting solutions	How many pairs of whole numbers x, y ≥ 1 solve 3x + 8y = 102?	4	x = 2, then every 8 more up to 26 (y falls by 3): 4 pairs	0	0
+3	Difference of squares	x² − y² = 60 with whole numbers x > y ≥ 1. What is the largest possible x?	16	(x − y)(x + y) = 60; the most lopsided pair of factors of the same parity, 2 × 30, gives x = 16, y = 14	0	0
+3	Three coins	16 coins of 1¢, 5¢ and 10¢, at least one of each, make 73¢. There are more 1¢ coins than 5¢ coins. How many 10¢ coins?	5	8 × 1¢ + 3 × 5¢ + 5 × 10¢ = 73¢; no other count fits	0	0
+3	Cryptarithm	AB and BA are two-digit numbers with digits A, B. AB + BA = 66 and A − B = 4. What is AB?	51	AB + BA = 11(A + B), so A + B = 6; with A − B = 4, A = 5 and B = 1	0	0
+3	Divisible counts	How many of the whole numbers 1 to 352 are divisible by 6 or by 9?	78	58 + 39 − 19 (divisible by both, i.e. by 18) = 78	0	0
+1	Sum and product	Two whole numbers add to 41 and multiply to 418. What is the larger?	22	19 + 22 = 41 and 19 × 22 = 418	0	0
+1	Items and costs	Pens cost $12 and pencils $5. 14 items cost $161. How many pens?	13	All at $5 would be $70; each of the dearer adds $7: (161 − 70) / 7 = 13	0	0
+1	Ages	Ann is 3 times as old as Ben. In 10 years she will be 2 times as old as him. How old is Ann now?	30	3B + 10 = 2(B + 10) gives B = 10, so Ann is 30	0	0
+1	Ratio split	$105 is split between Cal and Dee in the ratio 2 : 5. How much does Dee get?	75	7 parts of $15; Dee gets 5 × $15	0	0
+1	Consecutive numbers	4 consecutive whole numbers add to 134. What is the smallest?	32	Their average is 134 / 4 = 33.5, so they run 32 to 35	0	0
+2	Remainders	What is the smallest whole number that leaves 4 when divided by 6 and 7 when divided by 11?	40	Step through 7, 18, 29, … (all leave 7 on 11) until one leaves 4 on 6: 40	0	0
+2	Integer equation	10x + 13y = 129, where x and y are whole numbers of at least 1. What is x?	9	y = (129 − 10x) / 13 is whole and at least 1 only for x = 9 (y = 3)	0	0
+2	Missing digit	□981 is divisible by 11. What is the missing nonzero digit?	2	2981 = 11 × 271, and no other digit works	0	0
+2	Reversed digits	Reversing the digits of a two-digit number adds 36 to it, and its digits add to 6. What is the number?	15	Reversing adds 9 × (units − tens), so the digits differ by 4 and add to 6: 15	0	0
+3	Cryptarithm	AB and BA are two-digit numbers with digits A, B. AB + BA = 110 and A − B = 8. What is AB?	91	AB + BA = 11(A + B), so A + B = 10; with A − B = 8, A = 9 and B = 1	0	0
+3	Divisible counts	How many of the whole numbers 1 to 451 are divisible by 3 or by 7?	193	150 + 64 − 21 (divisible by both, i.e. by 21) = 193	0	0
+3	Three coins	6 coins of 5¢, 10¢ and 25¢, at least one of each, make 60¢. How many 25¢ coins?	1	3 × 5¢ + 2 × 10¢ + 1 × 25¢ = 60¢; no other count fits	0	0
+3	Counting solutions	How many pairs of whole numbers x, y ≥ 1 solve 5x + 8y = 77?	2	x = 1, then every 8 more up to 9 (y falls by 5): 2 pairs	0	0
+3	Difference of squares	x² − y² = 57 with whole numbers x > y ≥ 1. What is the largest possible x?	29	(x − y)(x + y) = 57; the most lopsided pair of factors of the same parity, 1 × 57, gives x = 29, y = 28	0	0
+1	Ratio split	$209 is split between Cal and Dee in the ratio 2 : 9. How much does Dee get?	171	11 parts of $19; Dee gets 9 × $19	0	0
+1	Sum and product	Two whole numbers add to 32 and multiply to 255. What is the larger?	17	15 + 17 = 32 and 15 × 17 = 255	0	0
+1	Consecutive numbers	5 consecutive whole numbers add to 190. What is the smallest?	36	Their average is 190 / 5 = 38, so they run 36 to 40	0	0
+1	Items and costs	Coffees cost $4 and teas $3. 8 drinks cost $28. How many coffees?	4	All at $3 would be $24; each of the dearer adds $1: (28 − 24) / 1 = 4	0	0
+2	Missing digit	435□ is divisible by 11. What is the missing digit?	6	4356 = 11 × 396, and no other digit works	0	0
+2	Integer equation	6x + 5y = 31, where x and y are whole numbers of at least 1. What is x?	1	y = (31 − 6x) / 5 is whole and at least 1 only for x = 1 (y = 5)	0	0
+3	Three coins	17 coins of 5¢, 10¢ and 25¢, at least one of each, make $2.05. There are more 5¢ coins than 10¢ coins. How many 25¢ coins?	5	8 × 5¢ + 4 × 10¢ + 5 × 25¢ = $2.05; no other count fits	0	0
+3	Difference of squares	x² − y² = 217 with whole numbers x > y ≥ 1. What is the largest possible x?	109	(x − y)(x + y) = 217; the most lopsided pair of factors of the same parity, 1 × 217, gives x = 109, y = 108	0	0
+3	Cryptarithm	AB and BA are two-digit numbers with digits A, B. AB + BA = 110 and A × B = 21 with A > B. What is AB?	73	AB + BA = 11(A + B), so A + B = 10; with A × B = 21, A = 7 and B = 3	0	0
+3	Divisible counts	How many of the whole numbers 1 to 281 are divisible by 8 or by 12?	47	35 + 23 − 11 (divisible by both, i.e. by 24) = 47	0	0
+3	Counting solutions	How many pairs of whole numbers x, y ≥ 1 solve 7x + 3y = 115?	6	x = 1, then every 3 more up to 16 (y falls by 7): 6 pairs	0	0
+1	Sum and product	Two whole numbers add to 34 and multiply to 189. What is the larger?	27	7 + 27 = 34 and 7 × 27 = 189	0	0
+1	Items and costs	Large boxes cost $12 and small boxes $11. 15 boxes cost $171. How many large boxes?	6	All at $11 would be $165; each of the dearer adds $1: (171 − 165) / 1 = 6	0	0
+1	Ratio split	$84 is split between Cal and Dee in the ratio 3 : 1. How much does Dee get?	21	4 parts of $21; Dee gets 1 × $21	0	0
+1	Consecutive numbers	6 consecutive whole numbers add to 57. What is the largest?	12	Their average is 57 / 6 = 9.5, so they run 7 to 12	0	0
+1	Ages	Ann is 3 times as old as Ben. In 7 years she will be 2 times as old as him. How old is Ann now?	21	3B + 7 = 2(B + 7) gives B = 7, so Ann is 21	0	0
+2	Remainders	What is the smallest whole number that leaves 4 when divided by 5 and 1 when divided by 9?	19	Step through 1, 10, 19, … (all leave 1 on 9) until one leaves 4 on 5: 19	0	0
+2	Missing digit	□07 is divisible by 9. What is the missing nonzero digit?	2	207 = 9 × 23, and no other digit works	0	0
+2	Integer equation	12x + 13y = 136, where x and y are whole numbers of at least 1. What is x?	7	y = (136 − 12x) / 13 is whole and at least 1 only for x = 7 (y = 4)	0	0
+3	Three coins	12 coins of 10¢, 20¢ and 50¢, at least one of each, make $2.40. There are fewer 10¢ coins than 20¢ coins. How many 50¢ coins?	1	3 × 10¢ + 8 × 20¢ + 1 × 50¢ = $2.40; no other count fits	0	0
+3	Counting solutions	How many pairs of whole numbers x, y ≥ 1 solve 8x + 5y = 112?	2	x = 4, then every 5 more up to 9 (y falls by 8): 2 pairs	0	0
+3	Divisible counts	How many of the whole numbers 1 to 150 are divisible by 9 or by 12?	24	16 + 12 − 4 (divisible by both, i.e. by 36) = 24	0	0
+3	Difference of squares	x² − y² = 91 with whole numbers x > y ≥ 1. What is the largest possible x?	46	(x − y)(x + y) = 91; the most lopsided pair of factors of the same parity, 1 × 91, gives x = 46, y = 45	0	0

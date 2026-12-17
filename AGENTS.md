@@ -23,6 +23,14 @@ These are the project owner's standing instructions for anyone, human or AI, mak
 
 ## Kotlin migration
 
+- The standalone app uses Compose. Share screens in `kotlin/ui`, keep platform startup in
+  the desktop and Android modules, and keep the preview's data separate from the released app.
+  The Gradle build strips JS-only annotations from the shared engine in its build directory.
+  From the kotlin directory, run ./gradlew :desktop:test with JDK 21. Inspect the phone and
+  desktop renders under desktop/build/screens. Use -Pandroid :android:assembleDebug with SDK 36.
+- Keep the question bank format and tests in sync. Saved variants do not establish same-seed
+  parity with the native generators.
+
 - Edit practice logic in `kotlin/src/*.kt`. Qt loads the Kotlin/JS output as `Practice.mjs` on Windows
   and Android. Keep generated files in the build tree. The 22 assessment formats use Kotlin's
   arithmetic and sequence banks directly. Keep a single `PracticeRandom` per page and pass it to
