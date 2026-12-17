@@ -168,7 +168,6 @@ qt_add_qml_module(QuantPrep
         src/desktopwindow.h src/desktopwindow.cpp
         src/learnzone.h src/learnzone.cpp
         src/positiongame.h src/positiongame.cpp
-        src/chaingame.h src/chaingame.cpp
         src/gamekit.h src/gamekit.cpp
 )
 

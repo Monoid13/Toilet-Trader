@@ -199,7 +199,67 @@ private fun checkSizeUp() {
     }
 }
 
+private fun checkChain() {
+    var wait = 0
+    var completed = 0
+    val game = ChainGame(PracticeRandom("101")) { delay, _, done ->
+        wait = delay
+        if (done) completed++
+    }
+    game.start()
+    repeat(12) { i ->
+        check(game.running && game.index == i && wait == 600 && game.phase == "show")
+        game.advance()
+        var value = game.showText.toInt()
+        check(wait == 1000 && game.stepCount == 4 + (i / 4) * 2)
+        repeat(game.stepCount) {
+            game.advance()
+            check(wait == 120 && game.showText.isEmpty())
+            game.advance()
+            val operand = game.showText.drop(2).toInt()
+            value = when (game.showText.first()) {
+                '+' -> value + operand
+                '−' -> value - operand
+                '×' -> value * operand
+                '÷' -> {
+                    check(value % operand == 0)
+                    value / operand
+                }
+                else -> error("unknown operation")
+            }
+            check(value in 1..999)
+        }
+        game.advance()
+        game.advance()
+        check(wait == 0 && game.phase == "answer")
+        when (i) {
+            0 -> game.skip()
+            1 -> {
+                game.pressKey("0")
+                game.submit()
+            }
+            else -> {
+                value.toString().forEach { game.pressKey(it.toString()) }
+                game.submit()
+            }
+        }
+        check(game.last!!.answer == value)
+        if (i < 2) {
+            check(game.phase == "reveal")
+            game.next()
+        }
+    }
+    check(completed == 1 && game.finished && game.score == 10 && game.skipped == 1 && game.wrong == 1)
+    game.reset()
+    game.advance()
+    check(!game.running && !game.finished && game.review.isEmpty())
+    game.start()
+    game.stop()
+    check(game.finished && game.review.isEmpty() && completed == 2)
+}
+
 fun main() {
+    checkChain()
     checkEighty()
     checkSizeUp()
     checkRandom()

@@ -268,8 +268,8 @@ containing `lib/kotlin-stdlib-js.klib`.
 
 Kotlin/JS generates and scores all seven reasoning drills and 15 company mocks. Its seeded
 random number generator, arithmetic templates and sequence rules run independently of Qt.
-The same Kotlin module powers 80 in 8, Split Focus, Size Up, Tower and parts of the attention
-and memory games. The app still uses Qt and C++ for screens, clocks, storage and other modes.
+The same Kotlin module powers 80 in 8, Chain Arithmetic, Split Focus, Size Up, Tower and parts
+of the attention and memory games. The app still uses Qt and C++ for screens, clocks, storage and other modes.
 Java and Node.js are development tools only.
 
 ```bash
