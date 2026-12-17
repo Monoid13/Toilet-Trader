@@ -27,16 +27,60 @@ internal fun Draws.paper(key: String, vararg counts: Int, first: Int = 1): List<
     }
 }
 
-internal fun Draws.sums(count: Int): List<Card> {
+// Zetamac settings, as in the original game: which operations, and the ranges of the operands.
+internal class ZetamacSettings(
+    val ops: List<Boolean> = listOf(true, true, true, true),
+    val add: List<Int> = listOf(2, 100, 2, 100),
+    val mul: List<Int> = listOf(2, 12, 2, 100),
+    val seconds: Int = 120
+) {
+    val standard get() = ops.all { it } && add == listOf(2, 100, 2, 100) && mul == listOf(2, 12, 2, 100) && seconds == 120
+
+    companion object {
+        fun load(data: Notebook?): ZetamacSettings {
+            if (data == null) return ZetamacSettings()
+            fun ints(key: String, fallback: List<Int>) =
+                data.read(key).split(',').mapNotNull { it.toIntOrNull() }.takeIf { it.size == 4 } ?: fallback
+            val ops = data.read("zetamac.ops").split(',').map { it == "1" }.takeIf { it.size == 4 } ?: listOf(true, true, true, true)
+            return ZetamacSettings(ops, ints("zetamac.add", listOf(2, 100, 2, 100)), ints("zetamac.mul", listOf(2, 12, 2, 100)),
+                data.read("zetamac.seconds", "120").toIntOrNull() ?: 120)
+        }
+    }
+
+    fun save(data: Notebook) {
+        data.put("zetamac.ops", ops.joinToString(",") { if (it) "1" else "0" })
+        data.put("zetamac.add", add.joinToString(","))
+        data.put("zetamac.mul", mul.joinToString(","))
+        data.put("zetamac.seconds", seconds.toString())
+    }
+}
+
+// Subtraction is addition in reverse and division multiplication in reverse, so every answer is whole.
+internal fun Draws.sums(count: Int, settings: ZetamacSettings = ZetamacSettings()): List<Card> {
+    fun range(values: List<Int>, i: Int) = minOf(values[i], values[i + 1]) to maxOf(values[i], values[i + 1])
+    val (addA, addB) = range(settings.add, 0) to range(settings.add, 2)
+    val (mulA, mulB) = range(settings.mul, 0) to range(settings.mul, 2)
+    val ops = (0..3).filter { settings.ops[it] }.ifEmpty { listOf(0) }
     fun next(): Card {
-        val op = int(0, 3)
-        val a = int(2, if (op < 2) 100 else 12)
-        val b = int(2, 100)
+        val op = pick(ops)
         return when (op) {
-            0 -> Card("Arithmetic", "$a + $b", (a + b).toString())
-            1 -> Card("Arithmetic", "${a + b} − $a", b.toString())
-            2 -> Card("Arithmetic", "$a × $b", (a * b).toString())
-            else -> Card("Arithmetic", "${a * b} ÷ $a", b.toString())
+            0, 1 -> {
+                val a = int(addA.first, addA.second).toLong()
+                val b = int(addB.first, addB.second).toLong()
+                if (op == 0) Card("Arithmetic", "$a + $b", (a + b).toString())
+                else Card("Arithmetic", "${a + b} − $a", b.toString())
+            }
+            2 -> {
+                val a = int(mulA.first, mulA.second).toLong()
+                val b = int(mulB.first, mulB.second).toLong()
+                Card("Arithmetic", "$a × $b", (a * b).toString())
+            }
+            else -> {
+                var a = int(mulA.first, mulA.second).toLong()
+                if (a == 0L) a = 1
+                val b = int(mulB.first, mulB.second).toLong()
+                Card("Arithmetic", "${a * b} ÷ $a", b.toString())
+            }
         }
     }
     return buildList {
@@ -102,7 +146,7 @@ internal fun questions(key: String, stream: PracticeRandom, data: Notebook): Lis
             Card("Bigger expression", "Which is greater?\n${it.leftText}   or   ${it.rightText}",
                 if (it.leftBigger) it.leftText else it.rightText, it.working, listOf(it.leftText, it.rightText))
         }
-        "zetamac" -> sums(500)
+        "zetamac" -> sums(500, ZetamacSettings.load(data))
         "estimates" -> EstimationRun(stream).let { run ->
             List(300) {
                 val p = run.next()
@@ -155,8 +199,9 @@ internal fun probabilityAnswer(v: Double): String {
     return if (v < 0) "−$text" else text
 }
 
-internal fun planFor(key: String, count: Int): Plan {
+internal fun planFor(key: String, count: Int, data: Notebook? = null): Plan {
     if (key in formats) return challengePlan(key)
+    if (key == "zetamac") return Plan(count, count, ZetamacSettings.load(data).seconds, 0, false)
     val seconds = when (key) {
         "eighty", "counting", "probability" -> 480
         "wholenumbers" -> wholeNumbersSeconds()

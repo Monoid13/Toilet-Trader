@@ -50,6 +50,7 @@ internal fun Setup(mode: Mode, data: Notebook, start: () -> Unit) {
                 Text("Already completed today. Replays won’t change your recorded score.")
             if (empty) Text("No mistakes to review. Missed questions will appear here.")
             if (early && !empty) Text("Nothing due today. You can review early.")
+            if (key == "zetamac") ZetamacOptions(data)
             if (key == "eighty" || key == "sizeup" || key == "fairprice") Label("+1 right   −1 wrong   0 skipped")
             Action(if (early && !empty) "Review early" else "Start", Modifier.fillMaxWidth(), true, !empty, start)
         }
@@ -90,7 +91,7 @@ internal fun Play(mode: Mode, data: Notebook, done: Finish) {
 private fun Quiz(name: String, stream: PracticeRandom, data: Notebook, done: Finish) {
     val round = remember {
         val cards = questions(name, stream, data)
-        Round(name, cards, planFor(name, cards.size), clockMs(), name in setOf("sizeup", "eighty", "arrows", "fairprice"))
+        Round(name, cards, planFor(name, cards.size, data), clockMs(), name in setOf("sizeup", "eighty", "arrows", "fairprice"))
     }
     var step by remember { mutableIntStateOf(0) }
     var seconds by remember { mutableIntStateOf(round.duration) }
@@ -195,4 +196,54 @@ internal fun Results(result: GameResult, start: () -> Unit, back: () -> Unit) {
             if (card.why.isNotEmpty()) Text(card.why, color = muted)
         }
     }
+}
+
+@Composable
+private fun ZetamacOptions(data: Notebook) {
+    var settings by remember { mutableStateOf(ZetamacSettings.load(data)) }
+    fun update(next: ZetamacSettings) {
+        settings = next
+        next.save(data)
+    }
+    Label(if (settings.standard) "STANDARD SETTINGS" else "CUSTOM SETTINGS", if (settings.standard) mint else amber)
+    for (row in listOf(listOf(30 to "30 s", 60 to "1 min", 120 to "2 min"), listOf(180 to "3 min", 300 to "5 min", 600 to "10 min")))
+        Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            for ((seconds, name) in row)
+                Action(name, Modifier.weight(1f), settings.seconds == seconds) {
+                    update(ZetamacSettings(settings.ops, settings.add, settings.mul, seconds))
+                }
+        }
+    val names = listOf("Addition", "Subtraction (addition in reverse)", "Multiplication", "Division (multiplication in reverse)")
+    names.forEachIndexed { i, name ->
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(name, Modifier.weight(1f))
+            Switch(settings.ops[i], { on ->
+                val ops = settings.ops.toMutableList().also { it[i] = on }
+                if (ops.any { it }) update(ZetamacSettings(ops, settings.add, settings.mul, settings.seconds))
+            })
+        }
+        if (i == 0 || i == 2) {
+            val values = if (i == 0) settings.add else settings.mul
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                for (k in 0..3) {
+                    var text by remember(values) { mutableStateOf(values[k].toString()) }
+                    androidx.compose.foundation.text.BasicTextField(text, { v ->
+                        text = v.filter { it.isDigit() }.take(5)
+                        text.toIntOrNull()?.let { n ->
+                            val next = values.toMutableList().also { it[k] = n }
+                            update(if (i == 0) ZetamacSettings(settings.ops, next, settings.mul, settings.seconds)
+                            else ZetamacSettings(settings.ops, settings.add, next, settings.seconds))
+                        }
+                    }, Modifier.weight(1f).border(1.dp, line, shape).padding(horizontal = 8.dp, vertical = 12.dp),
+                        singleLine = true, textStyle = LocalTextStyle.current.copy(fontSize = 15.sp, color = ink),
+                        cursorBrush = androidx.compose.ui.graphics.SolidColor(mint),
+                        keyboardOptions = KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Number))
+                    if (k == 0 || k == 2) Text("–", color = muted)
+                    if (k == 1) Text(if (i == 0) "+" else "×", fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
+                }
+            }
+        }
+    }
+    Text("Standard settings match the original game: 120 s, (2–100) + (2–100), (2–12) × (2–100).", color = muted)
+    if (!settings.standard) TextButton({ update(ZetamacSettings()) }) { Text("Restore standard settings") }
 }
