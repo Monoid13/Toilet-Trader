@@ -9,7 +9,7 @@
 
 namespace hl {
 
-enum class DrillKind { Preflop = 0, Equity, PotOdds, Outs, Showdown, Count };
+enum class DrillKind { Preflop = 0, Equity, PotOdds, Outs, Showdown, Flop, Turn, River, Count };
 
 struct DrillInfo {
   std::string key, title, desc;
@@ -26,6 +26,15 @@ struct DrillQuestion {
   std::array<std::string, 3> choiceLabels{"Fold", "Call", "Raise"};
   std::array<double, 3> weights{};
   std::vector<std::string> notes;
+  // flop / turn / river decisions: how the hand went, the price, and the coach's verdict on each choice
+  std::vector<std::string> story;
+  int pot = 0, toCall = 0, stack = 0, numChoices = 0;
+  std::string position;
+  std::array<int, 3> choiceGrades{};             // GradeLevel per choice
+  std::array<double, 3> choiceLossBB{};
+  std::array<std::string, 3> choiceSummaries;
+  std::array<std::vector<std::string>, 3> choiceLines;
+  double equity = 0, needed = 0;
   // cards
   std::vector<Card> hero, villain, board, outCards;
   std::vector<std::vector<Card>> hands;

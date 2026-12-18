@@ -61,6 +61,39 @@ Page {
             }
         }
 
+        // Flop / turn / river decisions: how the hand went, your cards, the board and the price
+        SectionCard {
+            visible: page.q.decision === true
+            RowLayout {
+                spacing: 12
+                CardRow { cards: page.q.hero || []; cardWidth: 44 }
+                ColumnLayout {
+                    Layout.fillWidth: true
+                    spacing: 2
+                    Label { text: "You are " + (page.q.position || ""); font.bold: true }
+                    Label {
+                        text: "Stack " + (page.q.stack || 0) + " chips"
+                        color: Theme.textMuted
+                        font.pixelSize: 13
+                        Layout.fillWidth: true
+                        wrapMode: Text.WordWrap
+                    }
+                }
+            }
+            Label { text: "Board"; color: Theme.textMuted }
+            CardRow { cards: page.q.board || []; slots: 5; cardWidth: 40 }
+            Repeater {
+                model: page.q.story || []
+                Label {
+                    Layout.fillWidth: true
+                    text: modelData
+                    wrapMode: Text.WordWrap
+                    font.pixelSize: 13
+                    color: index === (page.q.story || []).length - 1 ? Theme.text : Theme.textMuted
+                }
+            }
+        }
+
         // Equity / pot odds / outs: hero, villain and board
         SectionCard {
             visible: page.kind === "equity" || page.kind === "outs" || (page.kind === "potodds" && (page.q.hero || []).length > 0)
@@ -95,8 +128,8 @@ Page {
         // ---- answers ----
         GridLayout {
             Layout.fillWidth: true
-            visible: page.kind === "preflop"
-            columns: 3
+            visible: page.kind === "preflop" || page.q.decision === true
+            columns: page.q.decision === true && page.width < 520 ? 1 : 3
             columnSpacing: 8
             Repeater {
                 model: page.q.choices || []

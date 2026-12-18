@@ -9,7 +9,7 @@ Page {
     background: PageBackground {}
 
     readonly property var stats: PokerData.revision >= 0 ? PokerData.summary().drills : ({})
-    readonly property var glyphs: ({ preflop: "A♠", equity: "%", potodds: "÷", outs: "#", showdown: "♛" })
+    readonly property var glyphs: ({ preflop: "A♠", equity: "%", potodds: "÷", outs: "#", showdown: "♛", flop: "3♠", turn: "4♠", river: "5♠" })
 
     PageColumn {
         anchors.fill: parent
