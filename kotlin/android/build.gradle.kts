@@ -6,11 +6,24 @@ android {
     namespace = "io.github.quantprep.practice"
     compileSdk = 36
     defaultConfig {
-        applicationId = "io.github.quantprep.practice"
+        // Same ID as the earlier Qt app, so the release installs over it.
+        applicationId = "io.github.quantprep"
         minSdk = 26
         targetSdk = 36
-        versionCode = 2
-        versionName = "1.22.0-preview"
+        versionCode = providers.gradleProperty("versionCode").orNull?.toInt() ?: 1
+        versionName = providers.gradleProperty("versionName").orNull ?: "1.22.0"
+    }
+    // CI passes the release keystore through these variables. Updates only install over earlier
+    // versions when they are signed with the same key.
+    val keystore = System.getenv("ANDROID_KEYSTORE_PATH")
+    if (keystore != null) {
+        signingConfigs.create("release") {
+            storeFile = file(keystore)
+            storePassword = System.getenv("ANDROID_KEYSTORE_PASSWORD")
+            keyAlias = System.getenv("ANDROID_KEY_ALIAS")
+            keyPassword = System.getenv("ANDROID_KEYSTORE_PASSWORD")
+        }
+        buildTypes.getByName("release").signingConfig = signingConfigs.getByName("release")
     }
     buildFeatures { compose = true }
     sourceSets.getByName("main") {
