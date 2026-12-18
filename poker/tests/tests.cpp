@@ -1,5 +1,6 @@
 // Dependency-free test runner: `holdem_tests` (or `ctest`).
 #include <cmath>
+#include <set>
 #include <cstdio>
 #include <functional>
 #include <string>
@@ -309,6 +310,56 @@ TEST(drills_generate_and_grade) {
       CHECK(!r.explanation.empty());
     }
   }
+}
+
+// Flop, turn and river decisions, checked without the coach: the cards, the pot and, when nothing can
+// beat you on the river, folding must be graded a mistake.
+TEST(street_drills_are_consistent) {
+  Rng rng(21);
+  int nutsFacingBet = 0;
+  for (int i = 0; i < 240; ++i) {
+    const auto kind = static_cast<DrillKind>(static_cast<int>(DrillKind::Flop) + i % 3);
+    DrillQuestion q = generateDrill(kind, rng);
+    CHECK(q.kind == kind);
+    const size_t boardSize = kind == DrillKind::Flop ? 3 : kind == DrillKind::Turn ? 4 : 5;
+    CHECK_EQ(q.board.size(), boardSize);
+    std::set<Card> seen(q.board.begin(), q.board.end());
+    seen.insert(q.hero.begin(), q.hero.end());
+    CHECK_EQ(seen.size(), boardSize + 2);
+    CHECK(q.numChoices >= 2 && q.numChoices <= 3);
+    CHECK(q.pot > 0 && q.stack > 0);
+    CHECK(!q.story.empty());
+    // the best choice is on offer and grades as correct
+    CHECK_EQ(q.choiceGrades[static_cast<size_t>(q.answerInt)], static_cast<int>(GradeLevel::Best));
+    CHECK(gradeDrill(q, q.answerInt).correct);
+    CHECK(q.choiceLabels[0] == (q.toCall > 0 ? "Fold" : "Check"));
+  }
+  // River bets against a very strong hand: count, by trying every pair of unseen cards, how many
+  // hands beat ours. When at most 3% do, folding must be graded a mistake or worse.
+  for (int i = 0; i < 400; ++i) {
+    DrillQuestion q = generateDrill(DrillKind::River, rng);
+    if (q.toCall == 0) continue;
+    std::set<Card> seen(q.board.begin(), q.board.end());
+    seen.insert(q.hero.begin(), q.hero.end());
+    std::vector<Card> mine = q.hero;
+    mine.insert(mine.end(), q.board.begin(), q.board.end());
+    const int score = evaluate(mine.data(), 7);
+    int beaten = 0, total = 0;
+    for (Card a = 0; a < 52; ++a)
+      for (Card b = a + 1; b < 52; ++b) {
+        if (seen.count(a) || seen.count(b)) continue;
+        std::vector<Card> theirs = {a, b};
+        theirs.insert(theirs.end(), q.board.begin(), q.board.end());
+        ++total;
+        if (evaluate(theirs.data(), 7) > score) ++beaten;
+      }
+    if (beaten * 100 > total * 3) continue;
+    ++nutsFacingBet;
+    CHECK(q.choiceGrades[0] >= static_cast<int>(GradeLevel::Mistake));
+    CHECK(!gradeDrill(q, 0).correct);
+    CHECK(q.answerInt != 0);
+  }
+  CHECK(nutsFacingBet > 0);
 }
 
 static void runGame(GameController& c, int maxHands, int heroStyle) {

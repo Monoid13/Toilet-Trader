@@ -150,6 +150,9 @@ std::vector<Chapter> build() {
                    R("1/3 pot|Small c-bets on dry boards; thin value; cheap bluffs.\n1/2 to 2/3 pot|The standard size for most value bets and semi-bluffs.\nPot|Strong hands on wet boards, to charge draws.\nOverbet (more than pot)|Very strong hands or bluffs on the river when the opponent's range is weak."),
                    H("The bluff math"),
                    P("A bluff of B into a pot of P only needs to work B / (P + B) of the time. A half-pot bluff needs 33% folds; a pot-sized bluff needs 50%. Against players who rarely fold, bluff less and value bet more."),
+                   D(5, "Practise: Flop decisions drill"),
+                   D(6, "Practise: Turn decisions drill"),
+                   D(7, "Practise: River decisions drill"),
                    T("Don't bluff calling stations", "If a player calls everything, bluffs lose money. Bet your good hands bigger against them instead."),
                }});
 

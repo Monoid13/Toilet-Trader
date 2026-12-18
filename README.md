@@ -101,7 +101,8 @@ the games, grouped into sections. Touch and hold a game for its description and 
 - **Order Book:** 20 questions on reading a depth ladder and a trade tape.
 - **ETF Arbitrage:** a two-minute live simulation of an ETF and its three stocks.
 - **Options Basics:** 20 options questions in 10 minutes.
-- **Hold'em Lab:** no-limit Texas Hold'em against bots, with a coach that grades each decision.
+- **Hold'em Lab:** no-limit Texas Hold'em against bots, with a coach that grades each decision. Eight drills
+  cover preflop choices, equity, pot odds, outs, showdowns and flop, turn and river decisions.
 
 <table align="center">
   <tr>

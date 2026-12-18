@@ -12,7 +12,7 @@ Page {
 
     readonly property var chapters: PokerData.course()
     readonly property var chapter: chapters[chapterIndex] || ({ blocks: [] })
-    readonly property var drillKeys: ["preflop", "equity", "potodds", "outs", "showdown"]
+    readonly property var drillKeys: ["preflop", "equity", "potodds", "outs", "showdown", "flop", "turn", "river"]
     readonly property var rankings: [
         ["Royal flush", "As Ks Qs Js Ts", "A, K, Q, J, 10 all of the same suit. The best possible hand."],
         ["Straight flush", "9h 8h 7h 6h 5h", "Five cards in a row, all of the same suit."],
@@ -206,7 +206,7 @@ Page {
         id: drillBlock
         AccentButton {
             outlined: true
-            text: "Practise: " + parent.block.b
+            text: parent.block.b
             onClicked: page.StackView.view.push(Qt.resolvedUrl("PokerDrillPage.qml"),
                                                 { kind: page.drillKeys[parseInt(parent.block.a)] || "preflop",
                                                   title: parent.block.b })

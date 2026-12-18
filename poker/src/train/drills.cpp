@@ -1,11 +1,13 @@
 #include "train/drills.hpp"
 
 #include <algorithm>
+#include <cctype>
 #include <cmath>
 #include <map>
 #include <set>
 #include <sstream>
 
+#include "bots/bot.hpp"
 #include "bots/profiles.hpp"
 #include "bots/strategy.hpp"
 #include "coach/coach.hpp"
@@ -23,6 +25,9 @@ const DrillInfo& drillInfo(DrillKind k) {
       {"potodds", "Pot odds & bet math", "Required equity to call, break-even bluff frequency, minimum defence frequency and outs to equity."},
       {"outs", "Counting outs", "Count the cards that complete a straight or flush (or better) for you."},
       {"showdown", "Read the showdown", "Who wins? Spot the best five-card hand fast: kickers, counterfeits and board plays included."},
+      {"flop", "Flop decisions", "A hand is played to the flop against bots. Bet, check, call, raise or fold: the coach grades every choice."},
+      {"turn", "Turn decisions", "The hand reaches the turn. Weigh your draws, the price and how strong your opponent's line looks."},
+      {"river", "River decisions", "No more cards to come: value bet, bluff, bluff-catch or fold against the betting so far."},
   };
   return info[static_cast<int>(k)];
 }
@@ -258,12 +263,187 @@ static DrillQuestion genShowdown(Rng& rng) {
   return q;
 }
 
+
+// ---------- flop / turn / river decisions ----------
+
+static std::string verb(const LogEntry& e, bool hero) {
+  std::string v;
+  switch (e.type) {
+    case Act::Fold: v = hero ? "fold" : "folds"; break;
+    case Act::Check: v = hero ? "check" : "checks"; break;
+    case Act::Call: v = (hero ? "call " : "calls ") + std::to_string(e.amount); break;
+    case Act::Bet: v = (hero ? "bet " : "bets ") + std::to_string(e.to); break;
+    case Act::Raise: v = (hero ? "raise to " : "raises to ") + std::to_string(e.to); break;
+    default: v = actName(e.type); break;
+  }
+  if (e.allIn && e.type != Act::Fold && e.type != Act::Check) v += " (all-in)";
+  return v;
+}
+
+// How the hand went, street by street, in plain words.
+static std::vector<std::string> handStory(const Hand& h, int hero) {
+  std::vector<std::string> out;
+  std::string line;
+  Street street = Street::Preflop;
+  auto name = [&](int seat) { return seat == hero ? std::string("You") : h.p(seat).name; };
+  auto header = [&](Street s) {
+    std::string t = streetName(s);
+    t[0] = static_cast<char>(std::toupper(static_cast<unsigned char>(t[0])));
+    if (s == Street::Preflop) return t + ":";
+    std::vector<Card> b(h.board.begin(), h.board.begin() + boardCardsAt(s));
+    return t + " " + cardsPretty(b) + ":";
+  };
+  line = header(street);
+  bool any = false;
+  for (const LogEntry& e : h.log) {
+    if (e.blind || e.type == Act::Uncalled) continue;
+    while (e.street != street) {
+      out.push_back(line + (any ? "." : ""));
+      street = static_cast<Street>(static_cast<int>(street) + 1);
+      line = header(street);
+      any = false;
+    }
+    line += (any ? ", " : " ") + name(e.seat) + " (" + h.p(e.seat).position + ") " + verb(e, e.seat == hero);
+    any = true;
+  }
+  while (street != h.street) {
+    out.push_back(line + (any ? "." : ""));
+    street = static_cast<Street>(static_cast<int>(street) + 1);
+    line = header(street);
+    any = false;
+  }
+  out.push_back(line + (any ? "." : " your turn."));
+  if (any) out.back() = out.back().substr(0, out.back().size() - 1) + ". Your turn.";
+  return out;
+}
+
+static DrillQuestion genStreet(DrillKind kind, Rng& rng) {
+  const Street target = kind == DrillKind::Flop ? Street::Flop : kind == DrillKind::Turn ? Street::Turn : Street::River;
+  static const char* villains[] = {"tag", "lag", "station", "nit", "scared", "maniac", "shark", "tag"};
+  const bool wantBet = rng.next() < 0.5;  // half the spots face a bet, half are checked to you
+  for (int attempt = 0; attempt < 400; ++attempt) {
+    const double r = rng.next();
+    const int n = r < 0.5 ? 2 : r < 0.8 ? 3 : 6;
+    Table t(n, 1, 2, 0, Rng(rng.nextU64()));
+    std::vector<int> names(botNames().size());
+    for (size_t i = 0; i < names.size(); ++i) names[i] = static_cast<int>(i);
+    shuffleVec(names, rng);
+    std::vector<std::string> profiles(n);
+    t.sit(0, "hero", "You", 200, true);
+    for (int s = 1; s < n; ++s) {
+      profiles[s] = villains[rng.below(8)];
+      t.sit(s, "v" + std::to_string(s), botNames()[names[s]].name, 120 + rng.below(161));
+    }
+    t.buttonSeat = rng.below(n);
+    Hand& h = t.startHand();
+    StatsBook stats;
+    RangeTracker tracker(h, stats);
+    bool found = false;
+    int guard = 0;
+    while (!t.hand.finished && ++guard < 200) {
+      const int seat = t.hand.actor;
+      if (seat == 0 && t.hand.street == target) {
+        found = true;
+        break;
+      }
+      const Profile& prof = profile(seat == 0 ? "tag" : profiles[seat]);
+      Decision d = decideBot(t, seat, prof, nullptr, tracker, rng, 0.4);
+      if (seat == 0) {
+        // Keep the hero in the hand, without stacking off, so the spot is reached.
+        const Legal l = t.legal();
+        const bool shove = (d.action.type == Act::Bet || d.action.type == Act::Raise) && d.action.amount >= l.maxTo;
+        if (shove || (d.action.type == Act::Fold && l.toCall <= l.stack / 4))
+          d.action = {l.toCall > 0 ? Act::Call : Act::Check, 0};
+      }
+      tracker.observe(t.act(d.action), t.hand);
+    }
+    if (!found) continue;
+    const Legal l = t.legal();
+    if (l.stack <= 0 || (l.toCall == 0 && !l.canBet)) continue;
+    if (wantBet != (l.toCall > 0) && attempt < 300) continue;
+
+    DrillQuestion q;
+    q.kind = kind;
+    q.street = target;
+    q.hero = {h.p(0).hole[0], h.p(0).hole[1]};
+    q.board = h.board;
+    q.story = handStory(t.hand, 0);
+    q.pot = t.potTotal();
+    q.toCall = l.toCall;
+    q.stack = l.stack;
+    q.position = h.p(0).position;
+
+    Rng coachRng(rng.nextU64());
+    Spot spot = analyzeSpot(t, 0, tracker, coachRng, 1200);
+    const View& v = spot.view;
+    std::vector<Action> acts;
+    if (l.toCall > 0) {
+      acts.push_back({Act::Fold, 0});
+      acts.push_back({Act::Call, 0});
+      if (l.canRaise) acts.push_back({Act::Raise, std::clamp(l.currentBet * 3, l.minTo, l.maxTo)});
+    } else {
+      acts.push_back({Act::Check, 0});
+      const int small = std::clamp(l.myBet + static_cast<int>(std::lround(0.33 * l.pot)), l.minTo, l.maxTo);
+      const int big = std::clamp(l.myBet + static_cast<int>(std::lround(0.75 * l.pot)), l.minTo, l.maxTo);
+      acts.push_back({Act::Bet, small});
+      if (big > small) acts.push_back({Act::Bet, big});
+    }
+    // The coach's best bet or raise size is always one of the choices.
+    const Action rec = spot.recommended;
+    if ((rec.type == Act::Bet || rec.type == Act::Raise) && rec.amount > 0) {
+      const Act want = l.toCall > 0 ? Act::Raise : Act::Bet;
+      bool offered = false;
+      for (const Action& a : acts)
+        if (a.type == want && a.amount == rec.amount) offered = true;
+      if (!offered) {
+        std::vector<size_t> sized;
+        for (size_t i = 0; i < acts.size(); ++i)
+          if (acts[i].type == want) sized.push_back(i);
+        if (sized.size() < (want == Act::Bet ? 2u : 1u)) acts.push_back({want, rec.amount});
+        else {
+          size_t nearest = sized[0];
+          for (size_t i : sized)
+            if (std::abs(acts[i].amount - rec.amount) < std::abs(acts[nearest].amount - rec.amount)) nearest = i;
+          acts[nearest].amount = rec.amount;
+        }
+        std::sort(acts.begin(), acts.end(), [](const Action& a, const Action& b) {
+          return a.type != b.type ? static_cast<int>(a.type) < static_cast<int>(b.type) : a.amount < b.amount;
+        });
+      }
+    }
+    q.numChoices = static_cast<int>(acts.size());
+    for (int i = 0; i < q.numChoices; ++i) {
+      const Action& a = acts[static_cast<size_t>(i)];
+      q.choices.push_back(i);
+      std::string label = actionLabel(a.type, a.type == Act::Call ? l.toCall : a.amount, v);
+      if (a.type == Act::Call && l.toCall >= l.stack) label = "Call all-in " + std::to_string(l.toCall);
+      q.choiceLabels[static_cast<size_t>(i)] = label;
+      const Grade g = gradeDecision(spot, a);
+      q.choiceGrades[static_cast<size_t>(i)] = static_cast<int>(g.grade);
+      q.choiceLossBB[static_cast<size_t>(i)] = g.hasEvLoss ? g.evLossBB : 0;
+      q.choiceSummaries[static_cast<size_t>(i)] = plainSummary(g);
+      q.choiceLines[static_cast<size_t>(i)] = g.lines;
+    }
+    q.equity = spot.equity;
+    q.needed = spot.needed;
+    q.answerInt = static_cast<int>(std::min_element(q.choiceGrades.begin(), q.choiceGrades.begin() + q.numChoices) - q.choiceGrades.begin());
+    const std::string st = streetName(target);
+    q.prompt = l.toCall > 0 ? "On the " + st + " you face a bet: " + std::to_string(l.toCall) + " to call into a pot of " + std::to_string(q.pot) + "."
+                            : "On the " + st + " it is checked to you. The pot is " + std::to_string(q.pot) + ".";
+    return q;
+  }
+  return genShowdown(rng);  // practically unreachable
+}
+
 DrillQuestion generateDrill(DrillKind kind, Rng& rng) {
   switch (kind) {
     case DrillKind::Preflop: return genPreflop(rng);
     case DrillKind::Equity: return genEquity(rng);
     case DrillKind::PotOdds: return genPotOdds(rng);
     case DrillKind::Outs: return genOuts(rng);
+    case DrillKind::Flop:
+    case DrillKind::Turn:
+    case DrillKind::River: return genStreet(kind, rng);
     default: return genShowdown(rng);
   }
 }
@@ -320,6 +500,29 @@ DrillResult gradeDrill(const DrillQuestion& q, int answer) {
       r.explanation.push_back(std::to_string(q.answerInt) + " outs. Rule of 2/4: about " + std::to_string(q.answerInt * (q.board.size() == 3 ? 4 : 2)) + "% to hit" +
                               (q.board.size() == 3 ? " by the river (two cards)." : " on the river."));
       break;
+    case DrillKind::Flop:
+    case DrillKind::Turn:
+    case DrillKind::River: {
+      const int pick = std::clamp(answer, 0, std::max(0, q.numChoices - 1));
+      const auto level = static_cast<GradeLevel>(q.choiceGrades[static_cast<size_t>(pick)]);
+      r.best = q.answerInt;
+      r.correct = level == GradeLevel::Best || level == GradeLevel::Good;
+      r.score = static_cast<int>(std::lround(gradeScore(level) * 100));
+      r.explanation.push_back(std::string(gradeLabel(level)) + ": " + q.choiceSummaries[static_cast<size_t>(pick)]);
+      for (int i = 0; i < q.numChoices; ++i) {
+        const auto g = static_cast<GradeLevel>(q.choiceGrades[static_cast<size_t>(i)]);
+        const double loss = q.choiceLossBB[static_cast<size_t>(i)];
+        std::ostringstream o;
+        o.setf(std::ios::fixed);
+        o.precision(1);
+        o << q.choiceLabels[static_cast<size_t>(i)] << ": " << gradeLabel(g);
+        if (loss >= 0.05) o << " (costs about " << loss << " bb)";
+        r.explanation.push_back(o.str());
+      }
+      const auto& lines = q.choiceLines[static_cast<size_t>(pick)];
+      for (const auto& line : lines) r.explanation.push_back(line);
+      break;
+    }
     default: {
       r.correct = answer == q.answerInt;
       r.score = r.correct ? 100 : 0;

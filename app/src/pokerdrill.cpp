@@ -61,6 +61,17 @@ void PokerDrill::next()
         {"hands", hands},
         {"options", options},
         {"street", str(hl::streetName(q.street))},
+        {"decision", q.kind == hl::DrillKind::Flop || q.kind == hl::DrillKind::Turn || q.kind == hl::DrillKind::River},
+        {"story", [&q] {
+             QStringList lines;
+             for (const auto& line : q.story)
+                 lines << str(line);
+             return lines;
+         }()},
+        {"pot", q.pot},
+        {"toCall", q.toCall},
+        {"stack", q.stack},
+        {"position", str(q.position)},
     };
     result_.clear();
     emit questionChanged();
