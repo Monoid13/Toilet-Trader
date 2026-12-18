@@ -2,7 +2,6 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import QuantPrep
-import "Practice.mjs" as Practice
 
 // Two Rules: 90 seconds of digits. Where the digit sits says which rule to answer by: top, odd or even; bottom,
 // under or over 5; and in the last 30 seconds a middle ring, prime or not. +1 for a right answer, −1 for a wrong one.
@@ -12,7 +11,7 @@ Page {
     background: PageBackground {}
 
     readonly property string statsKey: "tworules"
-    readonly property int durationSeconds: Practice.twoRulesSeconds()
+    readonly property int durationSeconds: kit.twoRulesSeconds()
     readonly property int phaseSeconds: 30
     readonly property var ruleNames: ["Odd or even", "Under or over 5", "Prime or not"]
     readonly property var ruleColors: [Theme.blue, Theme.accent, Theme.orange]
@@ -49,7 +48,7 @@ Page {
 
     function startBlock(b) {
         block = b
-        trials = Practice.switchTrials(kit, b, 400)
+        trials = kit.switchTrials(b, 400)
         index = 0
     }
 
@@ -90,8 +89,14 @@ Page {
         newBest = StatsStore.record(statsKey, score, { right: rightCount, wrong: wrongCount, switchCostMs: switchCost() })
     }
 
-    function averageMs(list) { return Practice.averageMs(list) }
-    function accuracy(list) { return Practice.accuracy(list) }
+    function averageMs(list) {
+        const ok = list.filter(a => a.right)
+        return ok.length ? Math.round(ok.reduce((s, a) => s + a.ms, 0) / ok.length) : 0
+    }
+
+    function accuracy(list) {
+        return list.length ? Math.round(100 * list.filter(a => a.right).length / list.length) + "%" : "–"
+    }
 
     // Mean time on right switch answers less mean time on right repeat answers.
     function switchCost() {
@@ -99,7 +104,7 @@ Page {
         return sw > 0 && rep > 0 ? sw - rep : 0
     }
 
-    readonly property var kit: Practice.practiceRandom()
+    GameKit { id: kit }
 
     Timer {
         id: tick

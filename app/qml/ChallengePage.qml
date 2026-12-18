@@ -2,7 +2,6 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import QuantPrep
-import "Practice.mjs" as Practice
 
 Page {
     id: page
@@ -11,7 +10,7 @@ Page {
     title: !game ? "" : mixed && width < 400 ? game.shortName : game.name
     background: PageBackground {}
     readonly property bool mixed: game && game.tag === "MOCK"
-    readonly property var plan: Practice.challengePlan(mode)
+    readonly property var plan: kit.challengePlan(mode)
     readonly property bool separate: plan.secondSeconds > 0
     readonly property int duration: separate && answers.length >= plan.split ? plan.secondSeconds : plan.seconds
     readonly property string formatText: {
@@ -44,7 +43,7 @@ Page {
     readonly property bool compact: height < 390
     readonly property color accent: game ? game.tint : Theme.accent
 
-    readonly property var kit: Practice.practiceRandom()
+    GameKit { id: kit }
     function handleBack() {
         if (!inGame)
             return false
@@ -52,7 +51,7 @@ Page {
         return true
     }
     function begin() {
-        paper = Practice.challengePaper(kit, mode)
+        paper = kit.challengePaper(mode)
         answers = []
         score = 0
         revealed = false
@@ -65,17 +64,32 @@ Page {
         if (!inGame)
             return
         phase = 2
-        const result = Practice.attempt(paper.length, score, answers)
-        newBest = StatsStore.record(mode, result.historyScore, {
-            total: result.total, right: result.right, skipped: result.skipped, unreached: result.unreached
+        // Keep old and new histories on the same ten-point scale.
+        newBest = StatsStore.record(mode, 10 * score / paper.length, {
+            total: paper.length,
+            right: score, skipped: answers.filter(a => a === -1).length,
+            unreached: paper.length - answers.length + answers.filter(a => a === -2).length
         })
     }
     function roundScore(section) {
-        return Practice.sectionScore(paper, answers, section === 0 ? 0 : plan.split,
-                                     section === 0 ? plan.split : paper.length, "")
+        const offset = section === 0 ? 0 : plan.split
+        const end = section === 0 ? plan.split : paper.length
+        let count = 0
+        for (let i = offset; i < end && i < answers.length; ++i)
+            if (paper[i].correct === answers[i])
+                ++count
+        return count + " / " + (end - offset)
     }
     function levelScore(level) {
-        return Practice.sectionScore(paper, answers, 0, paper.length, level)
+        let total = 0, correct = 0
+        for (let i = 0; i < paper.length; ++i) {
+            if (paper[i].level !== level)
+                continue
+            ++total
+            if (paper[i].correct === answers[i])
+                ++correct
+        }
+        return correct + " / " + total
     }
     function startSecond(start) {
         deadline = start + plan.secondSeconds * 1000
@@ -86,7 +100,7 @@ Page {
         if (separate && answers.length < plan.split) {
             // Preserve the original deadline across suspension. Unreached
             // questions count separately from deliberate skips.
-            answers = Practice.expireSection(answers, plan.split)
+            answers = answers.concat(Array(plan.split - answers.length).fill(-2))
             startSecond(deadline)
         } else {
             finish()

@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.21)
 
-project(QuantPrep VERSION 1.22.0 LANGUAGES CXX)
+project(QuantPrep VERSION 1.21.2 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -17,6 +17,5 @@ endif()
 add_subdirectory(poker)
 
 if(QUANTPREP_BUILD_APP)
-    add_subdirectory(kotlin)
     add_subdirectory(app)
 endif()

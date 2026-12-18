@@ -2,7 +2,6 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import QuantPrep
-import "Practice.mjs" as Practice
 
 // Chain Arithmetic: a start number, then one operation at a time; keep the running total and type the end.
 Page {
@@ -43,29 +42,17 @@ Page {
         return s
     }
 
-    readonly property var game: new Practice.ChainGame(Practice.practiceRandom(), page.refresh)
-    readonly property var lastChain: game.last || ({})
-
-    Timer {
-        id: stepTimer
-        onTriggered: page.game.advance()
-    }
-
-    function refresh(delay, grade, done) {
-        stepTimer.stop()
-        gameChanged()
-        if (grade === "correct") {
-            showFlash.color = Theme.accent
-            flash.restart()
+    ChainGame {
+        id: game
+        onAnswered: (grade) => {
+            if (grade === "correct") {
+                showFlash.color = Theme.accent
+                flash.restart()
+            }
         }
-        if (delay > 0) {
-            stepTimer.interval = delay
-            stepTimer.start()
-        }
-        if (done)
-            newBest = StatsStore.record(statsKey, game.score, {
-                correct: game.correct, wrong: game.wrong, skipped: game.skipped, pace: game.paceMs
-            })
+        onGameOver: page.newBest = StatsStore.record(page.statsKey, score, {
+            correct: correct, wrong: wrong, skipped: skipped, pace: paceMs
+        })
     }
 
     focus: true
@@ -291,7 +278,7 @@ Page {
                         visible: game.phase === "reveal"
                         radius: Theme.radius
                         color: Theme.surface
-                        border.color: page.gradeColor(page.lastChain.grade)
+                        border.color: page.gradeColor(game.last.grade)
                         border.width: 2
 
                         ColumnLayout {
@@ -300,15 +287,15 @@ Page {
                             spacing: 6
                             Label {
                                 Layout.fillWidth: true
-                                text: page.lastChain.grade === "skipped" ? "Skipped" : "✕ It ends at " + page.lastChain.answer
-                                color: page.gradeColor(page.lastChain.grade)
+                                text: game.last.grade === "skipped" ? "Skipped" : "✕ It ends at " + game.last.answer
+                                color: page.gradeColor(game.last.grade)
                                 font.pixelSize: 16
                                 font.bold: true
                             }
                             Label {
                                 Layout.fillWidth: true
-                                visible: (page.lastChain.given || "") !== ""
-                                text: "You: " + (page.lastChain.given || "")
+                                visible: (game.last.given || "") !== ""
+                                text: "You: " + (game.last.given || "")
                                 color: Theme.danger
                                 font.pixelSize: Theme.fontBody
                             }
@@ -328,10 +315,10 @@ Page {
                                     RowLayout {
                                         Layout.fillWidth: true
                                         Label { Layout.fillWidth: true; text: "Start"; color: Theme.textMuted; font.pixelSize: Theme.fontBody }
-                                        Label { text: page.lastChain.start !== undefined ? page.lastChain.start : ""; font.bold: true; font.pixelSize: Theme.fontBody }
+                                        Label { text: game.last.start !== undefined ? game.last.start : ""; font.bold: true; font.pixelSize: Theme.fontBody }
                                     }
                                     Repeater {
-                                        model: game.phase === "reveal" && page.lastChain.steps !== undefined ? page.lastChain.steps : []
+                                        model: game.phase === "reveal" && game.last.steps !== undefined ? game.last.steps : []
                                         RowLayout {
                                             required property var modelData
                                             Layout.fillWidth: true

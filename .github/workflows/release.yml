@@ -11,18 +11,44 @@ on:
 permissions:
   contents: write
 
+env:
+  QT_VERSION: "6.8.3"
+  NDK_VERSION: "26.1.10909125"
+
 jobs:
   android:
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
 
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: "21"
-          cache: gradle
+          java-version: "17"
+
+      - name: Install Android NDK and platform
+        run: |
+          yes | "$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null
+          "$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" "ndk;${NDK_VERSION}" "platforms;android-34" "build-tools;34.0.0" > /dev/null
+          echo "ANDROID_NDK_ROOT=$ANDROID_SDK_ROOT/ndk/${NDK_VERSION}" >> "$GITHUB_ENV"
+
+      # Keep Gradle's downloads between runs: Maven Central sometimes rate-limits fresh downloads (HTTP 429).
+      - name: Cache Gradle
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ runner.os }}-qt${{ env.QT_VERSION }}-${{ hashFiles('app/android/**') }}
+          restore-keys: gradle-${{ runner.os }}-qt${{ env.QT_VERSION }}-
+
+      - name: Install Qt
+        run: |
+          pip install "aqtinstall==3.2.*"
+          aqt install-qt linux desktop "$QT_VERSION" linux_gcc_64 -O "$HOME/Qt"
+          aqt install-qt linux android "$QT_VERSION" android_arm64_v8a -O "$HOME/Qt" -m qtmultimedia
+          echo "QT_HOST=$HOME/Qt/$QT_VERSION/gcc_64" >> "$GITHUB_ENV"
+          echo "QT_ANDROID=$HOME/Qt/$QT_VERSION/android_arm64_v8a" >> "$GITHUB_ENV"
 
       - name: Version
         run: |
@@ -43,34 +69,54 @@ jobs:
         run: |
           if [ -n "$KEYSTORE_BASE64" ]; then
             echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.keystore"
-            echo "ANDROID_KEY_ALIAS=${KEY_ALIAS:-quantprep}" >> "$GITHUB_ENV"
-            echo "ANDROID_KEYSTORE_PASSWORD=$KEYSTORE_PASSWORD" >> "$GITHUB_ENV"
+            echo "QT_ANDROID_KEYSTORE_ALIAS=${KEY_ALIAS:-quantprep}" >> "$GITHUB_ENV"
+            echo "QT_ANDROID_KEYSTORE_STORE_PASS=$KEYSTORE_PASSWORD" >> "$GITHUB_ENV"
+            echo "QT_ANDROID_KEYSTORE_KEY_PASS=$KEYSTORE_PASSWORD" >> "$GITHUB_ENV"
           else
             PASS=$(openssl rand -hex 16)
             keytool -genkeypair -keystore "$RUNNER_TEMP/release.keystore" -alias quantprep -keyalg RSA \
               -keysize 2048 -validity 10000 -storepass "$PASS" -keypass "$PASS" -dname "CN=QuantPrep"
             echo "::add-mask::$PASS"
-            echo "ANDROID_KEY_ALIAS=quantprep" >> "$GITHUB_ENV"
-            echo "ANDROID_KEYSTORE_PASSWORD=$PASS" >> "$GITHUB_ENV"
+            echo "QT_ANDROID_KEYSTORE_ALIAS=quantprep" >> "$GITHUB_ENV"
+            echo "QT_ANDROID_KEYSTORE_STORE_PASS=$PASS" >> "$GITHUB_ENV"
+            echo "QT_ANDROID_KEYSTORE_KEY_PASS=$PASS" >> "$GITHUB_ENV"
           fi
-          echo "ANDROID_KEYSTORE_PATH=$RUNNER_TEMP/release.keystore" >> "$GITHUB_ENV"
+          echo "QT_ANDROID_KEYSTORE_PATH=$RUNNER_TEMP/release.keystore" >> "$GITHUB_ENV"
 
-      # The run number keeps rising across releases, so each APK's versionCode is above the one before.
-      - name: Build APK
-        working-directory: kotlin
+      # Resolve Maven Central artifacts through Google's mirror first; repo.maven.apache.org often rate-limits CI runners.
+      - name: Gradle mirror
         run: |
+          mkdir -p ~/.gradle/init.d
+          cat > ~/.gradle/init.d/maven-mirror.gradle <<'GRADLE'
+          def mirror = 'https://maven-central.storage-download.googleapis.com/maven2/'
+          settingsEvaluated { settings ->
+              settings.pluginManagement.repositories { maven { url mirror } }
+          }
+          allprojects {
+              buildscript { repositories { maven { url mirror } } }
+              repositories { maven { url mirror } }
+          }
+          GRADLE
+
+      - name: Build APK
+        run: |
+          "$QT_ANDROID/bin/qt-cmake" -S . -B build-android \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DQT_HOST_PATH="$QT_HOST" \
+            -DANDROID_SDK_ROOT="$ANDROID_SDK_ROOT" \
+            -DANDROID_NDK_ROOT="$ANDROID_NDK_ROOT" \
+            -DQT_ANDROID_SIGN_APK=ON \
+            -DQUANTPREP_VERSION_CODE=${{ github.run_number }}
+          # Retry if a dependency download is rate-limited; anything else fails on the last attempt.
           for attempt in 1 2 3; do
-            ./gradlew -Pandroid -PversionCode=${{ github.run_number }} -PversionName="$APP_VERSION" \
-              :android:assembleRelease && break
+            cmake --build build-android --target apk -j"$(nproc)" && break
             [ "$attempt" = 3 ] && exit 1
             echo "APK build failed (attempt $attempt), retrying in 60 s"; sleep 60
           done
-          APK=android/build/outputs/apk/release/android-release.apk
-          test -f "$APK"
-          APKSIGNER=$(ls -d "$ANDROID_SDK_ROOT"/build-tools/*/apksigner | sort -V | tail -n1)
-          "$APKSIGNER" verify --print-certs "$APK" | head -n 3
-          cp "$APK" "../ToiletTrader-${APP_VERSION}-android.apk"
-          ls -l ../ToiletTrader-*.apk
+          APK=$(find build-android -name '*.apk' -path '*release*' ! -name '*unsigned*' | head -n1)
+          test -n "$APK"
+          cp "$APK" "ToiletTrader-${APP_VERSION}-android-arm64.apk"
+          ls -l ToiletTrader-*.apk
 
       - uses: actions/upload-artifact@v4
         with:
@@ -83,7 +129,7 @@ jobs:
         with:
           files: ToiletTrader-*.apk
           body: |
-            Toilet Trader: practice for quant trading interviews on your phone and computer.
+            Toilet Trader: practice for quant trading interviews on your phone.
 
             **What's inside**
             - **Zetamac Arithmetic:** the classic timed mental-maths drill, with results broken down by operation and your slowest problems.
@@ -92,24 +138,26 @@ jobs:
             - **Market Making**, **ETF Arbitrage** and **Balloon Risk:** trading-interview games and a live arbitrage simulation.
             - **Memory:** grid and digit-span memory games.
             - **Hold'em Lab poker:** play no-limit Texas Hold'em against bots, with a coach that grades every decision. Includes drills, a beginner's course, opening-range charts, stats and hand history.
-            - **Question Bank:** add your own interview questions, with notes, stars and answer checking.
+            - **Question Bank:** add your own interview questions, with highlighting, notes, photos (camera or library), stars and answer checking.
 
-            **Android:** download `ToiletTrader-*-android.apk` on your phone, open it, and allow installing from this source when Android asks. It updates over earlier versions. Needs Android 8 or later.
+            **Android:** download `ToiletTrader-*-android-arm64.apk` on your phone, open it, and allow installing from this source when Android asks. Needs Android 9 or later on a 64-bit phone.
 
-            **Windows:** download `ToiletTrader-*-windows-x64.zip`, unzip it anywhere and run `Toilet Trader.exe`. Keep the unzipped folder together. If SmartScreen warns, choose More info > Run anyway.
+            **Windows:** download `ToiletTrader-*-windows-x64.zip`, unzip it anywhere and run `ToiletTrader.exe`. If SmartScreen warns, choose More info > Run anyway.
 
-  # Windows desktop build: a zip with the app and the Java runtime it needs. Unzip anywhere and run the exe.
+  # Windows desktop build: a zip with ToiletTrader.exe and the Qt files it needs. Unzip anywhere and run the exe.
   windows:
     runs-on: windows-2022
-    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
 
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: "21"
-          cache: gradle
+      - uses: ilammy/msvc-dev-cmd@v1
+
+      - name: Install Qt
+        shell: bash
+        run: |
+          pip install "aqtinstall==3.2.*"
+          aqt install-qt windows desktop "$QT_VERSION" win64_msvc2022_64 -O "C:/Qt" -m qtmultimedia
+          echo "QT_DIR=C:/Qt/$QT_VERSION/msvc2022_64" >> "$GITHUB_ENV"
 
       - name: Version
         shell: bash
@@ -120,19 +168,23 @@ jobs:
             echo "APP_VERSION=0.0.0-${GITHUB_SHA::7}" >> "$GITHUB_ENV"
           fi
 
-      - name: Test and package
-        working-directory: kotlin
+      - name: Build and test
         shell: bash
-        run: ./gradlew -PversionName="$APP_VERSION" :desktop:test :desktop:createDistributable
+        run: |
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH="$QT_DIR"
+          cmake --build build
+          ctest --test-dir build --output-on-failure
 
-      - name: Zip
+      - name: Package
         shell: bash
         run: |
           set -o pipefail
-          APP="kotlin/desktop/build/compose/binaries/main/app/Toilet Trader"
-          test -f "$APP/Toilet Trader.exe"
-          rm -rf ToiletTrader && cp -r "$APP" ToiletTrader
-          7z a "ToiletTrader-${APP_VERSION}-windows-x64.zip" ToiletTrader > /dev/null
+          OUT="ToiletTrader"
+          mkdir -p "$OUT"
+          cp build/app/QuantPrep.exe "$OUT/ToiletTrader.exe"
+          "$QT_DIR/bin/windeployqt.exe" --release --qmldir app/qml --no-translations --compiler-runtime "$OUT/ToiletTrader.exe"
+          test -f "$OUT/Qt6Quick.dll"
+          7z a "ToiletTrader-${APP_VERSION}-windows-x64.zip" "$OUT" > /dev/null
           ls -l ToiletTrader-*.zip
 
       - uses: actions/upload-artifact@v4

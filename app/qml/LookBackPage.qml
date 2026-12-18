@@ -2,7 +2,6 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import QuantPrep
-import "Practice.mjs" as Practice
 
 // Look Back: three blocks, 1-back, 2-back and 3-back. Letters flash one at a time; tap MATCH when the letter is
 // the same as the one N before it. Score = 100 × (hits − false alarms) ÷ targets, never below 0.
@@ -37,7 +36,7 @@ Page {
     readonly property int totalHits: results.reduce((s, r) => s + r.hits, 0)
     readonly property int totalFalse: results.reduce((s, r) => s + r.falseAlarms, 0)
     readonly property int totalTargets: results.reduce((s, r) => s + r.targets, 0)
-    readonly property int score: Practice.lookBackScore(totalHits, totalFalse, totalTargets)
+    readonly property int score: kit.lookBackScore(totalHits, totalFalse, totalTargets)
 
     function handleBack() {
         if (phase === 1) {
@@ -51,7 +50,7 @@ Page {
 
     function begin() {
         newBest = false
-        blocks = Practice.lookBackBlocks(kit)
+        blocks = kit.lookBackBlocks()
         blockIndex = 0
         results = []
         running = false
@@ -141,7 +140,7 @@ Page {
             finish()
     }
 
-    readonly property var kit: Practice.practiceRandom()
+    GameKit { id: kit }
 
     Timer {
         id: tick
@@ -378,7 +377,7 @@ Page {
                         Label {
                             Layout.preferredWidth: 44
                             horizontalAlignment: Text.AlignRight
-                            text: Practice.lookBackScore(modelData.hits, modelData.falseAlarms, modelData.targets)
+                            text: kit.lookBackScore(modelData.hits, modelData.falseAlarms, modelData.targets)
                             font.bold: true
                         }
                     }

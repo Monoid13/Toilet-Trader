@@ -17,17 +17,12 @@ notes on the topics they test. It runs on Android and Windows.
 
 Get the latest build from the [Releases page](https://github.com/Monoid13/Toilet-Trader/releases).
 
-- **Android:** download `ToiletTrader-<version>-android.apk` and open it on your phone to install. Needs Android 8
-  or later.
-- **Windows:** download `ToiletTrader-<version>-windows-x64.zip`, unzip it anywhere and run `Toilet Trader.exe`.
-  Keep the unzipped folder together. No installer is needed. Windows may show a SmartScreen warning because the program is unsigned. Choose
+- **Android:** download `ToiletTrader-<version>-android-arm64.apk` and open it on your phone to install.
+- **Windows:** download `ToiletTrader-<version>-windows-x64.zip`, unzip it anywhere and run `ToiletTrader.exe`.
+  No installer is needed. Windows may show a SmartScreen warning because the program is unsigned. Choose
   **More info > Run anyway**.
 
 **To update,** install the new version over the old one (or unzip it over the old folder). Your data is kept.
-
-From version 1.22.0 the released app is the Kotlin and Compose version. On Android it updates over the earlier app
-and keeps your Hold'em Lab stats, history and course progress. Scores, the question bank, notes, photos and
-highlights from versions before 1.22.0 are not carried over yet.
 
 ## Practice
 
@@ -266,55 +261,7 @@ See [More detail](#more-detail) for how to import questions.
 
 ## Build from source
 
-### Kotlin desktop and Android app (released)
-
-The standalone app in [kotlin](kotlin) uses Kotlin and Compose for its screens, navigation,
-timers, question selection, grading and local storage. It runs independently of Qt and C++.
-It has 56 practice entries including Daily and Review, 48 lessons with 185 worked examples,
-a personal question bank, score history and the full Hold'em Lab (table, coach, five drills,
-a 12-chapter course, opening ranges, stats and hand history). It is the app the Releases page ships. On
-Windows, it uses %APPDATA%\QuantPrep\ToiletTraderKotlin, with poker
-data in its `poker` folder.
-
-From the repository root on Windows, use a full JDK 21 and run
-
-~~~powershell
-cd kotlin
-.\gradlew.bat :desktop:test
-.\gradlew.bat :desktop:run
-.\gradlew.bat :desktop:createDistributable
-~~~
-
-The last command puts the executable and its bundled runtime under
-[kotlin/desktop/build/compose/binaries/main/app](kotlin/desktop/build/compose/binaries/main/app).
-Keep that folder together. On other platforms use ./gradlew in place of .\gradlew.bat.
-The optional Android module uses SDK 36. The release workflow builds `:android:assembleRelease` and
-signs it with the release key. The debug build command is
-~~~
-.\gradlew.bat -Pandroid :android:assembleDebug
-~~~
-
-**Matching the release**
-
-Every question generator, game and the poker engine are ported from the C++ code. Given the same
-seed they produce the same questions, answers, explanations, bot decisions and coach grades as the
-native code; the tests in [kotlin/desktop/src/test](kotlin/desktop/src/test) check fingerprints of
-each against the C++ output. The Kotlin app has its own study cards, notes and scores. Photos, text
-highlights and existing backup imports are still exclusive to the earlier Qt app
-(version 1.21.2 and before).
-
-### Qt build (earlier releases)
-
-The application uses Qt 6.8.3, CMake 3.21 or newer and JDK 17 or newer. Install Qt Quick,
-Qt Quick Controls and Qt Qml. CMake downloads the checksum-pinned Kotlin 2.2.21 compiler on
-the first build. For an offline build, set `KOTLIN_HOME` to an extracted compiler directory
-containing `lib/kotlin-stdlib-js.klib`.
-
-Kotlin/JS generates and scores all seven reasoning drills and 15 company mocks. Its seeded
-random number generator, arithmetic templates and sequence rules run independently of Qt.
-The same Kotlin module powers 80 in 8, Chain Arithmetic, Split Focus, Size Up, Tower and parts
-of the attention and memory games. The app still uses Qt and C++ for screens, clocks, storage and other modes.
-Java and Node.js are development tools only.
+You need Qt 6.8 (Qt 6.4 is too old) with the Qt Quick, Qt Quick Controls and Qt Qml modules, and CMake 3.21 or later.
 
 ```bash
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH=/path/to/Qt/6.8/gcc_64
@@ -322,15 +269,7 @@ cmake --build build -j
 ctest --test-dir build --output-on-failure
 ```
 
-To build and test the Kotlin practice engine independently, install Node.js and run
-
-```bash
-cmake -S kotlin -B build-kotlin
-cmake --build build-kotlin
-ctest --test-dir build-kotlin --output-on-failure
-```
-
-The native core library and its tests build without Qt or Kotlin:
+The core library and its tests build without Qt:
 
 ```bash
 cmake -S . -B build -DQUANTPREP_BUILD_APP=OFF && cmake --build build -j && ctest --test-dir build
