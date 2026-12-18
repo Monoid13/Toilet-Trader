@@ -2,7 +2,6 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import QuantPrep
-import "Practice.mjs" as Practice
 
 // Size Up: 40 pairs of expressions in 2 minutes. Tap the bigger one. +1 for a right answer, −1 for a wrong one.
 Page {
@@ -11,7 +10,7 @@ Page {
     background: PageBackground {}
 
     readonly property string statsKey: "sizeup"
-    readonly property int durationSeconds: Practice.sizeUpSeconds()
+    readonly property int durationSeconds: kit.sizeUpSeconds()
 
     // 0 set-up, 1 playing, 2 results
     property int phase: 0
@@ -42,7 +41,7 @@ Page {
 
     function begin() {
         newBest = false
-        pairs = Practice.sizeUpPairs(kit)
+        pairs = kit.sizeUpPairs()
         index = 0
         answers = []
         startMs = Date.now()
@@ -82,10 +81,16 @@ Page {
         })
     }
 
-    function averageMs(list) { return Practice.averageMs(list) }
-    function accuracy(list) { return Practice.accuracy(list) }
+    function averageMs(list) {
+        const ok = list.filter(a => a.right)
+        return ok.length ? Math.round(ok.reduce((s, a) => s + a.ms, 0) / ok.length) : 0
+    }
 
-    readonly property var kit: Practice.practiceRandom()
+    function accuracy(list) {
+        return list.length ? Math.round(100 * list.filter(a => a.right).length / list.length) + "%" : "–"
+    }
+
+    GameKit { id: kit }
 
     Timer {
         id: tick

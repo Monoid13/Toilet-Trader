@@ -2,7 +2,6 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import QuantPrep
-import "Practice.mjs" as Practice
 
 Page {
     id: page
@@ -27,7 +26,6 @@ Page {
     function begin() {
         newBest = false
         endedEarly = false
-        game.sim = new Practice.SplitFocus(game.stream, game.durationSeconds)
         game.start()
         page.forceActiveFocus()
     }
@@ -38,47 +36,13 @@ Page {
         return (r < 0 ? "−" : "") + Math.abs(r)
     }
 
-    FrameClock {
+    MultitaskGame {
         id: game
-        durationSeconds: 180
-        readonly property var stream: Practice.practiceRandom()
-        property var sim: null
-        readonly property var results: sim ? sim.results : new Practice.FocusResults()
-        readonly property var buckets: sim ? sim.buckets : []
-        readonly property int score: sim ? sim.score : 0
-        readonly property int level: sim ? sim.level : 1
-        readonly property string equation: sim ? sim.equation : ""
-        readonly property real equationAge: sim ? sim.equationAge : 0
-        readonly property var gauges: sim ? sim.gauges : []
-        readonly property bool alertVisible: sim ? sim.alertVisible : false
-        readonly property string alertLetter: sim ? sim.alertLetter : ""
-        readonly property string targetLetter: sim ? sim.targetLetter : ""
-
-        onFrame: dt => {
-            sim.step(dt)
-            simChanged()
-            if (sim.finished)
-                stop()
-        }
-        function tapGauge(index) {
-            if (!running)
-                return
-            sim.tapGauge(index)
-            simChanged()
-        }
-        function answer(value) {
-            if (!running)
-                return
-            const correct = sim.answer(value)
-            simChanged()
+        onMathAnswered: (correct) => {
             mathFlash.color = correct ? Theme.accent : Theme.danger
             mathFlashAnim.restart()
         }
-        function tapAlert() {
-            if (!running || !sim.alertVisible)
-                return
-            const hit = sim.tapAlert()
-            simChanged()
+        onAlertAnswered: (hit) => {
             alertFlash.color = hit ? Theme.accent : Theme.danger
             alertFlashAnim.restart()
         }

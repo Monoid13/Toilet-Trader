@@ -21,46 +21,15 @@ These are the project owner's standing instructions for anyone, human or AI, mak
 - Bump the version in the top-level `CMakeLists.txt` when a release adds features.
 - Keep the README in step with the change, including the counts it quotes (templates, rules, facts and so on).
 
-## Kotlin migration
-
-- The standalone app uses Compose. Share screens in `kotlin/ui`, keep platform startup in
-  the desktop and Android modules, and keep the preview's data separate from the released app.
-  The Gradle build strips JS-only annotations from the shared engine in its build directory.
-  From the kotlin directory, run ./gradlew :desktop:test with JDK 21. Inspect the phone and
-  desktop renders under desktop/build/screens. Use -Pandroid :android:assembleDebug with SDK 36.
-- Keep the question bank format and tests in sync. The Compose app uses the generators
-  directly; there are no saved question variants.
-- Hold'em Lab's engine lives in `kotlin/holdem` (JVM only) and is shared by the desktop and Android
-  builds. `HoldemTest` checks it against the native poker engine with the same seeds.
-
-- Edit practice logic in `kotlin/src/*.kt`. Qt loads the Kotlin/JS output as `Practice.mjs` on Windows
-  and Android. Keep generated files in the build tree. The 22 assessment formats use Kotlin's
-  arithmetic and sequence banks directly. Keep a single `PracticeRandom` per page and pass it to
-  each section. Use a decimal seed string for replays to preserve all 64 bits. Use `drawReal` and
-  `drawNormal` for decimal and normal draws. Do not cache a second normal sample.
-- Put paper formats in `Assessments.kt`. The catalogue, setup page, timers and results must agree on
-  the number of questions, split, clock lengths and discussion mode. Preserve the ten-point history
-  scale, existing settings keys and the distinction between a skip (-1) and an unreached item (-2).
-- Treat the native reference implementations as a compatibility check during the migration.
-  Compare all prompts, choices in order, correct indices, levels and explanations using the same
-  stream. Investigate any change in a test fingerprint before updating expectations.
-
 ## Correctness
 
-- Every generated question must have a verified answer. In `kotlin/test` or `tests/core_tests.cpp`, check each generator against an
+- Every generated question must have a verified answer. In `tests/core_tests.cpp`, check each generator against an
   independent method (brute-force enumeration, a separate search, an exact recursion), not a copy of the code under
   test.
 - When adding variety to questions, keep the difficulty about the same.
 - Show powers with superscripts (2³), not `^`.
 
 ## Building and testing
-
-- Use a JDK 17 or newer for Kotlin/JS and Node.js for its tests. CMake uses `KOTLIN_HOME` when set
-  or fetches the checksum-pinned Kotlin 2.2.21 distribution into the build directory.
-- Run the Kotlin checks independently with
-  `cmake -S kotlin -B build-kotlin && cmake --build build-kotlin && ctest --test-dir build-kotlin --output-on-failure`.
-  All 22 paper formats run without Qt. Check the Qt screens separately, including timed transitions,
-  80 in 8 mistake cards and Split Focus at each level.
 
 - The core library (`core/`, namespace `qp`) and its tests build without Qt:
   `cmake -S . -B build -DQUANTPREP_BUILD_APP=OFF && cmake --build build -j && ctest --test-dir build --output-on-failure`.
