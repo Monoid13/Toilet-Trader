@@ -11,7 +11,7 @@ android {
         minSdk = 26
         targetSdk = 36
         versionCode = providers.gradleProperty("versionCode").orNull?.toInt() ?: 1
-        versionName = providers.gradleProperty("versionName").orNull ?: "1.22.0"
+        versionName = providers.gradleProperty("versionName").orNull ?: "1.21.3"
     }
     // CI passes the release keystore through these variables. Updates only install over earlier
     // versions when they are signed with the same key.

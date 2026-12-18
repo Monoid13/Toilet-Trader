@@ -25,9 +25,9 @@ Get the latest build from the [Releases page](https://github.com/Monoid13/Toilet
 
 **To update,** install the new version over the old one (or unzip it over the old folder). Your data is kept.
 
-From version 1.22.0 the released app is the Kotlin and Compose version. On Android it updates over the earlier app
+From version 1.21.3 the released app is the Kotlin and Compose version. On Android it updates over the earlier app
 and keeps your Hold'em Lab stats, history and course progress. Scores, the question bank, notes, photos and
-highlights from versions before 1.22.0 are not carried over yet.
+highlights from versions before 1.21.3 are not carried over yet.
 
 ## Practice
 
