@@ -186,13 +186,10 @@ private fun cardList(text: String) = text.trim().split(Regex("\\s+")).filter { i
 
 @Composable
 internal fun PokerChapter(lab: PokerData, nav: PokerNav?, index: Int) {
-    var chapterIndex by remember { mutableIntStateOf(index) }
-    val ch = course[chapterIndex.coerceIn(0, course.size - 1)]
-    val scroll = rememberScrollState()
+    val chapterIndex = index.coerceIn(0, course.size - 1)
+    val ch = course[chapterIndex]
     val fourColor = lab.settings.fourColor
-    LaunchedEffect(chapterIndex) { scroll.scrollTo(0) }
-    Column(Modifier.fillMaxSize().verticalScroll(scroll).padding(bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        if (nav != null && chapterIndex != index) Heading(ch.title)
+    PokerScroll {
         Text(ch.summary, color = muted)
         for (b in ch.blocks) when (b.type) {
             BlockType.Heading -> Text(b.a, Modifier.padding(top = 6.dp), fontSize = 18.sp, fontWeight = FontWeight.Bold)
@@ -243,7 +240,10 @@ internal fun PokerChapter(lab: PokerData, nav: PokerNav?, index: Int) {
         Action(if (last) "Mark read" else "Mark read · next chapter", Modifier.fillMaxWidth().padding(top = 8.dp), true) {
             if (lab.progress.learnRead.add(ch.key)) lab.progress.save()
             nav?.changed()
-            if (!last) chapterIndex++ else nav?.back()
+            if (nav != null) {
+                nav.back()
+                if (!last) nav.open(PokerRoute("chapter", course[chapterIndex + 1].title, chapterIndex + 1))
+            }
         }
     }
 }
