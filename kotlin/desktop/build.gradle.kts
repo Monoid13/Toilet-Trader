@@ -31,7 +31,7 @@ compose.desktop {
         nativeDistributions {
             targetFormats(org.jetbrains.compose.desktop.application.dsl.TargetFormat.Exe)
             packageName = "Toilet Trader"
-            packageVersion = "1.22.0"
+            packageVersion = (findProperty("versionName") as String?)?.substringBefore('-') ?: "1.22.0"
             windows {
                 iconFile.set(project.file("../../app/windows/icon.ico"))
             }

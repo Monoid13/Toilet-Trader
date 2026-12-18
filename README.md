@@ -17,12 +17,17 @@ notes on the topics they test. It runs on Android and Windows.
 
 Get the latest build from the [Releases page](https://github.com/Monoid13/Toilet-Trader/releases).
 
-- **Android:** download `ToiletTrader-<version>-android-arm64.apk` and open it on your phone to install.
-- **Windows:** download `ToiletTrader-<version>-windows-x64.zip`, unzip it anywhere and run `ToiletTrader.exe`.
-  No installer is needed. Windows may show a SmartScreen warning because the program is unsigned. Choose
+- **Android:** download `ToiletTrader-<version>-android.apk` and open it on your phone to install. Needs Android 8
+  or later.
+- **Windows:** download `ToiletTrader-<version>-windows-x64.zip`, unzip it anywhere and run `Toilet Trader.exe`.
+  Keep the unzipped folder together. No installer is needed. Windows may show a SmartScreen warning because the program is unsigned. Choose
   **More info > Run anyway**.
 
 **To update,** install the new version over the old one (or unzip it over the old folder). Your data is kept.
+
+From version 1.22.0 the released app is the Kotlin and Compose version. On Android it updates over the earlier app
+and keeps your Hold'em Lab stats, history and course progress. Scores, the question bank, notes, photos and
+highlights from versions before 1.22.0 are not carried over yet.
 
 ## Practice
 
@@ -261,14 +266,14 @@ See [More detail](#more-detail) for how to import questions.
 
 ## Build from source
 
-### Kotlin desktop and Android preview
+### Kotlin desktop and Android app (released)
 
 The standalone app in [kotlin](kotlin) uses Kotlin and Compose for its screens, navigation,
 timers, question selection, grading and local storage. It runs independently of Qt and C++.
 It has 56 practice entries including Daily and Review, 48 lessons with 185 worked examples,
 a personal question bank, score history and the full Hold'em Lab (table, coach, five drills,
-a 12-chapter course, opening ranges, stats and hand history). This preview keeps its data separate
-from the released app. On Windows, it uses %APPDATA%\QuantPrep\ToiletTraderKotlin, with poker
+a 12-chapter course, opening ranges, stats and hand history). It is the app the Releases page ships. On
+Windows, it uses %APPDATA%\QuantPrep\ToiletTraderKotlin, with poker
 data in its `poker` folder.
 
 From the repository root on Windows, use a full JDK 21 and run
@@ -283,7 +288,8 @@ cd kotlin
 The last command puts the executable and its bundled runtime under
 [kotlin/desktop/build/compose/binaries/main/app](kotlin/desktop/build/compose/binaries/main/app).
 Keep that folder together. On other platforms use ./gradlew in place of .\gradlew.bat.
-The optional Android module uses SDK 36. Its debug build command is
+The optional Android module uses SDK 36. The release workflow builds `:android:assembleRelease` and
+signs it with the release key. The debug build command is
 ~~~
 .\gradlew.bat -Pandroid :android:assembleDebug
 ~~~
@@ -293,11 +299,11 @@ The optional Android module uses SDK 36. Its debug build command is
 Every question generator, game and the poker engine are ported from the C++ code. Given the same
 seed they produce the same questions, answers, explanations, bot decisions and coach grades as the
 native code; the tests in [kotlin/desktop/src/test](kotlin/desktop/src/test) check fingerprints of
-each against the C++ output. The preview has its own study cards, notes and scores. Photos, text
-highlights and existing backup imports are still exclusive to the released app, so keep the
-original app installed to access that data.
+each against the C++ output. The Kotlin app has its own study cards, notes and scores. Photos, text
+highlights and existing backup imports are still exclusive to the earlier Qt app
+(version 1.21.2 and before).
 
-### Qt release build
+### Qt build (earlier releases)
 
 The application uses Qt 6.8.3, CMake 3.21 or newer and JDK 17 or newer. Install Qt Quick,
 Qt Quick Controls and Qt Qml. CMake downloads the checksum-pinned Kotlin 2.2.21 compiler on
