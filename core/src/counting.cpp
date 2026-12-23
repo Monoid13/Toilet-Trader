@@ -1,5 +1,7 @@
 #include "quantcore/counting.hpp"
 
+#include "superscript.hpp"
+
 #include <algorithm>
 #include <cstdlib>
 #include <set>
@@ -104,6 +106,15 @@ const std::vector<std::string>& repeatWords()
     return words;
 }
 
+// The ordered ways three dice make `total`, by what the first die leaves for the other two.
+std::string threeDiceWorking(int total)
+{
+    std::string s = "Go through the first die, 1 to 6, and count the ways the other two make the rest: ";
+    for (int first = 1; first <= 6; ++first)
+        s += (first > 1 ? " + " : "") + std::to_string(diceWays(2, total - first));
+    return s;
+}
+
 // One of several wordings of the same question.
 std::string pickText(Random& rng, const std::vector<std::string>& texts)
 {
@@ -144,12 +155,20 @@ const char* countingKindName(CountingKind kind)
     case CountingKind::PathsVia: return "Paths through a point";
     case CountingKind::ThreeDice: return "Three dice";
     case CountingKind::Together: return "Side by side";
+    case CountingKind::Couples: return "Handshakes";
+    case CountingKind::Rectangles: return "Rectangles";
+    case CountingKind::DifferentDigits: return "Different digits";
+    case CountingKind::HasDigit: return "Contains a digit";
+    case CountingKind::Pairings: return "Pairing up";
+    case CountingKind::EveryoneGets: return "Everyone gets one";
     }
     return "";
 }
 
 int countingKindTier(CountingKind kind)
 {
+    if (kind >= CountingKind::Couples)
+        return kind <= CountingKind::DifferentDigits ? 2 : 3;
     const int k = static_cast<int>(kind);
     return k < 5 ? 1 : k < 10 ? 2 : 3;
 }
@@ -302,16 +321,16 @@ CountingQuestion generateCountingQuestion(Random& rng, CountingKind kind)
             q.answer = choose(n + k - 1, k - 1);
             q.text = pickText(rng, {"In how many ways can " + std::to_string(n) + " identical sweets be shared among "
                                         + std::to_string(k) + " children, if some may get none?",
-                                    "In how many ways can " + std::to_string(n) + " identical coins be put into "
-                                        + std::to_string(k) + " different boxes, if some boxes may stay empty?"});
+                                    "In how many ways can " + std::to_string(n) + " identical sweets be put into "
+                                        + std::to_string(k) + " different jars, if some jars may stay empty?"});
             q.explanation = "Stars and bars: " + std::to_string(n) + " sweets and " + std::to_string(k - 1)
                             + " dividers in a row, " + chooseWorking(n + k - 1, k - 1) + ".";
         } else {
             q.answer = choose(n - 1, k - 1);
             q.text = pickText(rng, {"In how many ways can " + std::to_string(n) + " identical sweets be shared among "
                                         + std::to_string(k) + " children, if every child gets at least one?",
-                                    "In how many ways can " + std::to_string(n) + " identical coins be put into "
-                                        + std::to_string(k) + " different boxes, if every box gets at least one?"});
+                                    "In how many ways can " + std::to_string(n) + " identical sweets be put into "
+                                        + std::to_string(k) + " different jars, if every jar gets at least one?"});
             q.explanation = "Put " + std::to_string(k - 1) + " dividers in the " + std::to_string(n - 1)
                             + " gaps between the sweets: " + chooseWorking(n - 1, k - 1) + ".";
         }
@@ -420,8 +439,7 @@ CountingQuestion generateCountingQuestion(Random& rng, CountingKind kind)
                                     + std::to_string(s) + "?",
                                 "A red, a blue and a green die are rolled. In how many of the 216 outcomes do they add up to "
                                     + std::to_string(s) + "?"});
-        q.explanation = "Count the ordered triples (or use C(t" + kMinus + "1, 2) for totals t up to 8, and symmetry "
-                        "about 10.5 above): " + num(q.answer) + ".";
+        q.explanation = threeDiceWorking(s) + " = " + num(q.answer) + ".";
         break;
     }
     case CountingKind::Together: {
@@ -435,8 +453,104 @@ CountingQuestion generateCountingQuestion(Random& rng, CountingKind kind)
                                      "dictionary and an atlas, must be side by side?",
                                 ns + " runners line up in a row of lanes for a photo. In how many ways can they stand "
                                      "if the two twins insist on standing next to each other?"});
-        q.explanation = "Glue Ann and Bob into one block: (" + std::to_string(n) + kMinus + "1)! = "
+        q.explanation = "Glue the two together into one block: (" + std::to_string(n) + kMinus + "1)! = "
                         + num(factorial(n - 1)) + " rows, times 2 for their order = " + num(q.answer) + ".";
+        break;
+    }
+    case CountingKind::Couples: {
+        const int n = rng.uniformInt(3, 12);
+        q.params = {n};
+        q.answer = 2LL * n * (n - 1);
+        const std::string ns = std::to_string(n);
+        q.text = pickText(rng, {ns + " couples meet at a party. Everyone shakes hands once with everyone except their own partner. "
+                                     "How many handshakes are there?",
+                                ns + " teams of two play a tournament in which every player faces every other player once, except their own "
+                                     "teammate. How many games are played?"});
+        q.explanation = "All pairs of " + std::to_string(2 * n) + " people, less the " + ns + " who are partners: C(" + std::to_string(2 * n)
+                        + ", 2)" + kMinus + ns + " = " + num(choose(2 * n, 2)) + kMinus + ns + " = " + num(q.answer) + ".";
+        break;
+    }
+    case CountingKind::Rectangles: {
+        const int a = rng.uniformInt(2, 6);
+        const int b = rng.uniformInt(2, 6);
+        q.params = {a, b};
+        q.answer = choose(a + 1, 2) * choose(b + 1, 2);
+        const std::string as = std::to_string(a), bs = std::to_string(b);
+        q.text = pickText(rng, {"How many rectangles, squares included, can be traced along the lines of a grid of " + as + " by " + bs
+                                    + " small squares?",
+                                "A chocolate bar is " + as + " squares by " + bs
+                                    + " squares. How many different rectangular blocks, of any size and position, can you point to in it?"});
+        q.explanation = "A rectangle is two of the " + std::to_string(a + 1) + " lines one way and two of the " + std::to_string(b + 1)
+                        + " the other: C(" + std::to_string(a + 1) + ", 2)" + kTimes + "C(" + std::to_string(b + 1) + ", 2) = "
+                        + num(choose(a + 1, 2)) + kTimes + num(choose(b + 1, 2)) + " = " + num(q.answer) + ".";
+        break;
+    }
+    case CountingKind::DifferentDigits: {
+        const int d = rng.uniformInt(2, 5);
+        q.params = {d};
+        q.answer = 9;
+        std::string product = "9";
+        for (int i = 0; i < d - 1; ++i) {
+            q.answer *= 9 - i;
+            product += kTimes + std::to_string(9 - i);
+        }
+        const std::string ds = std::to_string(d);
+        q.text = pickText(rng, {"How many " + ds + "-digit numbers have no digit repeated? (A number can't start with 0.)",
+                                "A door code is a " + ds + "-digit number whose digits are all different and whose first digit is not 0. "
+                                    "How many codes are possible?"});
+        q.explanation = "Nine choices for the first digit (no 0), nine for the second (0 is back, the first is gone), then one fewer each time: "
+                        + product + " = " + num(q.answer) + ".";
+        break;
+    }
+    case CountingKind::HasDigit: {
+        const int d = rng.uniformInt(2, 4);
+        const int digit = rng.uniformInt(1, 9);
+        q.params = {d, digit};
+        long long all = 9, without = 8;
+        for (int i = 1; i < d; ++i) {
+            all *= 10;
+            without *= 9;
+        }
+        q.answer = all - without;
+        const std::string ds = std::to_string(d), gs = std::to_string(digit);
+        q.text = pickText(rng, {"How many " + ds + "-digit numbers contain at least one " + gs + "?",
+                                "You write down every " + ds + "-digit number. How many of them have the digit " + gs + " somewhere in it?"});
+        q.explanation = "Count the ones without it: 8 choices for the first digit and 9 for each of the others, "
+                        + withSuperscripts(d == 2 ? "8 × 9" : "8 × 9^" + std::to_string(d - 1)) + " = " + num(without) + ". Then " + num(all) + kMinus
+                        + num(without) + " = " + num(q.answer) + ".";
+        break;
+    }
+    case CountingKind::Pairings: {
+        const int n = rng.uniformInt(2, 5);
+        q.params = {2 * n};
+        q.answer = 1;
+        std::string product;
+        for (int i = 2 * n - 1; i >= 1; i -= 2) {
+            q.answer *= i;
+            product += (product.empty() ? std::string() : kTimes) + std::to_string(i);
+        }
+        const std::string ps = std::to_string(2 * n);
+        q.text = pickText(rng, {"In how many ways can " + ps + " people split into pairs?",
+                                ps + " teams are left in a cup. In how many ways can the draw pair them all up, if who is at home doesn't matter?"});
+        q.explanation = "The first person has " + std::to_string(2 * n - 1) + " possible partners, the next one left over has "
+                        + std::to_string(2 * n - 3) + ", and so on: " + product + " = " + num(q.answer) + ".";
+        break;
+    }
+    case CountingKind::EveryoneGets: {
+        const int n = rng.uniformInt(4, 7);
+        q.params = {n, 3};
+        long long three = 1, two = 1;
+        for (int i = 0; i < n; ++i) {
+            three *= 3;
+            two *= 2;
+        }
+        q.answer = three - 3 * two + 3;
+        const std::string ns = std::to_string(n);
+        q.text = pickText(rng, {"In how many ways can " + ns + " different presents be given to 3 children so that every child gets at least one?",
+                                ns + " traders are each sent to one of 3 desks. In how many ways can it be done if no desk is left empty?"});
+        q.explanation = withSuperscripts("Start with 3^" + ns + " = ") + num(three) + ". Take away the ways that miss one given choice, "
+                        + withSuperscripts("3 × 2^" + ns + " = ") + num(3 * two) + ", and add back the 3 that miss two, which went twice: "
+                        + num(q.answer) + ".";
         break;
     }
     }

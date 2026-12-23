@@ -38,7 +38,7 @@ const Fact kFacts[] = {
     {"Earth & space", "Earth's average orbital speed around the Sun", "km per second", 29.8,
      "2\xCF\x80 \xC3\x97 1 AU \xC3\xB7 1 year"},
     {"Earth & space", "One light-year", "km", 9461000000000,
-     "c \xC3\x97 seconds in a year \xE2\x89\x88 3\xC3\x97" "10^5 \xC3\x97 3.16\xC3\x97" "10^7"},
+     "c \xC3\x97 seconds in a year \xE2\x89\x88 3\xC3\x97" "10⁵ \xC3\x97 3.16\xC3\x97" "10⁷"},
     {"Earth & space", "Diameter of the Sun as a multiple of Earth's", "times", 109, ""},
     {"Earth & space", "Mass of the Earth as a multiple of the Moon's", "times", 81.3, ""},
     {"Earth & space", "Time for Jupiter to orbit the Sun", "Earth years", 11.86, ""},
@@ -461,7 +461,7 @@ FermiQuestion computed(Random& rng, int tier, int kind)
         const double t = 1000.0 * std::pow(1.0 + r / 1200.0, 12.0 * n);
         return make("Compounding & vol", "$1,000 invested at " + std::to_string(r) + "% a year for " + std::to_string(n) + " years, compounded monthly",
                     "dollars", t,
-                    "Monthly compounding is close to continuous: about 1,000 " + kTimes + " e^(" + fixed(r / 100.0, 2) + " " + kTimes + " "
+                    "Monthly compounding is close to continuous: about 1,000 " + kTimes + " exp(" + fixed(r / 100.0, 2) + " " + kTimes + " "
                         + std::to_string(n) + ") = " + full(1000.0 * std::exp(r / 100.0 * n)) + ". Exactly 1,000 " + kTimes + " (1 + "
                         + fixed(r / 1200.0, 4) + ")" + superscript(12 * n) + " = " + full(t) + ".",
                     3);
@@ -471,7 +471,7 @@ FermiQuestion computed(Random& rng, int tier, int kind)
         const std::string& pattern = rng.pick(patterns);
         const double t = expectedTossesForPattern(pattern);
         return make("Expectations", "Expected tosses of a fair coin until " + pattern + " first appears", "tosses", t,
-                    "Add 2^k for every k where the first k letters of " + pattern + " equal its last k: " + full(t) + ".", 3);
+                    "Add 2ᵏ for every k where the first k letters of " + pattern + " equal its last k: " + full(t) + ".", 3);
     }
     case 9: {
         static const std::vector<int> days = {5, 21, 63};

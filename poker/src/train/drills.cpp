@@ -175,6 +175,10 @@ static DrillQuestion genPotOdds(Rng& rng) {
   int P = pots[rng.below(10)];
   int B = static_cast<int>(std::lround(P * fracs[rng.below(7)]));
   int type = rng.below(4);
+  if (type < 3) {
+    q.pot = P;
+    q.toCall = B;
+  }
   std::ostringstream ex;
   if (type == 0) {
     q.prompt = "The pot is " + std::to_string(P) + ". Villain bets " + std::to_string(B) + ". What equity do you need to call?";
@@ -429,7 +433,8 @@ static DrillQuestion genStreet(DrillKind kind, Rng& rng) {
     q.answerInt = static_cast<int>(std::min_element(q.choiceGrades.begin(), q.choiceGrades.begin() + q.numChoices) - q.choiceGrades.begin());
     const std::string st = streetName(target);
     q.prompt = l.toCall > 0 ? "On the " + st + " you face a bet: " + std::to_string(l.toCall) + " to call into a pot of " + std::to_string(q.pot) + "."
-                            : "On the " + st + " it is checked to you. The pot is " + std::to_string(q.pot) + ".";
+                            : "On the " + st + (h.log.back().street == target ? " it is checked to you" : " you are first to act") +
+                                  ". The pot is " + std::to_string(q.pot) + ".";
     return q;
   }
   return genShowdown(rng);  // practically unreachable
@@ -508,7 +513,7 @@ DrillResult gradeDrill(const DrillQuestion& q, int answer) {
       r.best = q.answerInt;
       r.correct = level == GradeLevel::Best || level == GradeLevel::Good;
       r.score = static_cast<int>(std::lround(gradeScore(level) * 100));
-      r.explanation.push_back(std::string(gradeLabel(level)) + ": " + q.choiceSummaries[static_cast<size_t>(pick)]);
+      r.explanation.push_back(q.choiceSummaries[static_cast<size_t>(pick)]);
       for (int i = 0; i < q.numChoices; ++i) {
         const auto g = static_cast<GradeLevel>(q.choiceGrades[static_cast<size_t>(i)]);
         const double loss = q.choiceLossBB[static_cast<size_t>(i)];

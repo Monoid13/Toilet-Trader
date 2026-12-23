@@ -43,6 +43,8 @@ public:
     Q_INVOKABLE void checkOrCall();
     Q_INVOKABLE void betOrRaise();
     Q_INVOKABLE void rebuy();
+    // After you fold: plays the rest of the hand at once and shows the result.
+    Q_INVOKABLE void skipToEnd();
     Q_INVOKABLE void togglePause();
     Q_INVOKABLE void showHint();
 

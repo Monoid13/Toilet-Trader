@@ -51,6 +51,7 @@ add_library(quantcore STATIC
     src/options.cpp
     src/statistics.cpp
     src/betting.cpp
+    src/superscript.cpp
     src/multitask.cpp
     src/matrix.cpp
     src/orderbook.cpp
@@ -85,6 +86,7 @@ add_library(quantcore STATIC
     src/learn/betting.cpp
     src/learn/markets.cpp
     src/learn/options.cpp
+    src/learn/poker.cpp
     src/learn/puzzles.cpp
 )
 

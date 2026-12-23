@@ -3,6 +3,9 @@
 
 #include "quantcore/learn.hpp"
 
+#include <sstream>
+#include <iomanip>
+#include <array>
 #include <algorithm>
 #include <cctype>
 #include <cmath>
@@ -169,7 +172,7 @@ std::vector<std::pair<std::string, std::string>> allTexts()
 void testStructure()
 {
     const auto& course = qp::learnCurriculum();
-    check(course.size() == 11, "11 modules");
+    check(course.size() == 12, "12 modules (README quotes it)");
     std::set<std::string> ids;
     std::size_t lessons = 0, examples = 0;
     for (const auto& module : course) {
@@ -199,8 +202,8 @@ void testStructure()
             check(qp::findLessonModule(lesson.id) == &module, "findLessonModule " + lesson.id);
         }
     }
-    check(lessons == 48, "48 lessons (README quotes it), found " + std::to_string(lessons));
-    check(examples == 184, "184 worked examples (README quotes it), found " + std::to_string(examples));
+    check(lessons == 57, "57 lessons (README quotes it), found " + std::to_string(lessons));
+    check(examples == 216, "216 worked examples (README quotes it), found " + std::to_string(examples));
     check(qp::findLesson("nope") == nullptr && qp::findLessonModule("nope") == nullptr, "unknown lesson");
     const auto order = qp::learnLessonIds();
     check(order.size() == lessons && order.front() == "start-process" && order.back() == "puzzle-integers",
@@ -765,6 +768,246 @@ void testWorkedAnswers()
 
 }  // namespace
 
+// ---- Poker, recomputed from the cards ----
+
+// Cards are 0..51: rank = c / 4 (0 is a two), suit = c % 4.
+int pokerCard(const std::string& code)
+{
+    return static_cast<int>(std::string("23456789TJQKA").find(code[0]) * 4 + std::string("cdhs").find(code[1]));
+}
+
+// A score for exactly five cards; higher wins.
+long long scoreFive(const std::array<int, 5>& cards)
+{
+    std::array<int, 13> count{};
+    bool flush = true;
+    for (int c : cards) {
+        ++count[static_cast<std::size_t>(c / 4)];
+        flush = flush && c % 4 == cards[0] % 4;
+    }
+    // Ranks by how many we hold, then by height.
+    std::vector<std::pair<int, int>> groups;
+    for (int r = 12; r >= 0; --r)
+        if (count[static_cast<std::size_t>(r)] > 0)
+            groups.push_back({count[static_cast<std::size_t>(r)], r});
+    std::stable_sort(groups.begin(), groups.end(), [](const auto& a, const auto& b) { return a.first > b.first; });
+    int straight = -1;
+    if (groups.size() == 5) {
+        if (groups[0].second - groups[4].second == 4)
+            straight = groups[0].second;
+        else if (groups[0].second == 12 && groups[1].second == 3)
+            straight = 3;
+    }
+    int kind = 0;
+    if (straight >= 0 && flush) kind = 8;
+    else if (groups[0].first == 4) kind = 7;
+    else if (groups[0].first == 3 && groups[1].first == 2) kind = 6;
+    else if (flush) kind = 5;
+    else if (straight >= 0) kind = 4;
+    else if (groups[0].first == 3) kind = 3;
+    else if (groups[0].first == 2 && groups[1].first == 2) kind = 2;
+    else if (groups[0].first == 2) kind = 1;
+    long long score = kind;
+    if (straight >= 0)
+        return (score * 15 + straight) * 15 * 15 * 15 * 15;
+    for (std::size_t i = 0; i < 5; ++i)
+        score = score * 15 + (i < groups.size() ? groups[i].second + 1 : 0);
+    return score;
+}
+
+long long bestOfSeven(const std::vector<int>& seven)
+{
+    long long best = -1;
+    for (std::size_t skipA = 0; skipA < 7; ++skipA)
+        for (std::size_t skipB = skipA + 1; skipB < 7; ++skipB) {
+            std::array<int, 5> five{};
+            std::size_t n = 0;
+            for (std::size_t i = 0; i < 7; ++i)
+                if (i != skipA && i != skipB)
+                    five[n++] = seven[i];
+            best = std::max(best, scoreFive(five));
+        }
+    return best;
+}
+
+std::string percent(double p, int digits = 1)
+{
+    std::ostringstream out;
+    out << std::fixed << std::setprecision(digits) << 100 * p << "%";
+    return out.str();
+}
+
+// Our share of the pot over every turn and river.
+double flopEquity(const std::vector<std::string>& mine, const std::vector<std::string>& theirs,
+                  const std::vector<std::string>& flop)
+{
+    std::vector<int> a, b;
+    std::set<int> seen;
+    for (const auto& c : mine) a.push_back(pokerCard(c));
+    for (const auto& c : theirs) b.push_back(pokerCard(c));
+    for (const auto& c : flop) {
+        a.push_back(pokerCard(c));
+        b.push_back(pokerCard(c));
+    }
+    seen.insert(a.begin(), a.end());
+    seen.insert(b.begin(), b.end());
+    double share = 0;
+    int total = 0;
+    for (int t = 0; t < 52; ++t)
+        for (int r = t + 1; r < 52; ++r) {
+            if (seen.count(t) || seen.count(r))
+                continue;
+            auto x = a, y = b;
+            x.insert(x.end(), {t, r});
+            y.insert(y.end(), {t, r});
+            const long long sx = bestOfSeven(x), sy = bestOfSeven(y);
+            share += sx > sy ? 1 : sx == sy ? 0.5 : 0;
+            ++total;
+        }
+    check(total == 990, "990 turn and river pairs");
+    return share / total;
+}
+
+void testPokerAnswers()
+{
+    // Deals, by listing all 1,326 starting hands.
+    int pairs = 0, aces = 0, suited = 0, deals = 0;
+    for (int a = 0; a < 52; ++a)
+        for (int b = a + 1; b < 52; ++b) {
+            ++deals;
+            pairs += a / 4 == b / 4;
+            aces += a / 4 == 12 && b / 4 == 12;
+            suited += a % 4 == b % 4;
+        }
+    check(deals == 1326, "1,326 starting hands");
+    expectShown("poker-hands-e1", str(frac(pairs, deals)));
+    expectShown("poker-hands-e2", str(frac(aces, deals)));
+    expectShown("poker-hands-e3", str(frac(suited, deals)));
+
+    const auto seven = [](std::initializer_list<const char*> codes) {
+        std::vector<int> cards;
+        for (const char* c : codes) cards.push_back(pokerCard(c));
+        return bestOfSeven(cards);
+    };
+    check(seven({"As", "Kh", "Ad", "9c", "6s", "4h", "2c"}) > seven({"Ac", "Qs", "Ad", "9c", "6s", "4h", "2c"}),
+          "the king kicker wins");
+
+    // Combinations with a blocker, by listing hands from the cards left.
+    const auto combos = [](const std::string& ranks, std::initializer_list<const char*> gone) {
+        std::set<int> dead;
+        for (const char* c : gone) dead.insert(pokerCard(c));
+        const int r1 = pokerCard(ranks.substr(0, 1) + "c") / 4, r2 = pokerCard(ranks.substr(1, 1) + "c") / 4;
+        int n = 0;
+        for (int a = 0; a < 52; ++a)
+            for (int b = a + 1; b < 52; ++b)
+                if (!dead.count(a) && !dead.count(b)
+                    && ((a / 4 == r1 && b / 4 == r2) || (a / 4 == r2 && b / 4 == r1)))
+                    ++n;
+        return n;
+    };
+    const int ak = combos("AK", {}), qq = combos("QQ", {});
+    expectShown("poker-position-e1", percent(double(ak) / (ak + qq), 0));
+    const int akBlocked = combos("AK", {"As", "5s"}), qqBlocked = combos("QQ", {"As", "5s"});
+    expectShown("poker-position-e2", str(frac(akBlocked, akBlocked + qqBlocked)));
+    int sets = 0;
+    for (const char* r : {"KK", "88", "33"})
+        sets += combos(r, {"Ks", "8d", "3c", "Kh", "9h"});
+    expectShown("poker-ranges-e4", std::to_string(sets) + " ways");
+
+    // Draws, by dealing every turn and river.
+    const auto hitBy = [](std::initializer_list<const char*> known, auto made) {
+        std::vector<int> cards;
+        for (const char* c : known) cards.push_back(pokerCard(c));
+        const std::set<int> seen(cards.begin(), cards.end());
+        int hit = 0, total = 0;
+        for (int t = 0; t < 52; ++t)
+            for (int r = t + 1; r < 52; ++r) {
+                if (seen.count(t) || seen.count(r))
+                    continue;
+                ++total;
+                hit += made(t) || made(r);
+            }
+        return double(hit) / total;
+    };
+    expectShown("poker-outs-e1", percent(hitBy({"Ah", "9h", "Kh", "4h", "2c"}, [](int c) { return c % 4 == 2; })));
+    const int jack = pokerCard("Jc") / 4, six = pokerCard("6c") / 4;
+    expectShown("poker-outs-e2", percent(hitBy({"9c", "8d", "Th", "7s", "2c"},
+                                               [&](int c) { return c / 4 == jack || c / 4 == six; })));
+    int outs = 0;
+    for (int c = 0; c < 52; ++c) {
+        const std::vector<int> have = {pokerCard("9h"), pokerCard("8h"), pokerCard("Th"), pokerCard("7h"),
+                                       pokerCard("2c")};
+        if (std::find(have.begin(), have.end(), c) != have.end())
+            continue;
+        outs += c % 4 == 2 || c / 4 == jack || c / 4 == six;
+    }
+    expectShown("poker-outs-e3", std::to_string(outs) + " outs");
+    long long miss = 0, flops = 0;
+    for (int a = 0; a < 50; ++a)
+        for (int b = a + 1; b < 50; ++b)
+            for (int c = b + 1; c < 50; ++c) {
+                ++flops;
+                miss += a >= 2;  // cards 0 and 1 are the two that match the pair
+            }
+    expectShown("poker-outs-e4", percent(1 - double(miss) / double(flops)));
+
+    expectShown("poker-equity-e1", percent(flopEquity({"Qh", "Jh"}, {"As", "5s"}, {"Qs", "7s", "2d"})));
+    expectShown("poker-equity-e2", percent(flopEquity({"9h", "8h"}, {"As", "Ts"}, {"Th", "7h", "2c"})));
+    expectShown("poker-equity-e3", "+" + std::to_string(200 * 40 / 100 - 70));
+
+    // Prices, by finding the chance or fold rate at which the expected value crosses zero.
+    const auto breakEven = [](auto ev) {
+        double lo = 0, hi = 1;
+        for (int i = 0; i < 60; ++i) {
+            const double mid = (lo + hi) / 2;
+            (ev(mid) < 0 ? lo : hi) = mid;
+        }
+        return (lo + hi) / 2;
+    };
+    // Calling c to win w (the pot and their bet).
+    const auto callAt = [&](double c, double w) {
+        return breakEven([=](double p) { return p * w - (1 - p) * c; });
+    };
+    expectShown("poker-position-e3", percent(breakEven([](double f) { return f * 3 - (1 - f) * 5; })));
+    expectShown("poker-odds-e1", percent(callAt(20, 60), 0));
+    check(std::abs(callAt(60, 120) - 1.0 / 3) < 1e-9, "a pot-sized bet needs 1/3");
+    expectShown("poker-odds-e2", "1/3");
+    expectShown("poker-odds-e3", "+" + std::to_string((35 * 60 - 65 * 20) / 100));
+    expectShown("poker-odds-e4", percent(callAt(20, 80), 0));
+    expectShown("poker-bluff-e1", percent(breakEven([](double f) { return f * 90 - (1 - f) * 60; }), 0));
+    // Fold: win 100. Call: win 160 or lose 60.
+    check(std::abs(0.4 * 100 + 0.6 * (0.3 * 160 - 0.7 * 60) - 43.6) < 1e-9, "semi-bluff worth 43.6");
+    expectShown("poker-bluff-e2", "+43.6");
+    for (int bluffs = 1; bluffs <= 12; ++bluffs)
+        if (std::abs(double(bluffs) / (12 + bluffs) - callAt(1, 2)) < 1e-9)
+            expectShown("poker-bluff-e3", std::to_string(bluffs) + " combinations");
+    check(std::abs((1 - breakEven([](double f) { return f * 100 - (1 - f) * 50; })) - 2.0 / 3) < 1e-9,
+          "defend two thirds against half pot");
+    expectShown("poker-bluff-e4", "2/3");
+    expectShown("poker-ranges-e1", percent(9.0 / 21));
+    expectShown("poker-ranges-e2", percent(0.5 * 0.3 / (0.5 * 0.3 + 0.5 * 0.1), 0));
+    expectShown("poker-ranges-e3", percent(3.0 / (3 + 12 * 0.25), 0));
+
+    // Later winnings that make the gutshot break even, and the spread of a winning player's results.
+    check(std::abs(4 * (30 + 77.5) - 43 * 10.0) < 1e-9, "77.5 more chips break even");
+    expectShown("poker-variance-e1", "77.5");
+    expectShown("poker-variance-e2", percent(0.5 * std::erfc(500.0 / 900 / std::sqrt(2.0)), 0));
+    int lots = 1;
+    while (5.0 * lots < 2 * 90 * std::sqrt(double(lots)) - 1e-9)
+        ++lots;
+    expectShown("poker-variance-e3", withCommas(lots) + " lots", true);
+
+    expectShown("poker-flow-e1", std::to_string(6 + (6 - 2)));
+    const std::array<int, 3> stacks = {20, 50, 50};
+    int mainPot = 0, side = 0;
+    for (int s : stacks) {
+        mainPot += std::min(s, 20);
+        side += std::max(0, s - 20);
+    }
+    expectShown("poker-flow-e2", "Main " + std::to_string(mainPot) + ", side " + std::to_string(side));
+    expectShown("poker-flow-e3", "+" + std::to_string(mainPot - 20) + ", +" + std::to_string(side - 50) + " and −50");
+}
+
 int main()
 {
     testStructure();
@@ -772,6 +1015,7 @@ int main()
     testTextHygiene();
     testSearch();
     testWorkedAnswers();
+    testPokerAnswers();
     // Recompute each correction from the original total.
     expectShown("stats-update-e1", std::to_string((6 * 20 - 13 + 31) / 6));
     expectShown("stats-update-e2", std::to_string((6 * 20 + 34) / 7));

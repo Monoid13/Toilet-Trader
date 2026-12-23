@@ -1,148 +1,231 @@
 import QtQuick
 import QtQuick.Controls
-import QtQuick.Layouts
 
-// One player at the poker table: name, stack, position, cards, current bet, last action and chat.
-Rectangle {
-    id: tile
+// One opponent at the table: a disc with their initial, a plate with name and stack, their cards and what they
+// just did. (x, y) of the page's layout is the centre of the seat.
+Item {
+    id: pod
     property var seat: ({})
-    property real cardWidth: 24
+    property real cardWidth: 32
+    property var winCards: []
+    readonly property bool folded: seat.folded === true || seat.inHand === false
+    readonly property var cards: seat.cards || []
+    readonly property bool facing: cards.length === 2 && cards[0] !== "??"
+    // 0 → 1 as the hole cards arrive from the dealer; the page drives it.
+    property real dealt: 1
+    property point dealFrom: Qt.point(0, 0)
+    // Speech bubbles near the right edge open to the left.
+    property bool bubbleLeft: false
 
-    readonly property bool folded: seat.folded === true
     readonly property color actionColor: {
         const f = (seat.flash || "").toLowerCase()
-        if (f.indexOf("all-in") >= 0) return Theme.danger
-        if (f.indexOf("fold") === 0) return Theme.textMuted
-        if (f.indexOf("check") === 0 || f.indexOf("call") === 0) return Theme.accent
-        return Theme.warning
+        if (seat.won > 0) return "#FFD45E"
+        if (f.indexOf("all-in") >= 0) return "#FF5C7A"
+        if (f.indexOf("fold") === 0) return "#7C879A"
+        if (f.indexOf("check") === 0) return "#8EC5FF"
+        if (f.indexOf("call") === 0) return "#58D68D"
+        return "#FFB454"
     }
 
-    implicitHeight: body.implicitHeight + 16
-    radius: 12
-    color: seat.won > 0 ? Theme.tint(Theme.accent, 0.14) : Theme.surface
-    border.color: seat.toAct ? Theme.warning : seat.won > 0 ? Theme.accent : Theme.border
-    border.width: seat.toAct || seat.won > 0 ? 2 : 1
-    opacity: seat.out ? 0.35 : 1
+    implicitWidth: 78
+    implicitHeight: 72
+    opacity: seat.out ? 0.3 : 1
 
-    ColumnLayout {
-        id: body
-        anchors.left: parent.left
-        anchors.right: parent.right
-        anchors.top: parent.top
-        anchors.margins: 8
-        spacing: 3
+    // Whose turn it is glows.
+    Rectangle {
+        anchors.fill: plate
+        anchors.margins: -4
+        radius: plate.radius + 4
+        color: "transparent"
+        border.color: pod.seat.won > 0 ? "#FFD45E" : "#FFC861"
+        border.width: 3
+        visible: pod.seat.toAct === true || pod.seat.won > 0
+        SequentialAnimation on opacity {
+            running: Theme.animate && pod.visible && pod.seat.toAct === true
+            loops: Animation.Infinite
+            NumberAnimation { from: 1; to: 0.35; duration: 550 }
+            NumberAnimation { from: 0.35; to: 1; duration: 550 }
+        }
+    }
 
-        RowLayout {
-            Layout.fillWidth: true
-            spacing: 5
-            Rectangle {
-                implicitWidth: 10
-                implicitHeight: 10
-                radius: 5
-                color: tile.seat.color || Theme.accent
+    Rectangle {
+        id: avatar
+        anchors.horizontalCenter: parent.horizontalCenter
+        width: 42
+        height: 42
+        radius: 21
+        visible: !pod.facing
+        opacity: pod.folded ? 0.45 : 1
+        border.color: "#E6D3A8"
+        border.width: 2
+        gradient: Gradient {
+            GradientStop { position: 0; color: Qt.lighter(pod.seat.color || "#4DA8FF", 1.25) }
+            GradientStop { position: 1; color: Qt.darker(pod.seat.color || "#4DA8FF", 1.5) }
+        }
+        Label {
+            anchors.centerIn: parent
+            anchors.verticalCenterOffset: -3
+            text: (pod.seat.name || "?").charAt(0)
+            color: "white"
+            font.pixelSize: 18
+            font.bold: true
+        }
+    }
+
+    // Hole cards: two backs tucked behind the plate, or turned face up at the showdown.
+    Row {
+        id: hole
+        visible: pod.cards.length > 0
+        readonly property real w: pod.facing ? pod.cardWidth : pod.cardWidth * 0.72
+        spacing: pod.facing ? 2 : -w * 0.45
+        x: (pod.facing ? (pod.width - width) / 2 : pod.width / 2 + 8) + pod.dealFrom.x * (1 - pod.dealt)
+        y: (pod.facing ? plate.y - w * 1.4 + 3 : 8) + pod.dealFrom.y * (1 - pod.dealt)
+        opacity: pod.dealt <= 0 ? 0 : 1
+        rotation: (1 - pod.dealt) * 160
+        Repeater {
+            model: 2
+            PlayingCard {
+                required property int index
+                code: pod.cards[index] || "??"
+                cardWidth: hole.w
+                flips: true
+                rotation: pod.facing ? 0 : (index === 0 ? -8 : 8)
+                highlighted: pod.winCards.indexOf(code) >= 0
+                dimmed: pod.winCards.length > 0 && !highlighted
+            }
+        }
+    }
+
+    Rectangle {
+        id: plate
+        anchors.bottom: parent.bottom
+        width: parent.width
+        height: 34
+        radius: 9
+        color: "#EE0C1420"
+        border.color: pod.folded ? "#2B3340" : "#4A5670"
+        Column {
+            anchors.centerIn: parent
+            width: parent.width - 8
+            opacity: pod.folded ? 0.55 : 1
+            Label {
+                width: parent.width
+                horizontalAlignment: Text.AlignHCenter
+                text: pod.seat.name || ""
+                font.pixelSize: 11
+                font.bold: true
+                color: "#E8EDF5"
+                elide: Text.ElideRight
             }
             Label {
-                Layout.fillWidth: true
-                text: tile.seat.name || ""
-                font.pixelSize: 13
+                width: parent.width
+                horizontalAlignment: Text.AlignHCenter
+                text: pod.seat.allIn && !pod.seat.won ? "ALL-IN" : (pod.seat.stack !== undefined ? pod.seat.stack : "")
+                font.pixelSize: 12
                 font.bold: true
-                elide: Text.ElideRight
-                opacity: tile.folded ? 0.5 : 1
-            }
-            Rectangle {
-                visible: tile.seat.button === true
-                implicitWidth: 18
-                implicitHeight: 18
-                radius: 9
-                color: "#F5F5F5"
-                Label {
-                    anchors.centerIn: parent
-                    text: "D"
-                    color: "#111"
-                    font.pixelSize: 10
-                    font.bold: true
-                }
+                color: pod.seat.allIn && !pod.seat.won ? "#FF7D93" : "#FFD98A"
             }
         }
-
-        Label {
-            Layout.fillWidth: true
-            text: (tile.seat.position ? tile.seat.position + " · " : "") + (tile.seat.stack !== undefined ? tile.seat.stack : "")
-                  + (tile.seat.allIn ? " · ALL-IN" : "")
-            color: Theme.textMuted
-            font.pixelSize: 12
-            elide: Text.ElideRight
+        // Time left to act.
+        Rectangle {
+            visible: pod.seat.thinking === true
+            x: 6
+            anchors.bottom: parent.bottom
+            anchors.bottomMargin: 2
+            height: 2
+            radius: 1
+            width: (parent.width - 12) * (1 - (pod.seat.thinkProgress || 0))
+            color: "#FFC861"
         }
+    }
 
-        CardRow {
-            visible: (tile.seat.cards || []).length > 0
-            cards: tile.seat.cards || []
-            cardWidth: tile.cardWidth
-            dimmed: tile.folded
-        }
-
+    // What they just did, or what they won with.
+    Rectangle {
+        readonly property string say: pod.seat.won > 0 ? "+" + pod.seat.won
+                                      : pod.seat.handName ? "" : (pod.seat.flash || "").replace(/ \(.*\)/, "")
+        visible: say !== ""
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.bottom: plate.top
+        anchors.bottomMargin: -6
+        width: Math.min(sayLabel.implicitWidth + 12, pod.width + 14)
+        height: 17
+        radius: 8.5
+        color: pod.actionColor
         Label {
-            Layout.fillWidth: true
-            visible: text !== ""
-            text: tile.seat.won > 0 ? "Wins " + tile.seat.won : (tile.seat.flash || "")
-            color: tile.seat.won > 0 ? Theme.accent : tile.actionColor
-            font.pixelSize: 12
+            id: sayLabel
+            anchors.centerIn: parent
+            width: parent.width - 8
+            horizontalAlignment: Text.AlignHCenter
+            text: parent.say
+            color: "#10141C"
+            font.pixelSize: 10
             font.bold: true
             elide: Text.ElideRight
         }
+    }
+    Rectangle {
+        visible: !!pod.seat.handName || pod.seat.equity >= 0
+        // Centred, but a long name grows inward from the edge of the screen.
+        x: width <= pod.width ? (pod.width - width) / 2 : pod.bubbleLeft ? pod.width - width : 0
+        anchors.top: plate.bottom
+        anchors.topMargin: 2
+        width: Math.min(handLabel.implicitWidth + 10, pod.width + 26)
+        height: handLabel.implicitHeight + 3
+        radius: 6
+        color: "#D0061009"
         Label {
-            Layout.fillWidth: true
-            visible: !!tile.seat.handName
-            text: tile.seat.handName || ""
-            font.pixelSize: 11
-            color: Theme.text
-            wrapMode: Text.WordWrap
-        }
-        Label {
-            Layout.fillWidth: true
-            visible: tile.seat.bet > 0 && !tile.seat.won
-            text: "Bet " + tile.seat.bet
-            font.pixelSize: 11
-            color: Theme.warning
-        }
-        Label {
-            Layout.fillWidth: true
-            visible: tile.seat.equity >= 0
-            text: "Equity " + Math.round((tile.seat.equity || 0) * 100) + "%"
-            font.pixelSize: 11
-            color: Theme.blue
-        }
-        Rectangle {
-            Layout.fillWidth: true
-            visible: tile.seat.thinking === true
-            implicitHeight: 4
-            radius: 2
-            color: Theme.surfaceHigh
-            Rectangle {
-                width: parent.width * (1 - (tile.seat.thinkProgress || 0))
-                height: parent.height
-                radius: 2
-                color: Theme.warning
-            }
-        }
-        Label {
-            Layout.fillWidth: true
-            visible: !!tile.seat.chat
-            text: "“" + (tile.seat.chat || "") + "”"
-            font.pixelSize: 11
-            font.italic: true
-            color: Theme.textMuted
+            id: handLabel
+            anchors.centerIn: parent
+            width: Math.min(implicitWidth, pod.width + 18)
+            horizontalAlignment: Text.AlignHCenter
+            text: pod.seat.handName || Math.round((pod.seat.equity || 0) * 100) + "% to win"
+            color: "#FFFFFF"
+            font.pixelSize: 10
             wrapMode: Text.WordWrap
             maximumLineCount: 2
             elide: Text.ElideRight
         }
+    }
+    Column {
+        visible: !pod.folded && !pod.seat.handName && !(pod.seat.equity >= 0)
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.top: plate.bottom
+        anchors.topMargin: 1
+        width: pod.width + 8
+        Repeater {
+            model: [[pod.seat.position || "", pod.seat.profile || ""].filter(x => x !== "").join(" · "),
+                    pod.width > 80 && pod.seat.hud !== "no reads yet" ? pod.seat.hud || "" : ""]
+            Label {
+                required property string modelData
+                width: parent.width
+                visible: modelData !== ""
+                horizontalAlignment: Text.AlignHCenter
+                text: modelData
+                font.pixelSize: 9
+                color: "#C0D8CC"
+                elide: Text.ElideRight
+            }
+        }
+    }
+
+    // Table talk.
+    Rectangle {
+        visible: !!pod.seat.chat
+        x: pod.bubbleLeft ? pod.width - width : 0
+        y: -height + 4
+        z: 5
+        width: Math.min(chat.implicitWidth + 14, 130)
+        height: chat.implicitHeight + 8
+        radius: 9
+        color: "#F4F1EA"
         Label {
-            Layout.fillWidth: true
-            visible: !!tile.seat.profile || !!tile.seat.hud
-            text: [tile.seat.profile || "", tile.seat.hud || ""].filter(x => x !== "").join(" · ")
-            font.pixelSize: 10
-            color: Theme.textMuted
-            elide: Text.ElideRight
+            id: chat
+            anchors.centerIn: parent
+            width: Math.min(implicitWidth, 116)
+            text: pod.seat.chat || ""
+            color: "#20242C"
+            font.pixelSize: 11
+            wrapMode: Text.WordWrap
         }
     }
 }

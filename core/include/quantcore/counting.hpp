@@ -28,9 +28,16 @@ enum class CountingKind {
     PathsVia,    // grid paths through a point
     ThreeDice,   // ordered ways three dice make a total
     Together,    // two people side by side in a row: 2 (n − 1)!
+    // Added later, so the numbers above keep their meaning; countingKindTier says which tier each is in.
+    Couples,        // tier 2: handshakes when nobody greets their own partner: 2n(n − 1)
+    Rectangles,     // tier 2: rectangles in an a by b grid: C(a + 1, 2) C(b + 1, 2)
+    DifferentDigits, // tier 2: d-digit numbers with no repeated digit
+    HasDigit,       // tier 3: d-digit numbers that contain a given digit
+    Pairings,       // tier 3: 2n people split into n pairs: (2n − 1)(2n − 3)...
+    EveryoneGets,   // tier 3: n different presents to 3 children, each at least one: 3ⁿ − 3·2ⁿ + 3
 };
 
-constexpr int kCountingKindCount = 16;
+constexpr int kCountingKindCount = 22;
 
 const char* countingKindName(CountingKind kind);
 // 1, 2 or 3.

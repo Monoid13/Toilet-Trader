@@ -20,7 +20,7 @@ struct ProbabilityQuestion {
     std::string explanation;
     std::string topic;     // "Exact · Dice", "Estimate · Coins", ...
     bool estimate = false; // an estimate (wide tolerance) rather than an exact answer
-    int kind = 0;          // 0..19 exact, 20..39 estimates
+    int kind = 0;          // 0..19 exact, 20..39 estimates, 40..51 interview questions (exact)
 };
 
 enum class EstimateGrade { Exact, Close, Wrong };
