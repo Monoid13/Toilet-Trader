@@ -95,7 +95,7 @@ void PokerGame::setAmount(int amount)
 
 void PokerGame::tick()
 {
-    ctrl_->update(clock_.elapsed());
+    ctrl_->update(clock_.elapsed() + clockOffset_);
     refresh();
 }
 
@@ -170,6 +170,19 @@ void PokerGame::rebuy()
     tick();
 }
 
+void PokerGame::skipToEnd()
+{
+    const auto& t = ctrl_->table;
+    if (!t || !t->hasHand || ctrl_->paused() || !t->hand.p(ctrl_->heroSeat).folded)
+        return;
+    // Runs the table's clock ahead; the bots make the same decisions they would have made in real time.
+    for (int guard = 0; guard < 2000 && !ctrl_->st.handOver; ++guard) {
+        clockOffset_ += 1000;
+        ctrl_->update(clock_.elapsed() + clockOffset_);
+    }
+    refresh();
+}
+
 void PokerGame::togglePause()
 {
     ctrl_->togglePause();
@@ -213,6 +226,44 @@ QVariantMap PokerGame::buildState()
     s["street"] = str(hl::streetName(h.street));
     s["board"] = pokerqt::cards(board);
     s["pot"] = t.potTotal();
+    // Chips already in the middle; the bets still in front of the players are on the seats.
+    s["potCenter"] = h.finished ? t.potTotal() : h.pot;
+    // Main pot and side pots, once somebody is all-in for less. While betting goes on, a level only counts
+    // as a side pot when an all-in player is capped there, and chips nobody has matched yet are left out.
+    QVariantList pots;
+    if (h.finished) {
+        if (h.results.pots.size() > 1)
+            for (const auto& p : h.results.pots)
+                pots << p.amount;
+    } else {
+        const auto levels = t.buildPots();
+        int amount = 0;
+        for (std::size_t i = 0; i < levels.size(); ++i) {
+            if (levels[i].eligible.size() > 1)
+                amount += levels[i].amount;
+            bool capped = i + 1 == levels.size();
+            if (!capped)
+                for (int seat : levels[i].eligible) {
+                    const auto& next = levels[i + 1].eligible;
+                    if (std::find(next.begin(), next.end(), seat) == next.end() && h.p(seat).allIn)
+                        capped = true;
+                }
+            if (capped && amount > 0) {
+                pots << amount;
+                amount = 0;
+            }
+        }
+        if (pots.size() < 2)
+            pots.clear();
+    }
+    s["pots"] = pots;
+    // The five cards that won, lit up at the showdown.
+    std::vector<int> winning;
+    if (c.st.handOver && !h.results.uncontested)
+        for (const auto& sd : h.results.showdown)
+            if (auto it = h.results.winnings.find(sd.seat); it != h.results.winnings.end() && it->second > 0)
+                winning.insert(winning.end(), sd.bestCards.begin(), sd.bestCards.end());
+    s["winCards"] = pokerqt::cards(winning);
     s["blinds"] = QStringLiteral("%1/%2").arg(h.sb).arg(h.bb) + (h.ante ? QStringLiteral(" ante %1").arg(h.ante) : QString());
     s["bb"] = h.bb;
     s["mode"] = str(settings.mode);
@@ -253,7 +304,8 @@ QVariantMap PokerGame::buildState()
         m["cards"] = hp.inHand && !(hp.folded && !hero) ? (reveal ? QVariant(pokerqt::cards({hp.hole[0], hp.hole[1]}))
                                                                   : QVariant(QStringList{"??", "??"}))
                                                        : QVariant(QStringList());
-        m["handName"] = shown.count(seat) ? str(shown[seat]->handName) : QString();
+        // Not before the last card is out: it would give the runout away.
+        m["handName"] = c.st.handOver && shown.count(seat) ? str(shown[seat]->handName) : QString();
         auto win = h.results.winnings.find(seat);
         m["won"] = c.st.handOver && win != h.results.winnings.end() ? win->second : 0;
         auto eq = c.st.allInEquity.find(seat);
@@ -279,6 +331,7 @@ QVariantMap PokerGame::buildState()
     s["thinkingName"] = c.st.thinkingSeat >= 0 ? str(t.seats[c.st.thinkingSeat].name) : QString();
 
     const hl::HandPlayer& heroHp = h.p(c.heroSeat);
+    s["heroHand"] = heroHp.inHand ? str(hl::analyzeHand({heroHp.hole[0], heroHp.hole[1]}, board).name) : QString();
     s["heroFolded"] = heroHp.inHand && heroHp.folded && !h.finished;
 
     QStringList log;

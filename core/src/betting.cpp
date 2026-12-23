@@ -1,5 +1,7 @@
 #include "quantcore/betting.hpp"
 
+#include "superscript.hpp"
+
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
@@ -202,7 +204,7 @@ BetOffer randomEvent(Random& rng, int tier)
         const double none = std::pow(5.0 / 6.0, rolls);
         return event(SixInRolls, rolls, 0,
                      "Roll a die " + std::to_string(rolls) + " times. You win if at least one 6 comes up.", 1 - none,
-                     "No 6 at all has chance (5/6)^" + std::to_string(rolls) + " = " + percent(none) + ", so at least one 6 is 1 "
+                     withSuperscripts("No 6 at all has chance (5/6)^" + std::to_string(rolls)) + " = " + percent(none) + ", so at least one 6 is 1 "
                          + kMinus + " " + percent(none) + " = " + percent(1 - none) + ".",
                      3);
     }

@@ -19,6 +19,7 @@ LearnModule learnModuleProcess();
 LearnModule learnModuleBetting();
 LearnModule learnModuleMarkets();
 LearnModule learnModuleOptions();
+LearnModule learnModulePoker();
 LearnModule learnModulePuzzles();
 
 namespace learnkit {

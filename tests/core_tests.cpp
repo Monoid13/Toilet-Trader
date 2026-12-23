@@ -1481,9 +1481,9 @@ void testWorkout()
     qp::Random practiceRng(12345);
     for (const qp::DrillItem& d : qp::generateWorkout(practiceRng))
         mix(qp::drillKey(d) + d.answer);
-    if (hash != 0xbb5763264094e566ULL)
+    if (hash != 0xfe27f0e674a6de1aULL)
         std::cout << "workout fingerprint " << std::hex << hash << std::dec << "\n";
-    check(hash == 0xbb5763264094e566ULL, "workouts are the same on every platform");
+    check(hash == 0xfe27f0e674a6de1aULL, "workouts are the same on every platform");
 }
 
 // ---- Round 6: varied question templates ----
@@ -1927,6 +1927,168 @@ bool has(const std::string& text, const std::string& part)
     return text.find(part) != std::string::npos;
 }
 
+// The interview questions (kinds 40 to 51), each worked out again by listing cases, stepping through the process or
+// integrating, from nothing but the numbers in the text.
+double interviewAnswer(const qp::ProbabilityQuestion& q, qp::Random& sim)
+{
+    const auto n = intsIn(q.text);
+    const auto N = [&](std::size_t i) { return static_cast<int>(n.at(i)); };
+    switch (q.kind) {
+    case 40: {
+        int hit = 0;
+        for (int a = 1; a <= N(0); ++a)
+            for (int b = 1; b <= N(0); ++b)
+                for (int c = 1; c <= N(0); ++c)
+                    hit += std::max({a, b, c}) == N(1) ? 1 : 0;
+        return 100.0 * hit / (N(0) * N(0) * N(0));
+    }
+    case 41: {
+        const std::function<long long(int, int)> rising = [&](int last, int left) -> long long {
+            long long ways = left == 0 ? 1 : 0;
+            for (int f = last + 1; left > 0 && f <= N(0); ++f)
+                ways += rising(f, left - 1);
+            return ways;
+        };
+        return 100.0 * static_cast<double>(rising(0, N(1))) / std::pow(N(0), N(1));
+    }
+    case 42: {
+        double p = 0;
+        for (int i = 0; i < 60000; ++i) {
+            const double x = (i + 0.5) / 1000;
+            p += (std::min(60.0, x + N(1)) - std::max(0.0, x - N(1))) / 60 / 60000;
+        }
+        return 100 * p;
+    }
+    case 43: {
+        double e = 0;
+        const bool marks = has(q.text, "marked");
+        const double length = N(marks ? 1 : 0);
+        for (int i = 0; i < 100000; ++i) {
+            const double x = (i + 0.5) / 100000;
+            e += marks ? std::pow(1 - x, N(0)) : has(q.text, "longer") ? std::max(x, 1 - x) : std::min(x, 1 - x);
+        }
+        return length * e / 100000;
+    }
+    case 44: {
+        int red = 0, both = 0;
+        for (int card = 0; card < N(0) + N(1); ++card)
+            for (int side = 0; side < 2; ++side) {
+                const bool twoRed = card < N(0);
+                if (!twoRed && side == 1)
+                    continue; // showing blue
+                ++red;
+                both += twoRed ? 1 : 0;
+            }
+        return 100.0 * both / red;
+    }
+    case 45: {
+        const int sides = N(0), held = N(2);
+        double change = 0;
+        for (int f = 1; f <= sides; ++f)
+            change += f == 1 ? -held : f;
+        return change / sides;
+    }
+    case 46: {
+        // First-step equations round the ring, iterated until they settle.
+        std::vector<double> e(static_cast<std::size_t>(N(0)), 0.0);
+        for (int sweep = 0; sweep < 4000; ++sweep)
+            for (std::size_t i = 1; i < e.size(); ++i)
+                e[i] = 1 + (e[i - 1] + e[(i + 1) % e.size()]) / 2;
+        return e[static_cast<std::size_t>(N(1))];
+    }
+    case 47: {
+        double weight = 0, total = 0, p = 1.0 / N(0);
+        for (int k = 1; k < 200; ++k) {
+            weight += p;
+            total += k * p;
+            p *= (N(0) / 2.0 - 1) / N(0);
+        }
+        return total / weight;
+    }
+    case 48: {
+        const int seats = N(0);
+        const int after = has(q.text, "last passenger but one") ? 1 : has(q.text, "last passenger") ? 0 : N(1);
+        const int who = seats - 1 - after;
+        int own = 0;
+        const int trials = 40000;
+        std::vector<int> freeSeats;
+        for (int t = 0; t < trials; ++t) {
+            // Seats still free, in any order; passenger i's own seat is i.
+            freeSeats.resize(static_cast<std::size_t>(seats));
+            for (int i = 0; i < seats; ++i)
+                freeSeats[static_cast<std::size_t>(i)] = i;
+            for (int i = 0; i <= who; ++i) {
+                auto at = std::find(freeSeats.begin(), freeSeats.end(), i);
+                if (i == who)
+                    own += at != freeSeats.end() ? 1 : 0;
+                if (i == 0 || at == freeSeats.end())
+                    at = freeSeats.begin() + sim.uniformInt(0, static_cast<int>(freeSeats.size()) - 1);
+                *at = freeSeats.back();
+                freeSeats.pop_back();
+            }
+        }
+        return 100.0 * own / trials;
+    }
+    case 49: {
+        int wanted = 0;
+        for (int card = 0; card < 52; ++card) {
+            const int rank = card % 13, suit = card / 13; // ranks: 0 ace .. 10 J, 11 Q, 12 K; suits 0, 1 red
+            wanted += has(q.text, "black ace") ? rank == 0 && suit > 1 : has(q.text, "picture") ? rank >= 10
+                      : has(q.text, "red card") ? suit < 2 : has(q.text, "red king") ? rank == 12 && suit < 2 : suit == 3;
+        }
+        // Sum over i of the chance that the first i cards are all unwanted.
+        double e = 0, none = 1;
+        for (int i = 0; none > 0; ++i) {
+            e += none;
+            none *= static_cast<double>(52 - wanted - i) / (52 - i);
+        }
+        return e;
+    }
+    case 50: {
+        const int all = N(0), part = has(q.text, "first roll and") ? 1 : N(1);
+        double sx = 0, sy = 0, sxx = 0, syy = 0, sxy = 0;
+        const int trials = 40000;
+        for (int t = 0; t < trials; ++t) {
+            double x = 0, y = 0;
+            for (int i = 0; i < all; ++i) {
+                const int f = sim.uniformInt(1, 6);
+                x += i < part ? f : 0;
+                y += f;
+            }
+            sx += x; sy += y; sxx += x * x; syy += y * y; sxy += x * y;
+        }
+        return (sxy / trials - sx * sy / trials / trials)
+               / std::sqrt((sxx / trials - sx * sx / trials / trials) * (syy / trials - sy * sy / trials / trials));
+    }
+    default: {
+        const std::function<double(int, int)> win = [&](int mine, int theirs) -> double {
+            return mine == 0 ? 1 : theirs == 0 ? 0 : (win(mine - 1, theirs) + win(mine, theirs - 1)) / 2;
+        };
+        return 100 * win(N(0), N(1));
+    }
+    }
+}
+
+void testInterviewQuestions()
+{
+    qp::Random rng(909), sim(31);
+    for (int kind = 40; kind < 52; ++kind) {
+        const bool sampled = kind == 48 || kind == 50;
+        bool ok = true;
+        std::set<std::string> texts;
+        for (int i = 0; ok && i < (sampled ? 8 : 60); ++i) {
+            const auto q = qp::generateProbabilityQuestion(rng, kind);
+            const double truth = interviewAnswer(q, sim);
+            texts.insert(q.text);
+            ok = std::abs(truth - q.answer) < (kind == 48 ? 1.2 : kind == 50 ? 0.02 : 0.005);
+            if (!ok)
+                std::cerr << q.text << " = " << q.answer << ", reworked " << truth << "\n";
+        }
+        check(ok, "interview question reworked from its text: kind " + std::to_string(kind));
+        check(texts.size() >= (sampled ? 4u : 5u), "interview question varies: kind " + std::to_string(kind));
+    }
+}
+
 void testProbabilityKinds()
 {
     // Lenient estimates: a few concrete cases.
@@ -1978,12 +2140,12 @@ void testProbabilityKinds()
     }
 
     qp::Random rng(4040);
-    check(qp::probabilityKindCount() == 40, "40 probability kinds");
+    check(qp::probabilityKindCount() == 52, "52 probability kinds");
     for (int kind = 0; kind < qp::probabilityKindCount(); ++kind) {
         bool ok = true;
         for (int i = 0; i < 200; ++i) {
             const auto q = qp::generateProbabilityQuestion(rng, kind);
-            ok = ok && q.kind == kind && q.estimate == (kind >= 20) && std::isfinite(q.answer) && !q.text.empty()
+            ok = ok && q.kind == kind && q.estimate == (kind >= 20 && kind < 40) && !has(q.explanation, "^") && std::isfinite(q.answer) && !q.text.empty()
                  && !q.explanation.empty() && !q.topic.empty() && (!q.percent || (q.answer >= 0 && q.answer <= 100))
                  && q.tight > 0 && q.loose >= q.tight
                  && qp::gradeEstimate(q, q.answer) == qp::EstimateGrade::Exact
@@ -2122,6 +2284,8 @@ void testProbabilityKinds()
         check(ran && ok, "simulation agrees with the answer: kind " + std::to_string(kind));
     }
 
+    testInterviewQuestions();
+
     std::set<int> all;
     bool distinct = true, halves = true;
     for (int i = 0; i < 500; ++i) {
@@ -2137,7 +2301,7 @@ void testProbabilityKinds()
     }
     check(distinct, "no probability kind twice in a set");
     check(halves, "six exact and six estimates");
-    check(static_cast<int>(all.size()) == 40, "every probability kind comes up");
+    check(static_cast<int>(all.size()) == 52, "every probability kind comes up");
 }
 
 // The numbers in a text, in order: "−" (U+2212) before a digit makes it negative; "100-strike" reads 100.
@@ -3251,6 +3415,65 @@ long long bruteCounting(const qp::CountingQuestion& q)
                     return true;
             return false;
         });
+    case qp::CountingKind::Couples: {
+        // Persons 2i and 2i + 1 are partners.
+        long long count = 0;
+        for (int a = 0; a < 2 * P(0); ++a)
+            for (int b = a + 1; b < 2 * P(0); ++b)
+                count += a / 2 != b / 2 ? 1 : 0;
+        return count;
+    }
+    case qp::CountingKind::Rectangles: {
+        long long count = 0;
+        for (int width = 1; width <= P(0); ++width)
+            for (int height = 1; height <= P(1); ++height)
+                for (int x = 0; x + width <= P(0); ++x)
+                    for (int y = 0; y + height <= P(1); ++y)
+                        ++count;
+        return count;
+    }
+    case qp::CountingKind::DifferentDigits:
+    case qp::CountingKind::HasDigit: {
+        long long lo = 1;
+        for (int i = 1; i < P(0); ++i)
+            lo *= 10;
+        long long count = 0;
+        for (long long n = lo; n < 10 * lo; ++n) {
+            const std::string digits = std::to_string(n);
+            count += q.kind == qp::CountingKind::HasDigit
+                         ? digits.find(static_cast<char>('0' + P(1))) != std::string::npos
+                         : std::set<char>(digits.begin(), digits.end()).size() == digits.size();
+        }
+        return count;
+    }
+    case qp::CountingKind::Pairings: {
+        // Match the lowest person left with each of the others in turn.
+        const std::function<long long(int)> split = [&](int left) -> long long {
+            if (left == 0)
+                return 1;
+            int first = 0;
+            while (!((left >> first) & 1))
+                ++first;
+            long long count = 0;
+            for (int other = first + 1; other < P(0); ++other)
+                if ((left >> other) & 1)
+                    count += split(left & ~(1 << first) & ~(1 << other));
+            return count;
+        };
+        return split((1 << P(0)) - 1);
+    }
+    case qp::CountingKind::EveryoneGets: {
+        long long all = 1, count = 0;
+        for (int i = 0; i < P(0); ++i)
+            all *= 3;
+        for (long long code = 0; code < all; ++code) {
+            int seen = 0;
+            for (long long c = code, i = 0; i < P(0); ++i, c /= 3)
+                seen |= 1 << (c % 3);
+            count += seen == 7 ? 1 : 0;
+        }
+        return count;
+    }
     }
     return -1;
 }
@@ -3267,7 +3490,7 @@ void testCounting()
             const qp::CountingQuestion q = qp::generateCountingQuestion(rng, kind);
             allRight = allRight && bruteCounting(q) == q.answer;
             tiersRight = tiersRight && q.tier == qp::countingKindTier(kind) && q.kind == kind;
-            positive = positive && q.answer > 0 && q.answer <= 100000000 && !q.explanation.empty();
+            positive = positive && q.answer > 0 && q.answer <= 100000000 && !q.explanation.empty() && !has(q.explanation, "^");
             for (long long p : q.params)
                 allShown = allShown && q.text.find(countText(p)) != std::string::npos;
             if (!allRight) {

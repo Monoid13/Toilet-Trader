@@ -11,7 +11,8 @@ const std::vector<LearnModule>& learnCurriculum()
     static const std::vector<LearnModule> course = {
         learnModuleStart(),   learnModuleMental(),  learnModuleCounting(), learnModuleProb(),
         learnModuleEv(),      learnModuleStats(),   learnModuleProcess(),  learnModuleBetting(),
-        learnModuleMarkets(), learnModuleOptions(), learnModulePuzzles(),
+        learnModuleMarkets(), learnModuleOptions(), learnModulePoker(),
+        learnModulePuzzles(),
     };
     return course;
 }

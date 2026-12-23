@@ -69,10 +69,11 @@ the games, grouped into sections. Touch and hold a game for its description and 
 
 ### Probability & risk
 
-- **Probability & EV:** 12 questions in 8 minutes on probability and expected value.
+- **Probability & EV:** 12 questions in 8 minutes on probability and expected value, from 52 kinds: standard results,
+  estimates and interview puzzles.
 - **Fair Price:** pick the fair price of 20 bets in 10 minutes.
 - **Stats Sprint:** 20 statistics questions in 10 minutes.
-- **Counting Sprint:** 15 counting problems in 8 minutes.
+- **Counting Sprint:** 15 counting problems in 8 minutes, from 22 kinds.
 - **Likelihood List:** put five events in order from most to least likely.
 - **Intervals:** give a lower and upper bound for 18 quantities.
 - **Balloon Risk:** pump balloons for points and bank them before they pop.
@@ -101,8 +102,9 @@ the games, grouped into sections. Touch and hold a game for its description and 
 - **Order Book:** 20 questions on reading a depth ladder and a trade tape.
 - **ETF Arbitrage:** a two-minute live simulation of an ETF and its three stocks.
 - **Options Basics:** 20 options questions in 10 minutes.
-- **Hold'em Lab:** no-limit Texas Hold'em against bots, with a coach that grades each decision. Eight drills
-  cover preflop choices, equity, pot odds, outs, showdowns and flop, turn and river decisions.
+- **Hold'em Lab:** no-limit Texas Hold'em at a felt table with 2 to 9 seats, cash or tournament. Bots bluff, tilt and
+  adapt, and a coach grades each decision. Eight drills cover preflop choices, equity, pot odds, outs, showdowns
+  and flop, turn and river decisions.
 
 <table align="center">
   <tr>
@@ -114,7 +116,7 @@ the games, grouped into sections. Touch and hold a game for its description and 
   <tr>
     <td align="center"><img src="docs/images/games/etf.png" width="180" alt="ETF Arbitrage live quotes for an ETF and its stocks"><br><b>ETF Arbitrage</b></td>
     <td align="center"><img src="docs/images/games/options.png" width="180" alt="Options Basics question with multiple-choice answers"><br><b>Options Basics</b></td>
-    <td align="center"><img src="docs/images/games/poker.png" width="180" alt="Hold'em Lab menu: play, drills, lessons and opening ranges"><br><b>Hold'em Lab</b></td>
+    <td align="center"><img src="docs/images/games/poker.png" width="180" alt="Hold'em Lab table with five opponents, bets on the felt and fold, call and raise buttons"><br><b>Hold'em Lab</b></td>
   </tr>
 </table>
 
@@ -237,7 +239,7 @@ All other timed sets use one clock.
 
 ## Learn
 
-The **Learn** tab holds 11 modules, 48 short lessons and 184 worked examples. Topics include mental maths,
+The **Learn** tab holds 12 modules, 57 short lessons and 216 worked examples. Topics include mental maths, poker,
 probability, correcting a mean, ordering from clues and tracing conditional loops. Each lesson covers key ideas
 and common traps. Answers stay folded until you open them. **Practise this** buttons open the games that drill the topic.
 Mark a lesson as read to track your progress. There are no quizzes: the games are the practice.

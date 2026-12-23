@@ -43,8 +43,9 @@ set(QUANTPREP_QML_FILES
     qml/PokerHomePage.qml
     qml/PokerTablePage.qml
     qml/PokerSeat.qml
+    qml/PokerFelt.qml
+    qml/PokerChips.qml
     qml/PokerActionButton.qml
-    qml/PokerDrillsPage.qml
     qml/PokerDrillPage.qml
     qml/PokerLearnPage.qml
     qml/PokerChapterPage.qml
