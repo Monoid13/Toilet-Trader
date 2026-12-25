@@ -3,7 +3,7 @@
 **Quant trader interview practice for your toilet breaks.**
 
 Toilet Trader is a short-session practice app for quant trading interviews and online assessments. It has
-56 games, from mental maths and probability to market making and pattern puzzles, plus a Learning Zone with
+57 games, from mental maths and probability to market making and pattern puzzles, plus a Learning Zone with
 notes on the topics they test. It runs on Android and Windows.
 
 <p align="center">
@@ -73,6 +73,8 @@ the games, grouped into sections. Touch and hold a game for its description and 
   estimates and interview puzzles.
 - **Fair Price:** pick the fair price of 20 bets in 10 minutes.
 - **Stats Sprint:** 20 statistics questions in 10 minutes.
+- **Quant Maths:** 10 typed interview problems in statistics, linear algebra and calculus, from 25 kinds, with the
+  working after each one.
 - **Counting Sprint:** 15 counting problems in 8 minutes, from 22 kinds.
 - **Likelihood List:** put five events in order from most to least likely.
 - **Intervals:** give a lower and upper bound for 18 quantities.
@@ -91,6 +93,9 @@ the games, grouped into sections. Touch and hold a game for its description and 
     <td align="center"><img src="docs/images/games/intervals.png" width="180" alt="Intervals question with a lower and upper bound"><br><b>Intervals</b></td>
     <td align="center"><img src="docs/images/games/balloons.png" width="180" alt="Balloon Risk with balloons being pumped"><br><b>Balloon Risk</b></td>
     <td align="center"><img src="docs/images/games/betting.png" width="180" alt="Edge &amp; Sizing gamble with a stake choice"><br><b>Edge &amp; Sizing</b></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/images/games/quantmaths.png" width="180" alt="Quant Maths portfolio volatility question with an answer box"><br><b>Quant Maths</b></td>
   </tr>
 </table>
 
@@ -151,34 +156,32 @@ have yet to be measured.
 
 ### Mock assessments
 
-These 15 unofficial sets use original questions. The firm links describe roles or hiring processes.
-Where a format comes from a candidate account or prep guide, the table links that separately.
-Invitations can vary by region, role and year. Counts, wording and scoring are practice choices unless
-a source specifies them. Difficulty and pass marks have no employer calibration.
+These 15 unofficial sets use original questions. Firms rarely publish their formats, so the shapes below follow what
+candidates and prep guides report. Those reports disagree and change every year: go by your own invitation. Each
+set's page in the app says which parts are reported and which are our choice. Scores do not predict a hiring result.
 
-| Firm | Practice focus | Questions and time | Basis for this format |
-| --- | --- | --- | --- |
-| [IMC](https://www.imc.com/eu/careers/recruitment-process) | Logic and mental maths | 8 + 7 in 15 min | Our mix at a [reported aptitude screen pace](https://www.calibrd.com/interview-prep/imc-trading-interview) |
-| [SIG](https://careers.sig.com/jobs/11194?lang=en-us) | Probability, inference and path counting | 10 + 7 in 60 min | [Reported problem-solving screen](https://www.tradermaths.com/trading-firms-prep/sig) |
-| [DRW](https://www.drw.com/work-at-drw/graduates) | Logic and probability | 3 + 3 in 45 min | Firm specifies topics, [prep guide estimates length](https://joinprepper.com/tests/drw-trader-assessment) |
-| [Optiver](https://www.optiver.com/join-us/careers-in-focus/getting-hired/optiver-europe-recruitment-faq) | Find the next term | 26 in 25 min | [Reported sequence stage](https://www.tradermaths.com/trading-firms-prep/optiver) only |
-| [Jane Street](https://www.janestreet.com/trading-interviews/) | Explain probability and logic problems | 4 + 4, untimed | Trading interview topics |
-| [Citadel Securities](https://www.citadelsecurities.com/careers/career-perspectives/quantitative-trading-interview-process/) | Probability and statistics | 5 + 5 in 45 min | First interview duration, our question count |
-| [Hudson River Trading](https://www.hudsonrivertrading.com/student-opportunities/) | Algorithms and code tracing | 5 + 5, untimed | Written reasoning for a coding screen |
-| [Jump Trading](https://www.jumptrading.com/ai-ml) | Inference and algorithms | 4 + 4, untimed | Research role skills |
-| [Two Sigma](https://www.twosigma.com/interviewing-for-quantitative-research-modeling/) | Data analysis and algorithms | 5 + 5, untimed | Quantitative research interview topics |
-| [Akuna Capital](https://akunacapital.com/careers/job/7773141/junior-trader/) | Sequences and probability | 30 + 30 in 28 min | [Reported September 2026 format](https://www.calibrd.com/interview-prep/akuna-capital-interview) |
-| [Flow Traders](https://www.flowtraders.com/careers/graduates) | Mental arithmetic | 75 in 10 min | [Published maths test length](https://www.flowtraders.com/careers/job-description/8094581) |
-| [Maven Securities](https://www.mavensecurities.com/emerging-talent/) | Arithmetic then probability | 50 in 5 min, then 20 in 10 min | Two stages from [US internship reports](https://www.tradinginterview.com/maven-securities-online-assessment/) |
-| [XTX Markets](https://www.xtxmarkets.com/careers/) | Data analysis and inference | 5 + 5, untimed | Statistical modelling role skills |
-| [Five Rings](https://fiverings.com/positions/) | Estimation and arithmetic | 5 + 5 in 5 min | Our pace based on [candidate accounts](https://www.glassdoor.com/Interview/Five-Rings-Interview-Questions-E375785.htm) |
-| [D. E. Shaw](https://www.deshaw.com/careers/interviewing-guide) | Logic and statistical inference | 4 + 4, untimed | Trading interview topics |
+| Firm | Sections | Basis for this format |
+| --- | --- | --- |
+| [Optiver](https://www.optiver.com/join-us/careers-in-focus/getting-hired/optiver-europe-recruitment-faq) | Beat the Odds: 15, 90 s each. Number Logic: 26 in 25 min. 80 in 8. All −1 if wrong | [Reported modules](https://www.tradermaths.com/trading-firms-prep/optiver). The ranking, intervals, order book and memory games are separate drills in the app |
+| [SIG](https://careers.sig.com/jobs/11194?lang=en-us) | 17 typed in 60 min | [Reported maths test](https://www.tradermaths.com/trading-firms-prep/sig) |
+| [IMC](https://www.imc.com/eu/careers/recruitment-process) | 15 in 30 min | [About 15 questions reported](https://www.quantt.co.uk/resources/imc-trading-interview); times vary, so the clock is ours |
+| [Akuna Capital](https://akunacapital.com/careers/job/7773141/junior-trader/) | 30 sequences, then 30 bets, on one 28 min clock | [Reported trading test](https://www.tradinginterview.com/akuna-capital-online-assessment/) |
+| [Flow Traders](https://www.flowtraders.com/careers/graduates) | Arithmetic: 75 in 10 min. Sequences: 26 in 25 min. Both −1 if wrong | Maths length [published by the firm](https://www.flowtraders.com/careers/job-description/8094581), [sequences and scoring reported](https://www.tradinginterview.com/flow-traders-online-assessment/) |
+| [Maven Securities](https://www.mavensecurities.com/emerging-talent/) | Probability: 20 in 10 min. Mental maths: 50 in 5 min. Sequences: 30 in 6 min. All typed | [Reported numerical test](https://www.tradinginterview.com/maven-securities-online-assessment/) |
+| [Five Rings](https://fiverings.com/positions/) | 17 typed, 60 s each | [Reported online test](https://www.tradinginterview.com/five-rings-interview-process/) |
+| [DRW](https://www.drw.com/work-at-drw/graduates) | 6 typed in 45 min | [One candidate's account](https://www.quantt.co.uk/resources/drw-interview) |
+| [Citadel Securities](https://www.citadelsecurities.com/careers/career-perspectives/quantitative-trading-interview-process/) | 15 typed in 30 min | [Reported probability and statistics test](https://quantvault.org/citadel-online-assessment.html) |
+| [XTX Markets](https://www.xtxmarkets.com/careers/) | 20 in 60 min | [Prep guide](https://quantvault.org/xtx-markets-interview-process.html) |
+| [Two Sigma](https://www.twosigma.com/interviewing-for-quantitative-research-modeling/) | Statistics: 8 in 40 min. Probability: 5 in 20 min | Reported topics, our counts and clock. No coding or data set |
+| [Jane Street](https://www.janestreet.com/trading-interviews/) | Interview: 5 in 45 min | [Reported trader calls](https://quantvault.org/jane-street-interview-guide.html) |
+| [Hudson River Trading](https://www.hudsonrivertrading.com/student-opportunities/) | Interview: 5 on probability in 25 min, 5 on algorithms in 20 min | Reported call topics, our counts and clock. The first test is coding, which the app cannot run |
+| [Jump Trading](https://www.jumptrading.com/ai-ml) | Interview: 7 in 45 min | Our own mix: reports disagree |
+| [D. E. Shaw](https://www.deshaw.com/careers/interviewing-guide) | Interview: 6 in 45 min | [Reported call length](https://quantvault.org/de-shaw-prop-trading-interview.html) and topics, our count |
 
-For discussion sets, work out an answer aloud or on paper before revealing the four options. The app
-checks the answer you select. It cannot grade your reasoning or run code. Each correct answer earns one
-point. Review shows the raw score, including a section breakdown for two-part sets. History scales
-the result to ten points so earlier scores keep their meaning. Maven starts a fresh clock after arithmetic.
-All other timed sets use one clock.
+Tests hide every answer until the end and don't let you go back. Interviews show the working after each question and
+stop the clock while you read it. Answers can be typed as decimals or fractions. You can practise one section on its
+own; only full sets go in your history, on a ten-point scale. A close estimate scores half. Wrong answers go to
+Review Mistakes, and the results show your pace and accuracy in each section.
 
 <table align="center">
   <tr>
@@ -203,7 +206,7 @@ All other timed sets use one clock.
     <td align="center"><img src="docs/images/games/xtx.png" width="180" alt="XTX Markets question screen"><br><b>XTX Markets</b></td>
     <td align="center"><img src="docs/images/games/fiverings.png" width="180" alt="Five Rings question screen"><br><b>Five Rings</b></td>
     <td align="center"><img src="docs/images/games/deshaw.png" width="180" alt="D. E. Shaw question screen"><br><b>D. E. Shaw</b></td>
-    <td align="center"><img src="docs/images/games/result.png" width="180" alt="Round review showing scores and worked answers"><br><b>Round review</b></td>
+    <td align="center"><img src="docs/images/games/result.png" width="180" alt="Mock results showing the score, sections and answers"><br><b>Mock results</b></td>
   </tr>
 </table>
 

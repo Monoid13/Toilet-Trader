@@ -75,8 +75,11 @@ public:
     Q_INVOKABLE QVariantList wholeNumbersPaper();
     Q_INVOKABLE int wholeNumbersSeconds() const;
 
-    // ---- Reasoning games and mixed assessments ----
-    Q_INVOKABLE QVariantMap challengePlan(const QString& mode) const;
+    // ---- Mock assessments ----
+    // { count, seconds, sections: [names], interview }; MockExam plays them.
+    Q_INVOKABLE QVariantMap mockPlan(const QString& key) const;
+
+    // ---- Reasoning games: ten questions in three minutes ----
     // [{ kind, level, prompt, choices: [text], correct, working }]
     Q_INVOKABLE QVariantList challengePaper(const QString& mode);
 

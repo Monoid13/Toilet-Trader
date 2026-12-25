@@ -60,6 +60,8 @@ Page {
             game.pressKey(String(event.key - Qt.Key_0))
         else if (t === "." || t === ",")
             game.pressKey(".")
+        else if (t === "/")
+            game.pressKey("/")
         else if (t === "-" || t === "\u2212")
             game.pressKey("-")
         else if (event.key === Qt.Key_Delete
@@ -241,10 +243,10 @@ Page {
                             spacing: 3
                             Label {
                                 id: answerText
-                                text: game.input === "" ? (game.percent ? "Answer in %" : (Theme.usesOnScreenKeypad ? "Answer" : "Type your answer"))
-                                                        : game.input + (game.percent ? " %" : "")
+                                text: game.input === "" ? (game.percent ? "Answer in % or as a fraction" : (Theme.usesOnScreenKeypad ? "Answer" : "Type your answer"))
+                                                        : game.input + (game.percent && game.input.indexOf("/") < 0 ? " %" : "")
                                 color: game.input === "" ? Theme.textMuted : Theme.text
-                                font.pixelSize: Math.min(28, feedback.height * 0.5)
+                                font.pixelSize: game.input === "" ? Math.min(20, feedback.height * 0.4) : Math.min(28, feedback.height * 0.5)
                                 font.bold: game.input !== ""
                             }
                             TypingCaret {
@@ -273,6 +275,7 @@ Page {
 
                 AnswerKeypad {
                     visible: Theme.usesOnScreenKeypad
+                    fractions: page.kind === "probability"
                     Layout.fillWidth: true
                     Layout.fillHeight: play.wide
                     Layout.maximumWidth: play.wide ? play.width * 0.45 : 480

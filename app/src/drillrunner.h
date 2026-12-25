@@ -82,7 +82,7 @@ public:
 
     // Answers a multiple-choice question with choice 0-4.
     Q_INVOKABLE void choose(int choice);
-    // Edits the typed answer: digits, ".", "-" (toggles the sign), "back" and "clear".
+    // Edits the typed answer: digits, ".", "/" (not for whole numbers), "-" (toggles the sign), "back" and "clear".
     Q_INVOKABLE void pressKey(const QString& key);
     // Submits the typed answer (ignored while it is empty).
     Q_INVOKABLE void submit();
@@ -109,6 +109,10 @@ protected:
 
     // Starts a run of these questions.
     void load(std::vector<RunnerItem> items);
+    // False refuses an answer or a skip (a mock's clock has just run out, say).
+    virtual bool mayAnswer() { return true; }
+    // Counts every question before `index` that is still open as skipped, without a verdict on each.
+    void skipTo(int index);
     virtual void onGraded(std::size_t /*i*/, qp::DrillGrade /*grade*/, const QString& /*given*/) {}
     virtual void onGameOver() {}
 

@@ -36,6 +36,8 @@ add_library(quantcore STATIC
     include/quantcore/switching.hpp
     include/quantcore/wholenumbers.hpp
     include/quantcore/fairprice.hpp
+    include/quantcore/quantmaths.hpp
+    include/quantcore/mock.hpp
     include/quantcore/learn.hpp
     src/rational.cpp
     src/arithmetic.cpp
@@ -74,6 +76,8 @@ add_library(quantcore STATIC
     src/switching.cpp
     src/wholenumbers.cpp
     src/fairprice.cpp
+    src/quantmaths.cpp
+    src/mock.cpp
     src/learn.cpp
     src/learn/modules.hpp
     src/learn/start.cpp

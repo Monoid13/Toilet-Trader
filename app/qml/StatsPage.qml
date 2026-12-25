@@ -208,6 +208,11 @@ Page {
             entries: GameCatalog.scoreEntries("REASONING")
         }
         ScoreSection {
+            title: "Quant Maths"
+            entries: [{ key: "quantmaths", name: "", color: Theme.blue }]
+            format: v => v.toFixed(1)
+        }
+        ScoreSection {
             title: "Mock assessments (out of 10)"
             format: v => v.toFixed(1)
             entries: GameCatalog.scoreEntries("MOCK ASSESSMENTS")

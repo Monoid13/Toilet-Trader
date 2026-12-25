@@ -67,7 +67,7 @@ Page {
     // The stat line shown in a game's sheet. Callers read the stores' revisions so the text follows new scores.
     function statFor(key) {
         const game = findGame(key)
-        if (game && game.page === "ChallengePage")
+        if (game && (game.page === "ChallengePage" || game.page === "MockPage"))
             return StatsStore.hasScores(key) ? "Best: " + scoreText(StatsStore.best(key)) + " / 10" : ""
         switch (key) {
         case "daily": {
