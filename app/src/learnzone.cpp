@@ -88,11 +88,11 @@ QVariantMap LearnZone::lesson(const QString& id) const
                                     {QStringLiteral("problem"), qs(e.problem)},
                                     {QStringLiteral("solution"), qs(e.solution)},
                                     {QStringLiteral("answer"), qs(e.answer)}});
-    QStringList traps, practise;
+    QStringList traps, practice;
     for (const auto& trap : lesson->traps)
         traps.append(qs(trap));
-    for (const auto& game : lesson->practise)
-        practise.append(qs(game));
+    for (const auto& game : lesson->practice)
+        practice.append(qs(game));
 
     int number = 0;
     for (std::size_t i = 0; i < module->lessons.size(); ++i)
@@ -126,7 +126,7 @@ QVariantMap LearnZone::lesson(const QString& id) const
             {QStringLiteral("body"), body},
             {QStringLiteral("examples"), examples},
             {QStringLiteral("traps"), traps},
-            {QStringLiteral("practise"), practise}};
+            {QStringLiteral("practice"), practice}};
 }
 
 QStringList LearnZone::lessonIds() const

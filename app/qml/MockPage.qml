@@ -31,6 +31,11 @@ Page {
     }
 
     function handleBack() {
+        // The last answer's working is still up: go on to the results.
+        if (!exam.running && play.revealing) {
+            play.revealing = false
+            return true
+        }
         if (!exam.running)
             return false
         play.revealing = false
@@ -46,12 +51,21 @@ Page {
         return seconds < 60 ? Math.round(seconds) + " s" : (seconds % 60 ? (seconds / 60).toFixed(1) : seconds / 60) + " min"
     }
 
-    // "26 questions in 25 min  ·  −1 if wrong"
-    function rules(s) {
+    // "26 questions in 25 min  ·  −1 if wrong". A section practiced alone can have less time than in the full set.
+    function rules(s, alone) {
         return s.count + (s.count === 1 ? " question" : " questions")
                + (s.perQuestion ? ", " + (s.seconds / s.count) + " s each"
+                  : alone && s.soloSeconds > 0 ? " in " + minutes(s.soloSeconds)
                   : s.sharesClock ? " on the same clock" : s.seconds > 0 ? " in " + minutes(s.seconds) : "")
                + (s.negative ? "  ·  −1 if wrong" : "")
+    }
+
+    // How to type the answers of what is about to be played.
+    function precision() {
+        const played = exam.sections.filter((s, i) => part < 0 || part === i)
+        return [played.some(s => s.rounded) ? "Give two decimals, or three if the answer is below 0.1. Fractions work too. "
+                                              + "Percentages to one decimal." : "",
+                played.some(s => s.exact) ? "Plain sums need the exact answer." : ""].filter(t => t !== "").join(" ")
     }
 
     function gradeColor(grade) {
@@ -103,7 +117,7 @@ Page {
 
         // ---- Set-up ----
         ActionScaffold {
-            primaryText: page.part < 0 ? "Start" : "Practise section"
+            primaryText: page.part < 0 ? "Start" : "Practice section"
             onPrimaryClicked: page.begin(page.part)
 
             GameHeader {
@@ -134,7 +148,7 @@ Page {
                         }
                         Label {
                             Layout.fillWidth: true
-                            text: page.rules(sectionRow.modelData)
+                            text: page.rules(sectionRow.modelData, page.part === sectionRow.index)
                             color: Theme.textMuted
                             font.pixelSize: Theme.fontBody
                             wrapMode: Text.WordWrap
@@ -151,6 +165,14 @@ Page {
                     font.pixelSize: Theme.fontBody
                     wrapMode: Text.WordWrap
                 }
+                Label {
+                    Layout.fillWidth: true
+                    visible: text !== ""
+                    text: page.precision()
+                    color: Theme.text
+                    font.pixelSize: Theme.fontBody
+                    wrapMode: Text.WordWrap
+                }
             }
 
             SectionCard {
@@ -158,7 +180,7 @@ Page {
                 title: "Short on time?"
                 Label {
                     Layout.fillWidth: true
-                    text: "Practise one section. Only the full set counts towards your scores."
+                    text: "Practice one section. Only the full set counts towards your scores."
                     color: Theme.textMuted
                     font.pixelSize: Theme.fontBody
                     wrapMode: Text.WordWrap

@@ -1,5 +1,8 @@
 #include "drillrunner.h"
 
+#include "bookview.h"
+#include "topiclog.h"
+
 namespace {
 const QString kMinus = QStringLiteral("−");
 
@@ -110,7 +113,7 @@ double DrillRunner::score() const
 
 double DrillRunner::elapsedSeconds() const
 {
-    return running_ ? clock_.elapsed() / 1000.0 : frozenElapsed_;
+    return running_ ? earlierElapsed_ + clock_.elapsed() / 1000.0 : frozenElapsed_;
 }
 
 void DrillRunner::load(std::vector<RunnerItem> items)
@@ -119,11 +122,33 @@ void DrillRunner::load(std::vector<RunnerItem> items)
     results_.clear();
     answered_ = 0;
     input_.clear();
+    earlierElapsed_ = 0.0;
     frozenElapsed_ = 0.0;
     clock_.start();
     setFinished(false);
     setRunning(!items_.empty());
     emit inputChanged();
+    emit progressChanged();
+}
+
+void DrillRunner::loadDrills(const std::vector<qp::DrillItem>& drills)
+{
+    std::vector<RunnerItem> items;
+    for (const qp::DrillItem& d : drills) {
+        RunnerItem it;
+        it.drill = d;
+        if (d.hasBook)
+            it.book = bookSnapshot(d.book, d.tape, d.events);
+        items.push_back(std::move(it));
+    }
+    load(std::move(items));
+}
+
+void DrillRunner::restore(const std::vector<Result>& results, double elapsedSeconds)
+{
+    results_ = results;
+    answered_ = static_cast<int>(results_.size());
+    earlierElapsed_ = elapsedSeconds;
     emit progressChanged();
 }
 
@@ -194,6 +219,8 @@ void DrillRunner::record(qp::DrillGrade grade, int givenIndex, const QString& gi
     results_.push_back({grade, givenIndex, given});
     answered_ = static_cast<int>(results_.size());
     input_.clear();
+    if (logsTopics())
+        TopicLog::instance()->add(items_[i].drill, grade);
     onGraded(i, grade, given);
     emit inputChanged();
     emit progressChanged();
@@ -230,22 +257,25 @@ void DrillRunner::finish()
 {
     if (!running_)
         return;
-    frozenElapsed_ = clock_.elapsed() / 1000.0;
+    frozenElapsed_ = elapsedSeconds();
     input_.clear();
     setRunning(false);
     setFinished(true);
     emit inputChanged();
     emit progressChanged();
+    TopicLog::instance()->flush();
     onGameOver();
     emit gameOver();
 }
 
 void DrillRunner::reset()
 {
+    TopicLog::instance()->flush();
     items_.clear();
     results_.clear();
     answered_ = 0;
     input_.clear();
+    earlierElapsed_ = 0.0;
     frozenElapsed_ = 0.0;
     setRunning(false);
     setFinished(false);

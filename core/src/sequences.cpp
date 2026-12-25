@@ -13,6 +13,12 @@ std::string signedText(long long v)
     return v < 0 ? "\xE2\x88\x92" + std::to_string(-v) : "+" + std::to_string(v);
 }
 
+// The same without the plus sign.
+std::string plainText(long long v)
+{
+    return v < 0 ? signedText(v) : std::to_string(v);
+}
+
 // Builds a puzzle from a term function: shows terms 0..shown-1 and asks for term `shown`.
 SequencePuzzle fromTerms(const std::function<long long(int)>& term, int shown, std::string rule, int difficulty)
 {
@@ -65,7 +71,7 @@ SequencePuzzle make(Random& rng, int kind)
     case 0: { // second differences constant
         const long long a = rng.uniformInt(-20, 40), d = nonZero(rng, -9, 15), s = nonZero(rng, -4, 6);
         return fromTerms([=](int n) { return a + d * n + s * n * (n - 1) / 2; }, 6,
-                         "Differences grow by " + std::to_string(s) + " each step (start " + std::to_string(d) + ").", 1);
+                         "Differences grow by " + plainText(s) + " each step (start " + plainText(d) + ").", 1);
     }
     case 1: { // multiply then add
         const long long a = rng.uniformInt(1, 9), k = rng.uniformInt(2, 3), c = nonZero(rng, -5, 7);
@@ -105,7 +111,7 @@ SequencePuzzle make(Random& rng, int kind)
         }
         const long long a = rng.uniformInt(1, 30), d = nonZero(rng, -3, 5), r = rng.uniformInt(2, 3);
         return fromTerms([=](int n) { long long v = a, step = d; for (int i = 0; i < n; ++i) { v += step; step *= r; } return v; },
-                         6, "Differences multiply by " + std::to_string(r) + " (starting " + std::to_string(d) + ").", 2);
+                         6, "Differences multiply by " + std::to_string(r) + " (starting " + plainText(d) + ").", 2);
     }
     case 7: { // tribonacci-like
         const long long a = rng.uniformInt(0, 5), b = rng.uniformInt(1, 6), c = rng.uniformInt(1, 8);

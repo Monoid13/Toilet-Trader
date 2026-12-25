@@ -21,24 +21,44 @@ void MockExam::setKey(const QString& key)
         return;
     key_ = key;
     exam_ = qp::findMockExam(key.toStdString());
+    describeSections();
     emit keyChanged();
 }
 
-QVariantList MockExam::sections() const
+void MockExam::describeSections()
 {
-    QVariantList list;
-    if (!exam_)
-        return list;
-    for (const qp::MockSection& s : exam_->sections)
-        list << QVariantMap{
+    sections_.clear();
+    for (std::size_t i = 0; exam_ && i < exam_->sections.size(); ++i) {
+        const qp::MockSection& s = exam_->sections[i];
+        // Papers differ, but not in the kinds of answer they ask for: read those off one.
+        bool rounded = false, exact = false;
+        for (const qp::DrillItem& d : qp::mockSectionPaper(rng_, exam_->key, static_cast<int>(i)))
+            if (d.kind == qp::DrillKind::Estimate)
+                (d.tight > 0 ? rounded : exact) = true;
+        sections_ << QVariantMap{
             {QStringLiteral("name"), QString::fromStdString(s.name)},
             {QStringLiteral("count"), s.count},
             {QStringLiteral("seconds"), s.seconds},
             {QStringLiteral("sharesClock"), s.seconds == 0 && exam_->seconds() > 0},
+            {QStringLiteral("soloSeconds"), soloSeconds(i)},
             {QStringLiteral("perQuestion"), s.perQuestion},
             {QStringLiteral("negative"), s.negative},
+            {QStringLiteral("rounded"), rounded},
+            {QStringLiteral("exact"), exact},
         };
-    return list;
+    }
+}
+
+int MockExam::soloSeconds(std::size_t section) const
+{
+    const qp::MockSection& s = exam_->sections[section];
+    // A section that shares a clock gets its share of it by question count.
+    if (s.seconds == 0)
+        return exam_->seconds() * s.count / exam_->count();
+    // And so does the section that lends the clock.
+    if (section + 1 < exam_->sections.size() && exam_->sections[section + 1].seconds == 0)
+        return s.seconds * s.count / (s.count + exam_->sections[section + 1].count);
+    return s.seconds;
 }
 
 int MockExam::current() const
@@ -143,16 +163,10 @@ void MockExam::beginSection()
         return;
     waiting_ = false;
     since_ = QDateTime::currentMSecsSinceEpoch();
-    const int p = current();
-    const qp::MockSection& s = sectionAt(p);
-    int seconds = s.perQuestion ? s.seconds / s.count : s.seconds;
-    // A section that shares a clock, practised on its own, gets its share of it by question count.
-    if (seconds == 0 && exam_->seconds() > 0)
-        seconds = exam_->seconds() * s.count / exam_->count();
-    // And so does the section that lends the clock.
-    const std::size_t next = static_cast<std::size_t>(played_[static_cast<std::size_t>(p)].section) + 1;
-    if (part_ >= 0 && s.seconds > 0 && next < exam_->sections.size() && exam_->sections[next].seconds == 0)
-        seconds = s.seconds * s.count / (s.count + exam_->sections[next].count);
+    const qp::MockSection& s = sectionAt(current());
+    int seconds = part_ >= 0 ? soloSeconds(static_cast<std::size_t>(part_)) : s.seconds;
+    if (s.perQuestion)
+        seconds /= s.count;
     if (seconds > 0)
         startClock(seconds);
     else

@@ -232,6 +232,12 @@ bool writeJson(const QString& path, const QByteArray& bytes)
     return true;
 }
 
+void removeJson(const QString& path)
+{
+    QFile::remove(path);
+    QFile::remove(backupPath(path));
+}
+
 } // namespace persist
 
 namespace {

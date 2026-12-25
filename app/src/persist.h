@@ -49,6 +49,8 @@ using Accept = std::function<bool(const QJsonDocument&)>;
 ReadResult readJson(const QString& path, const Accept& accept = {});
 // Writes `bytes` to `path` atomically, retrying a locked target, then refreshes "<path>.bak".
 bool writeJson(const QString& path, const QByteArray& bytes);
+// Deletes `path` and its .bak, for a file that has served its purpose.
+void removeJson(const QString& path);
 
 // The .bak copy kept next to `path`.
 QString backupPath(const QString& path);

@@ -21,7 +21,8 @@ struct RunnerItem {
 };
 
 // Plays a list of drill questions, untimed: multiple choice or typed answers, one at a time, with a
-// record of every answer. Shared by the Daily Workout and the mistake review (see DrillPlay.qml).
+// record of every answer. Shared by the Daily Workout, the mistake review,
+// Weak Spots and the mocks (see DrillPlay.qml).
 class DrillRunner : public QObject {
     Q_OBJECT
     QML_ANONYMOUS
@@ -53,6 +54,12 @@ class DrillRunner : public QObject {
     Q_PROPERTY(QString input READ input NOTIFY inputChanged)
 
 public:
+    struct Result {
+        qp::DrillGrade grade = qp::DrillGrade::Skipped;
+        int givenIndex = -1;
+        QString given;
+    };
+
     explicit DrillRunner(QObject* parent = nullptr);
 
     bool running() const { return running_; }
@@ -78,6 +85,7 @@ public:
     QVariantList review() const;
     QString input() const { return input_; }
 
+    static QString gradeName(qp::DrillGrade grade);
     static QStringList toList(const std::vector<std::string>& items);
 
     // Answers a multiple-choice question with choice 0-4.
@@ -101,16 +109,16 @@ signals:
     void gameOver();
 
 protected:
-    struct Result {
-        qp::DrillGrade grade = qp::DrillGrade::Skipped;
-        int givenIndex = -1;
-        QString given;
-    };
-
     // Starts a run of these questions.
     void load(std::vector<RunnerItem> items);
+    void loadDrills(const std::vector<qp::DrillItem>& drills);
+    // Straight after load(): puts back answers given earlier, and the time they took. They were graded and saved then,
+    // so nothing is told about them again.
+    void restore(const std::vector<Result>& results, double elapsedSeconds);
     // False refuses an answer or a skip (a mock's clock has just run out, say).
     virtual bool mayAnswer() { return true; }
+    // Whether the answers count for Weak Spots.
+    virtual bool logsTopics() const { return true; }
     // Counts every question before `index` that is still open as skipped, without a verdict on each.
     void skipTo(int index);
     virtual void onGraded(std::size_t /*i*/, qp::DrillGrade /*grade*/, const QString& /*given*/) {}
@@ -120,7 +128,6 @@ protected:
     const std::vector<Result>& results() const { return results_; }
     // The question on screen, or nullptr when none is.
     const RunnerItem* current() const;
-    static QString gradeName(qp::DrillGrade grade);
 
 private:
     int count(qp::DrillGrade grade) const;
@@ -135,6 +142,7 @@ private:
     int answered_ = 0; // results_ past this are questions left unanswered at the end
     QString input_;
     QElapsedTimer clock_;
+    double earlierElapsed_ = 0.0; // from before the run was resumed
     double frozenElapsed_ = 0.0;
     bool running_ = false;
     bool finished_ = false;

@@ -2,6 +2,7 @@
 
 #include "bookview.h"
 #include "mistakedeck.h"
+#include "topiclog.h"
 
 #include "quantcore/drill.hpp"
 
@@ -105,6 +106,10 @@ void OrderBookGame::skip()
 
 void OrderBookGame::record(Verdict verdict, int given)
 {
+    TopicLog::instance()->add(qp::drillFromBook(paper_[results_.size()]),
+                              verdict == Verdict::Correct ? qp::DrillGrade::Correct
+                              : verdict == Verdict::Wrong ? qp::DrillGrade::Wrong
+                                                          : qp::DrillGrade::Skipped);
     results_.push_back({verdict, given});
     emit progressChanged();
     emit answered(verdict == Verdict::Correct ? QStringLiteral("correct")

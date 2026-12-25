@@ -21,6 +21,7 @@ Page {
         id: confirm
         anchors.centerIn: parent
         modal: true
+        Overlay.modal: Rectangle { color: Theme.dim }
         title: "Delete this photo?"
         standardButtons: Dialog.Cancel | Dialog.Ok
         onAccepted: {

@@ -8,8 +8,6 @@ Page {
     title: "Progress"
     background: PageBackground {}
 
-    readonly property bool hasZetamac: StatsStore.revision >= 0 && StatsStore.hasScores("zetamac")
-
     // Glides back to the top when the Progress tab is tapped again.
     function scrollToTop() {
         body.scrollToTop()
@@ -56,36 +54,37 @@ Page {
         }
 
         SectionCard {
-            title: "Zetamac Arithmetic"
-
+            id: weakCard
+            title: "Weak spots"
+            readonly property var topics: TopicLog.revision >= 0 ? TopicLog.weakest(3) : []
+            Repeater {
+                model: weakCard.topics
+                TopicRow {
+                    required property var modelData
+                    topic: modelData
+                }
+            }
             Label {
-                visible: !page.hasZetamac
-                text: "No games played yet."
-                color: Theme.textMuted
-            }
-            RowLayout {
-                visible: page.hasZetamac
-                spacing: 8
-                StatTile {
-                    label: "Best"
-                    valueColor: Theme.accent
-                    value: StatsStore.revision >= 0 ? StatsStore.best("zetamac").toFixed(0) : ""
-                }
-                StatTile {
-                    label: "Avg (last 10)"
-                    value: StatsStore.revision >= 0 ? StatsStore.average("zetamac", 10).toFixed(1) : ""
-                }
-                StatTile {
-                    label: "Played"
-                    value: StatsStore.revision >= 0 ? StatsStore.plays("zetamac") : ""
-                }
-            }
-            LineChart {
                 Layout.fillWidth: true
-                implicitHeight: 120
-                visible: page.hasZetamac
-                series: StatsStore.revision >= 0 ? [{ values: StatsStore.recentScores("zetamac", 30), color: Theme.accent }] : []
+                visible: weakCard.topics.length === 0
+                text: "Play a few games first."
+                color: Theme.textMuted
+                wrapMode: Text.WordWrap
             }
+            AccentButton {
+                implicitHeight: 44
+                font.pixelSize: 15
+                outlined: true
+                text: "Open weak spots"
+                onClicked: page.StackView.view.push(Qt.resolvedUrl("WeakSpotsPage.qml"))
+            }
+        }
+
+        ScoreSection {
+            title: "Zetamac Arithmetic"
+            entries: [{ key: "zetamac", name: "Normal", color: Theme.accent },
+                      { key: "zetamac-hard", name: "Harder", color: Theme.orange },
+                      { key: "zetamac-custom", name: "Custom", color: Theme.blue }]
         }
 
         ScoreSection {

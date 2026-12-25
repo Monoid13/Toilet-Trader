@@ -1,6 +1,7 @@
 #include "quizgame.h"
 
 #include "mistakedeck.h"
+#include "topiclog.h"
 
 #include "quantcore/answer_check.hpp"
 #include "quantcore/counting.hpp"
@@ -200,6 +201,11 @@ void QuizGame::skip()
 
 void QuizGame::record(Grade grade, const QString& given)
 {
+    TopicLog::instance()->add(items_[results_.size()].drill,
+                              grade == Grade::Correct ? qp::DrillGrade::Correct
+                              : grade == Grade::Close ? qp::DrillGrade::Close
+                              : grade == Grade::Wrong ? qp::DrillGrade::Wrong
+                                                      : qp::DrillGrade::Skipped);
     results_.push_back({grade, given});
     input_.clear();
     emit inputChanged();

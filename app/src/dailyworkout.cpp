@@ -1,8 +1,9 @@
 #include "dailyworkout.h"
 
-#include "bookview.h"
+#include "dailyprogress.h"
 #include "dayclock.h"
 #include "mistakedeck.h"
+#include "topiclog.h"
 
 #include "quantcore/workout.hpp"
 
@@ -48,31 +49,38 @@ QString DailyWorkout::sectionPosition() const
     return QStringLiteral("%1 / %2").arg(position + 1).arg(qp::workoutSections()[static_cast<std::size_t>(s)].count);
 }
 
-void DailyWorkout::begin(const std::vector<qp::DrillItem>& drills)
+void DailyWorkout::startDaily(bool scored)
 {
-    std::vector<RunnerItem> items;
-    for (const qp::DrillItem& d : drills) {
-        RunnerItem it;
-        it.drill = d;
-        if (d.hasBook)
-            it.book = bookSnapshot(d.book, d.tape, d.events);
-        items.push_back(it);
-    }
-    load(std::move(items));
+    DailyProgress::instance()->clear();
+    loadToday(scored);
 }
 
-void DailyWorkout::startDaily()
+void DailyWorkout::loadToday(bool scored)
 {
     mode_ = QStringLiteral("daily");
     date_ = localToday();
-    begin(qp::generateWorkout(dayNumberOr(date_, localDayNumber())));
+    saves_ = scored;
+    const std::vector<qp::DrillItem> drills = qp::generateWorkout(dayNumberOr(date_, localDayNumber()));
+    paper_ = QString::fromStdString(qp::paperKey(drills));
+    loadDrills(drills);
+}
+
+bool DailyWorkout::resumeDaily()
+{
+    const DailyProgress* progress = DailyProgress::instance();
+    if (progress->done(localToday()) == 0)
+        return false;
+    loadToday(true);
+    restore(progress->results(), progress->elapsed());
+    return true;
 }
 
 void DailyWorkout::startPractice()
 {
     mode_ = QStringLiteral("practice");
     date_ = localToday();
-    begin(qp::generateWorkout(rng_));
+    saves_ = false;
+    loadDrills(qp::generateWorkout(rng_));
 }
 
 QVariantList DailyWorkout::breakdown() const
@@ -119,4 +127,14 @@ void DailyWorkout::onGraded(std::size_t i, qp::DrillGrade grade, const QString& 
 {
     if (grade == qp::DrillGrade::Wrong)
         MistakeDeck::instance()->add(items()[i].drill, given, QStringLiteral("daily"));
+    if (saves_ && results().size() < items().size()) {
+        TopicLog::instance()->flush(); // in step with the saved answers
+        DailyProgress::instance()->save(date_, paper_, elapsedSeconds(), results());
+    }
+}
+
+void DailyWorkout::onGameOver()
+{
+    if (saves_)
+        DailyProgress::instance()->clear();
 }

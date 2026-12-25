@@ -10,6 +10,10 @@ Page {
 
     property bool newBest: false
     readonly property bool inGame: game.running
+    // Each mode has its own scores.
+    readonly property var modes: GameCatalog.find("zetamac").modes
+    readonly property string statsKey: modes[game.mode].statsKey
+    readonly property bool custom: game.mode === ZetamacGame.Custom
     readonly property var durations: [30, 60, 120, 180, 300, 600]
 
     function handleBack() {
@@ -27,8 +31,8 @@ Page {
 
     ZetamacGame {
         id: game
-        onGameOver: page.newBest = StatsStore.record("zetamac", score,
-                                                     { duration: durationSeconds, standard: usingDefaults })
+        onGameOver: page.newBest = StatsStore.record(page.statsKey, score,
+                                                     { duration: durationSeconds, standard: !page.custom })
         onSolved: flash.restart()
     }
 
@@ -61,15 +65,36 @@ Page {
             primaryText: "Start"
             onPrimaryClicked: page.begin()
 
+            SegmentedChoice {
+                color: Theme.surface
+                model: page.modes.map(m => m.name)
+                currentIndex: game.mode
+                onActivated: (index) => game.mode = index
+            }
             GameHeader {
                 gameKey: "zetamac"
-                statsKey: "zetamac"
+                statsKey: page.statsKey
                 description: "Answer as many problems as you can before time runs out. "
                              + "There is no enter key: the next problem appears as soon as you type the right answer."
             }
 
             SectionCard {
+                title: "What comes up"
+                visible: !page.custom
+                Label {
+                    Layout.fillWidth: true
+                    text: game.mode === ZetamacGame.Harder
+                          ? "120 seconds.\n+  numbers from 50 to 999\n×  6–19 times 12–99\n− and ÷ are the same sums in reverse."
+                          : "120 seconds, as in the original game.\n+  numbers from 2 to 100\n×  2–12 times 2–100\n− and ÷ are the same sums in reverse."
+                    color: Theme.text
+                    lineHeight: 1.2
+                    wrapMode: Text.WordWrap
+                }
+            }
+
+            SectionCard {
                 title: "Duration"
+                visible: page.custom
                 ChoiceChips {
                     model: ["30 s", "1 min", "2 min", "3 min", "5 min", "10 min"]
                     currentIndex: Math.max(0, page.durations.indexOf(game.durationSeconds))
@@ -79,6 +104,7 @@ Page {
 
             SectionCard {
                 title: "Operations"
+                visible: page.custom
 
                 Switch {
                     Layout.fillWidth: true
@@ -130,18 +156,10 @@ Page {
                 }
             }
 
-            Label {
-                Layout.fillWidth: true
-                horizontalAlignment: Text.AlignHCenter
-                color: Theme.textMuted
-                font.pixelSize: Theme.fontBodySmall
-                text: "Standard settings match the original game: 120 s, (2–100) + (2–100), (2–12) × (2–100)."
-                wrapMode: Text.WordWrap
-            }
             AccentButton {
-                visible: !game.usingDefaults
+                visible: page.custom && !game.usingDefaults
                 variant: "tonal"
-                text: "Restore standard settings"
+                text: "Back to Normal's settings"
                 onClicked: game.restoreDefaults()
             }
         }
@@ -260,7 +278,7 @@ Page {
                 label: "Score"
                 value: game.score
                 highlight: page.newBest
-                caption: game.usingDefaults ? "Standard settings" : "Custom settings"
+                caption: page.modes[game.mode].name
             }
 
             RowLayout {
@@ -275,7 +293,7 @@ Page {
                 }
                 StatTile {
                     label: "Best"
-                    value: StatsStore.revision >= 0 ? StatsStore.best("zetamac").toFixed(0) : ""
+                    value: StatsStore.revision >= 0 ? StatsStore.best(page.statsKey).toFixed(0) : ""
                 }
             }
 
@@ -339,7 +357,7 @@ Page {
                 title: "Recent scores"
                 LineChart {
                     Layout.fillWidth: true
-                    series: StatsStore.revision >= 0 ? [{ values: StatsStore.recentScores("zetamac", 30), color: Theme.accent }] : []
+                    series: StatsStore.revision >= 0 ? [{ values: StatsStore.recentScores(page.statsKey, 30), color: Theme.accent }] : []
                 }
             }
         }

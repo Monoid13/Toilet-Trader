@@ -79,6 +79,7 @@ Page {
         }
         if (question.correct === choice)
             ++score
+        kit.answered(answers.length, choice)
         answers = answers.concat([choice])
         if (answers.length === paper.length)
             finish()
@@ -103,7 +104,11 @@ Page {
         }
         onTriggered: refresh()
     }
-    onInGameChanged: clockTick.refresh()
+    onInGameChanged: {
+        clockTick.refresh()
+        if (!inGame)
+            TopicLog.flush()
+    }
     Connections {
         target: Qt.application
         function onStateChanged() { clockTick.refresh() }

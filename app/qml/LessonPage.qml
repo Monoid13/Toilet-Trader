@@ -5,7 +5,7 @@ import QtQuick.Layouts
 import QuantPrep
 
 // One lesson of the Learning Zone: key ideas and formulas, worked examples with their solutions folded away,
-// common traps and links to the games that practise it. Previous and next walk the whole course in order.
+// common traps and links to the games that practice it. Previous and next walk the whole course in order.
 // Keys on desktop: ← and → for the previous and next lesson, S shows or hides every solution, Enter presses
 // the main button and Esc goes back.
 Page {
@@ -381,17 +381,17 @@ Page {
             }
         }
 
-        // ---- Practise this ----
+        // ---- Practice this ----
         SectionCard {
-            id: practiseCard
-            title: "Practise this"
-            readonly property var games: (page.lesson.practise || []).map(k => GameCatalog.find(k)).filter(g => !!g)
+            id: practiceCard
+            title: "Practice this"
+            readonly property var games: (page.lesson.practice || []).map(k => GameCatalog.find(k)).filter(g => !!g)
             visible: games.length > 0
             Flow {
                 Layout.fillWidth: true
                 spacing: 8
                 Repeater {
-                    model: practiseCard.games
+                    model: practiceCard.games
                     delegate: AccentButton {
                         required property var modelData
                         variant: "outlined"

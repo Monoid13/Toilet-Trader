@@ -8,10 +8,14 @@
 #include <QVariantList>
 #include <QVector>
 
+// The arithmetic drill in three modes: Normal and Harder have fixed settings, Custom has the player's own. The
+// settings below are always Custom's, whichever mode is on.
 class ZetamacGame : public TimedGame {
     Q_OBJECT
     QML_ELEMENT
 
+    // Remembered between visits.
+    Q_PROPERTY(Mode mode READ mode WRITE setMode NOTIFY modeChanged)
     Q_PROPERTY(bool addition READ addition WRITE setAddition NOTIFY settingsChanged)
     Q_PROPERTY(bool subtraction READ subtraction WRITE setSubtraction NOTIFY settingsChanged)
     Q_PROPERTY(bool multiplication READ multiplication WRITE setMultiplication NOTIFY settingsChanged)
@@ -35,8 +39,14 @@ class ZetamacGame : public TimedGame {
     Q_PROPERTY(QVariantList slowest READ slowest NOTIFY resultsChanged)
 
 public:
+    // In the order of GameCatalog's `modes`.
+    enum Mode { Normal, Harder, Custom };
+    Q_ENUM(Mode)
+
     explicit ZetamacGame(QObject* parent = nullptr);
 
+    Mode mode() const { return mode_; }
+    void setMode(Mode mode);
     bool addition() const { return settings_.addition; }
     bool subtraction() const { return settings_.subtraction; }
     bool multiplication() const { return settings_.multiplication; }
@@ -76,6 +86,7 @@ public:
     Q_INVOKABLE void pressKey(const QString& key);
 
 signals:
+    void modeChanged();
     void settingsChanged();
     void problemChanged();
     void inputChanged();
@@ -104,7 +115,8 @@ private:
     void loadSettings();
     void saveSettings() const;
 
-    qp::ArithmeticSettings settings_;
+    Mode mode_ = Normal;
+    qp::ArithmeticSettings settings_; // Custom's; while Custom is on, durationSeconds() has its time
     qp::ArithmeticGenerator generator_;
     long long answer_ = 0;
     char operation_ = '+';

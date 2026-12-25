@@ -162,8 +162,8 @@ std::vector<std::pair<std::string, std::string>> allTexts()
             const auto pieces = qp::lessonTexts(lesson);
             for (std::size_t i = 0; i < pieces.size(); ++i)
                 texts.push_back({lesson.id + " text " + std::to_string(i), pieces[i]});
-            for (const auto& key : lesson.practise)
-                texts.push_back({lesson.id + " practise", key});
+            for (const auto& key : lesson.practice)
+                texts.push_back({lesson.id + " practice", key});
         }
     }
     return texts;
@@ -187,7 +187,7 @@ void testStructure()
             check(!lesson.body.empty(), lesson.id + " has key ideas");
             check(!lesson.examples.empty() && lesson.examples.size() <= 5, lesson.id + " has 1-5 examples");
             check(!lesson.traps.empty() && lesson.traps.size() <= 3, lesson.id + " has 1-3 traps");
-            check(!lesson.practise.empty(), lesson.id + " links to a game");
+            check(!lesson.practice.empty(), lesson.id + " links to a game");
             for (const auto& block : lesson.body)
                 check(!block.text.empty(), lesson.id + " block not empty");
             for (std::size_t i = 0; i < lesson.examples.size(); ++i) {
@@ -210,7 +210,7 @@ void testStructure()
           "lesson ids in course order");
 }
 
-void testPractiseLinks()
+void testPracticeLinks()
 {
     const std::string catalog = readFile(std::string(QUANTPREP_SOURCE_DIR) + "/app/qml/GameCatalog.qml");
     check(!catalog.empty(), "GameCatalog.qml readable");
@@ -223,9 +223,9 @@ void testPractiseLinks()
     for (const auto& module : qp::learnCurriculum())
         for (const auto& lesson : module.lessons) {
             std::set<std::string> seen;
-            for (const auto& key : lesson.practise) {
-                check(keys.count(key) == 1, lesson.id + " practise key '" + key + "' is a game");
-                check(seen.insert(key).second, lesson.id + " practise key '" + key + "' listed once");
+            for (const auto& key : lesson.practice) {
+                check(keys.count(key) == 1, lesson.id + " practice key '" + key + "' is a game");
+                check(seen.insert(key).second, lesson.id + " practice key '" + key + "' listed once");
             }
         }
 }
@@ -1011,7 +1011,7 @@ void testPokerAnswers()
 int main()
 {
     testStructure();
-    testPractiseLinks();
+    testPracticeLinks();
     testTextHygiene();
     testSearch();
     testWorkedAnswers();

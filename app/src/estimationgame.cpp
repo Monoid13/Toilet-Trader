@@ -1,6 +1,7 @@
 #include "estimationgame.h"
 
 #include "mistakedeck.h"
+#include "topiclog.h"
 
 #include "quantcore/answer_check.hpp"
 #include "quantcore/drill.hpp"
@@ -140,6 +141,11 @@ void EstimationGame::skip()
 
 void EstimationGame::record(Grade grade, const QString& given, double error)
 {
+    TopicLog::instance()->add(qp::drillFromEstimation(current_),
+                              grade == Grade::Right ? qp::DrillGrade::Correct
+                              : grade == Grade::Close ? qp::DrillGrade::Close
+                              : grade == Grade::Wrong ? qp::DrillGrade::Wrong
+                                                      : qp::DrillGrade::Skipped);
     results_.push_back({current_, grade, given, error});
     input_.clear();
     nextProblem();

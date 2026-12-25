@@ -14,7 +14,19 @@ Page {
     readonly property bool inGame: workout.running
     readonly property var daily: StatsStore.revision >= 0 ? StatsStore.dailySummary(StatsStore.today) : ({})
 
+    // Questions done in today's workout, left half way.
+    readonly property int saved: DailyProgress.revision >= 0 && daily.doneToday !== true ? DailyProgress.done(StatsStore.today) : 0
+    // Asked before Back leaves (see Main.qml). Today's workout is safe; practice and replays are not kept.
+    readonly property string quitMessage: workout.mode !== "daily" || daily.doneToday ? ""
+                                          : saved > 0 ? "Your progress is saved. You can carry on later today."
+                                          : workout.index === 0 ? "You haven't answered anything yet." : ""
+
     function handleBack() {
+        // The last answer's working is still up: go on to the results.
+        if (!workout.running && play.revealing) {
+            play.revealing = false
+            return true
+        }
         if (workout.running) {
             play.revealing = false
             workout.reset()
@@ -27,7 +39,15 @@ Page {
         newBest = false
         recorded = false
         play.revealing = false
-        workout.startDaily()
+        workout.startDaily(daily.doneToday !== true)
+        page.forceActiveFocus()
+    }
+
+    function resume() {
+        newBest = false
+        recorded = false
+        play.revealing = false
+        workout.resumeDaily()
         page.forceActiveFocus()
     }
 
@@ -74,6 +94,23 @@ Page {
         }
     }
 
+    Dialog {
+        id: confirmStartOver
+        parent: Overlay.overlay
+        anchors.centerIn: parent
+        width: Math.min(page.width - 24, 348)
+        modal: true
+        Overlay.modal: Rectangle { color: Theme.dim }
+        title: "Start over?"
+        standardButtons: Dialog.Cancel | Dialog.Ok
+        onAccepted: page.startDaily()
+        Label {
+            width: confirmStartOver.availableWidth
+            wrapMode: Text.WordWrap
+            text: "Your " + page.saved + (page.saved === 1 ? " answer" : " answers") + " so far will be lost. The questions stay the same."
+        }
+    }
+
     focus: true
     Keys.onPressed: (event) => {
         if (play.handleKey(event))
@@ -88,15 +125,16 @@ Page {
         ActionScaffold {
             // Short labels: both have to fit side by side on a 360 px phone. A replay is marked as not scored
             // on its results.
-            primaryText: page.daily.doneToday ? "Replay" : "Start workout"
-            secondaryText: "Practice workout"
-            onPrimaryClicked: page.startDaily()
-            onSecondaryClicked: page.startPractice()
+            primaryText: page.daily.doneToday ? "Replay" : page.saved > 0 ? "Resume" : "Start workout"
+            secondaryText: page.saved > 0 ? "Start over" : "Practice workout"
+            onPrimaryClicked: page.saved > 0 ? page.resume() : page.startDaily()
+            onSecondaryClicked: page.saved > 0 ? confirmStartOver.open() : page.startPractice()
 
             GameHeader {
                 gameKey: "daily"
                 headline: page.longDate(StatsStore.today)
-                description: "The same 30 questions for everyone today; a new workout at midnight."
+                description: page.saved > 0 ? page.saved + " of 30 done. Carry on any time before midnight."
+                                            : "The same 30 questions for everyone today; a new workout at midnight."
             }
 
             RowLayout {
@@ -199,6 +237,13 @@ Page {
                 color: Theme.textMuted
                 font.pixelSize: 13
                 wrapMode: Text.WordWrap
+            }
+
+            AccentButton {
+                visible: page.saved > 0
+                variant: "tonal"
+                text: "Practice workout"
+                onClicked: page.startPractice()
             }
         }
 

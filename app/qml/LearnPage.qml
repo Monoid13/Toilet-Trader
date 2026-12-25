@@ -152,7 +152,7 @@ Page {
             Label {
                 Layout.fillWidth: true
                 text: "Short notes for trading interviews and online assessments: key ideas, formulas, worked "
-                      + "examples and common traps, with links to the games that practise each one."
+                      + "examples and common traps, with links to the games that practice each one."
                 color: Theme.textMuted
                 font.pixelSize: Theme.fontBodySmall
                 wrapMode: Text.WordWrap

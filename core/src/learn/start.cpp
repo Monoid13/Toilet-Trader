@@ -53,7 +53,7 @@ LearnModule learnModuleStart()
              "12 minutes = 720 seconds.\n720 ÷ 30 = 24 seconds per question.", "24 seconds"},
         },
         {
-            "Practising only accuracy when the test is timed.",
+            "Practicing only accuracy when the test is timed.",
             "Reading every lesson before playing any game.",
         },
         {"daily", "eighty", "review"},

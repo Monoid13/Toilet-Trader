@@ -29,6 +29,8 @@ public:
     Q_INVOKABLE bool start(bool early);
 
 protected:
+    // Reviewing the same card over and over says nothing new about its topic.
+    bool logsTopics() const override { return false; }
     void onGraded(std::size_t i, qp::DrillGrade grade, const QString& given) override;
 
 private:

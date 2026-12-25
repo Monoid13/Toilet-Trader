@@ -5,7 +5,7 @@
 #include <vector>
 
 // The Learning Zone: a fixed course of notes for trading interviews and online assessments. Modules hold
-// lessons; a lesson has key ideas, worked examples, common traps and links to the games that practise it.
+// lessons; a lesson has key ideas, worked examples, common traps and links to the games that practice it.
 // The text is plain UTF-8 (powers as superscripts, symbols the bundled DejaVu Sans font has).
 namespace qp {
 
@@ -38,7 +38,7 @@ struct Lesson {
     std::vector<LearnText> body;         // the key ideas
     std::vector<LearnExample> examples;  // worked examples
     std::vector<std::string> traps;      // common mistakes
-    std::vector<std::string> practise;   // game keys (GameCatalog.qml) that practise the lesson
+    std::vector<std::string> practice;   // game keys (GameCatalog.qml) that practice the lesson
 };
 
 struct LearnModule {

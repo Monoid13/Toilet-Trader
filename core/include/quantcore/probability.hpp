@@ -8,7 +8,7 @@
 namespace qp {
 
 // Probability and expected-value questions of medium difficulty. Half have clean exact answers (typed
-// to one decimal place); half have messy answers meant to be estimated: a sensible estimate gets full marks
+// to one decimal place for a percentage, two for a value); half have messy answers meant to be estimated: a sensible estimate gets full marks
 // (within 20% of the answer, at least 5 percentage points or 10% of a value), and only clearly wrong ones
 // get nothing.
 struct ProbabilityQuestion {

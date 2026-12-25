@@ -89,6 +89,7 @@ Page {
         id: confirmNew
         anchors.centerIn: parent
         modal: true
+        Overlay.modal: Rectangle { color: Theme.dim }
         title: "Start a new game?"
         standardButtons: Dialog.Cancel | Dialog.Ok
         onAccepted: { page.queued = ""; game.newGame() }
@@ -250,6 +251,7 @@ Page {
         x: parent ? (parent.width - width) / 2 : 0
         y: parent ? parent.height - height : 0
         modal: true
+        Overlay.modal: Rectangle { color: Theme.dim }
         padding: 16
         background: Rectangle {
             color: "#F21A2230"

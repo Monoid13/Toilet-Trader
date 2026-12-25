@@ -21,6 +21,12 @@ int choose(int n, int k)
     return ways;
 }
 
+// A number as text, with − for negatives. Choices keep to_string: drillFromChallenge reads them back.
+std::string plainText(int v)
+{
+    return v < 0 ? "−" + to_string(-v) : to_string(v);
+}
+
 std::string fraction(int n, int d)
 {
     const int g = std::gcd(n, d);
@@ -309,7 +315,7 @@ ChallengeQuestion logic(Random& rng, int slot)
     q.working = std::string("Set ") + order[pos[0]] + " to 0. Add for later and subtract for earlier to get";
     for (int i = 1; i < count; ++i) {
         const int diff = pos[i] - pos[0];
-        q.working += std::string(i == 1 ? " " : ", ") + order[pos[i]] + " " + (diff > 0 ? "+" : "") + to_string(diff);
+        q.working += std::string(i == 1 ? " " : ", ") + order[pos[i]] + " " + (diff > 0 ? "+" : "") + plainText(diff);
     }
     q.working += ". From first to last: ";
     for (char c : order)
@@ -434,8 +440,8 @@ ChallengeQuestion pattern(Random& rng, int slot)
     }
     const int next = steps % 2 ? b : a;
     const int answer = value + next;
-    q.working = "The differences repeat in pairs: " + to_string(a) + ", " + to_string(b)
-                + ". Change " + to_string(value) + " by " + to_string(next) + " to get " + to_string(answer) + ".";
+    q.working = "The differences repeat in pairs: " + plainText(a) + ", " + plainText(b)
+                + ". Change " + to_string(value) + " by " + plainText(next) + " to get " + to_string(answer) + ".";
     choices(rng, q, answer, answer + 12, false);
     return q;
 }
@@ -556,8 +562,8 @@ ChallengeQuestion shift(Random& rng, int slot)
     q.prompt = "The mean of " + to_string(count) + " readings is " + to_string(mean)
                + ". One reading was recorded as " + to_string(oldValue) + " but should be "
                + to_string(newValue) + ". What is the corrected mean?";
-    q.working = "The total changes by " + to_string(newValue - oldValue) + ". Divide by "
-                + to_string(count) + " to get the change in the mean: " + to_string(delta)
+    q.working = "The total changes by " + plainText(newValue - oldValue) + ". Divide by "
+                + to_string(count) + " to get the change in the mean: " + plainText(delta)
                 + ". The new mean is " + to_string(mean + delta) + ".";
     choices(rng, q, mean + delta, mean + delta + 12, false);
     return q;
@@ -571,7 +577,7 @@ ChallengeQuestion algorithms(Random& rng, int slot)
     auto list = [](const std::vector<int>& values) {
         std::string text;
         for (int x : values)
-            text += (text.empty() ? "" : ", ") + to_string(x);
+            text += (text.empty() ? "" : ", ") + plainText(x);
         return "[" + text + "]";
     };
 

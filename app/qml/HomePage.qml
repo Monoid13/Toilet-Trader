@@ -3,7 +3,7 @@ import QtQuick.Controls
 import QtQuick.Layouts
 import QuantPrep
 
-// The Practice tab: today's workout and review at the top, then every game as an app icon in a launcher grid.
+// The Practice tab: today's workout, review and weak spots at the top, then every game as an app icon in a launcher grid.
 // Touch and hold an icon for its description and best score.
 Page {
     id: page
@@ -18,12 +18,14 @@ Page {
     // Short screens (phones in landscape): the Today cards shrink to one row, so the first row of icons still
     // shows without scrolling.
     readonly property bool compact: height > 0 && height < 420
-    // The Review card stacks its icon over its text when it sits beside a full-height Daily Workout card.
-    readonly property bool stackedReview: wide && !compact
 
     readonly property var daily: StatsStore.revision >= 0 ? StatsStore.dailySummary(StatsStore.today) : ({})
     readonly property int dueCount: MistakeDeck.revision >= 0 ? MistakeDeck.dueCount(StatsStore.today) : 0
     readonly property var deck: MistakeDeck.revision >= 0 ? MistakeDeck.summary(StatsStore.today) : ({})
+
+    // Today's workout, left half done: how many questions are answered.
+    readonly property int dailyDone: DailyProgress.revision >= 0 && daily.doneToday !== true ? DailyProgress.done(StatsStore.today) : 0
+    readonly property var weakest: TopicLog.revision >= 0 ? TopicLog.weakest(1)[0] : undefined
 
     readonly property var sectionNames: ["MENTAL MATHS", "PROBABILITY & RISK", "TRADING",
                                          "REASONING", "MOCK ASSESSMENTS", "GAMES"]
@@ -83,11 +85,11 @@ Page {
             const s = MistakeDeck.summary(StatsStore.today)
             return s.total > 0 ? s.due + " due  ·  " + s.active + " in deck  ·  " + s.retired + " mastered" : ""
         }
-        case "zetamac":
-            return StatsStore.hasScores("zetamac")
-                   ? "Best: " + StatsStore.best("zetamac").toFixed(0) + "  ·  Avg (last 10): "
-                     + StatsStore.average("zetamac", 10).toFixed(1)
-                   : ""
+        case "zetamac": {
+            const played = game.modes.filter(m => StatsStore.hasScores(m.statsKey))
+            return played.length === 0 ? ""
+                   : "Best: " + played.map(m => m.name + " " + StatsStore.best(m.statsKey).toFixed(0)).join("  ·  ")
+        }
         case "eighty":
             return StatsStore.hasScores("eighty")
                    ? "Best: " + StatsStore.best("eighty").toFixed(0) + " / 80  ·  Avg (last 10): "
@@ -233,6 +235,85 @@ Page {
         }
     }
 
+    // One of the two compact cards that go with the Daily Workout.
+    component TodayCard: Rectangle {
+        id: today
+        required property string gameKey
+        property string note: ""
+        property color noteColor: Theme.textMuted
+        property string pill: ""
+        readonly property var game: page.findGame(gameKey)
+        Layout.fillWidth: true
+        Layout.fillHeight: page.wide
+        implicitHeight: page.wide ? 48 : 64
+        radius: Theme.radiusLarge
+        gradient: Gradient {
+            GradientStop { position: 0; color: todayArea.pressed ? Theme.surfaceHigh : Theme.surfaceTop }
+            GradientStop { position: 1; color: todayArea.pressed ? Theme.surfaceHigh : Theme.surface }
+        }
+        border.color: Theme.border
+
+        MouseArea {
+            id: todayArea
+            anchors.fill: parent
+            onClicked: page.open(today.game)
+            onPressAndHold: sheet.show(today.game)
+        }
+
+        RowLayout {
+            anchors.fill: parent
+            anchors.leftMargin: 14
+            anchors.rightMargin: 10
+            spacing: 12
+            AppIcon {
+                size: page.compact ? 32 : 36
+                glyph: today.game.glyph
+                tint: today.game.tint
+                badge: page.wide ? page.badgeFor(today.gameKey) : ""
+            }
+            ColumnLayout {
+                Layout.fillWidth: true
+                spacing: 1
+                Label {
+                    Layout.fillWidth: true
+                    text: today.game.name
+                    color: Theme.text
+                    font.pixelSize: 15
+                    font.bold: true
+                    font.letterSpacing: Theme.headingSpacing
+                    elide: Text.ElideRight
+                }
+                Label {
+                    Layout.fillWidth: true
+                    text: today.note
+                    color: today.noteColor
+                    font.pixelSize: 13
+                    elide: Text.ElideRight
+                }
+            }
+            Rectangle {
+                visible: today.pill !== ""
+                implicitHeight: 24
+                implicitWidth: Math.max(24, pillLabel.implicitWidth + 16)
+                radius: 12
+                color: Theme.danger
+                Label {
+                    id: pillLabel
+                    anchors.centerIn: parent
+                    text: today.pill
+                    color: Theme.highlightInk
+                    font.pixelSize: 12
+                    font.bold: true
+                }
+            }
+            Label {
+                text: "›"
+                color: Theme.textMuted
+                font.pixelSize: 24
+            }
+        }
+    }
+
     // One icon in the launcher grid: tap to open, touch and hold for details.
     component LauncherCell: Item {
         id: cell
@@ -357,11 +438,12 @@ Page {
                             }
                             Label {
                                 Layout.fillWidth: true
-                                text: page.daily.days === 0 ? "30 questions a day"
+                                text: page.dailyDone > 0 ? page.dailyDone + " of 30 done"
+                                      : page.daily.days === 0 ? "30 questions a day"
                                       : page.daily.streak > 0
                                         ? "Streak " + page.daily.streak + (page.daily.streak === 1 ? " day" : " days")
                                         : "Start a new streak"
-                                color: page.daily.streak > 0 ? Theme.accent : Theme.textMuted
+                                color: page.dailyDone > 0 || page.daily.streak > 0 ? Theme.accent : Theme.textMuted
                                 font.pixelSize: 13
                                 elide: Text.ElideRight
                             }
@@ -388,8 +470,9 @@ Page {
                             Layout.fillWidth: false
                             implicitHeight: 40
                             implicitWidth: 84
+                            horizontalPadding: 8
                             font.pixelSize: 14
-                            text: "Start"
+                            text: page.dailyDone > 0 ? "Resume" : "Start"
                             onClicked: page.open(page.findGame("daily"))
                         }
                     }
@@ -437,91 +520,25 @@ Page {
                 }
             }
 
-            // Review Mistakes: a compact card with the number of cards due.
-            Rectangle {
+            // Below the workout on phones, one above the other beside it on wide screens.
+            ColumnLayout {
                 Layout.fillWidth: !page.wide
                 Layout.fillHeight: page.wide
-                Layout.preferredWidth: page.stackedReview ? 210 : page.wide ? Math.round((page.columnWidth - 12) * 0.44) : -1
-                implicitHeight: 64
-                radius: Theme.radiusLarge
-                gradient: Gradient {
-                    GradientStop { position: 0; color: reviewArea.pressed ? Theme.surfaceHigh : Theme.surfaceTop }
-                    GradientStop { position: 1; color: reviewArea.pressed ? Theme.surfaceHigh : Theme.surface }
-                }
-                border.color: Theme.border
+                Layout.preferredWidth: page.wide ? Math.round((page.columnWidth - 12) * 0.44) : -1
+                spacing: page.wide ? 8 : 10
 
-                MouseArea {
-                    id: reviewArea
-                    anchors.fill: parent
-                    onClicked: page.open(page.findGame("review"))
-                    onPressAndHold: sheet.show(page.findGame("review"))
+                TodayCard {
+                    gameKey: "review"
+                    note: page.dueCount > 0
+                          ? (page.wide ? (page.dueCount === 1 ? "1 card due today" : page.dueCount + " cards due today")
+                                       : page.deck.active + " in deck  ·  " + page.deck.retired + " mastered")
+                          : page.deck.active > 0 ? "Nothing due today" : "No mistakes saved yet"
+                    noteColor: page.wide && page.dueCount > 0 ? Theme.warning : Theme.textMuted
+                    pill: !page.wide && page.dueCount > 0 ? page.dueCount + " due" : ""
                 }
-
-                // A row on phones; stacked when it sits beside the Daily Workout card.
-                GridLayout {
-                    anchors.fill: parent
-                    anchors.leftMargin: 14
-                    anchors.rightMargin: page.stackedReview ? 14 : 10
-                    anchors.topMargin: page.stackedReview ? 14 : 0
-                    anchors.bottomMargin: page.stackedReview ? 14 : 0
-                    columns: page.stackedReview ? 1 : 4
-                    columnSpacing: 12
-                    rowSpacing: 8
-                    AppIcon {
-                        size: page.wide ? 44 : 36
-                        glyph: "↺"
-                        tint: Theme.warning
-                        badge: page.wide ? page.badgeFor("review") : ""
-                    }
-                    ColumnLayout {
-                        Layout.fillWidth: true
-                        Layout.alignment: page.stackedReview ? Qt.AlignTop : Qt.AlignVCenter
-                        spacing: 1
-                        Label {
-                            Layout.fillWidth: true
-                            text: "Review Mistakes"
-                            color: Theme.text
-                            font.pixelSize: 15
-                            font.bold: true
-                            font.letterSpacing: Theme.headingSpacing
-                            elide: Text.ElideRight
-                        }
-                        Label {
-                            Layout.fillWidth: true
-                            text: page.dueCount > 0
-                                  ? (page.wide ? (page.dueCount === 1 ? "1 card due today" : page.dueCount + " cards due today")
-                                               : page.deck.active + " in deck  ·  " + page.deck.retired + " mastered")
-                                  : page.deck.active > 0 ? "Nothing due today" : "No mistakes saved yet"
-                            color: page.wide && page.dueCount > 0 ? Theme.warning : Theme.textMuted
-                            font.pixelSize: 13
-                            elide: Text.ElideRight
-                        }
-                    }
-                    Rectangle {
-                        visible: !page.wide && page.dueCount > 0
-                        implicitHeight: 24
-                        implicitWidth: Math.max(24, dueLabel.implicitWidth + 16)
-                        radius: 12
-                        color: Theme.danger
-                        Label {
-                            id: dueLabel
-                            anchors.centerIn: parent
-                            text: page.dueCount + " due"
-                            color: Theme.highlightInk
-                            font.pixelSize: 12
-                            font.bold: true
-                        }
-                    }
-                    Label {
-                        visible: !page.stackedReview
-                        text: "›"
-                        color: Theme.textMuted
-                        font.pixelSize: 24
-                    }
-                    Item {
-                        visible: page.stackedReview
-                        Layout.fillHeight: true
-                    }
+                TodayCard {
+                    gameKey: "weakspots"
+                    note: page.weakest ? GameCatalog.topicName(page.weakest, true) : "Play a few games first"
                 }
             }
         }
@@ -577,7 +594,7 @@ Page {
         // Takes the keyboard focus so Escape (and Android's back button) closes it.
         focus: true
         dim: true
-        Overlay.modal: Rectangle { color: Qt.rgba(0, 0, 0, 0.55) }
+        Overlay.modal: Rectangle { color: Theme.dim }
         width: parent ? Math.min(parent.width, 560) : 0
         x: parent ? (parent.width - width) / 2 : 0
         y: parent ? parent.height - height : 0

@@ -103,6 +103,7 @@ ApplicationWindow {
         readonly property real textWidth: Math.min(chrome.width - 48, 360) - 48
         width: textWidth + leftPadding + rightPadding
         modal: true
+        Overlay.modal: Rectangle { color: Theme.dim }
         // Takes the keyboard while open, so Escape is Keep playing.
         focus: true
         title: "Leave this round?"

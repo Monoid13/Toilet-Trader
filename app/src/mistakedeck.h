@@ -4,6 +4,7 @@
 
 #include "quantcore/drill.hpp"
 #include "quantcore/leitner.hpp"
+#include "quantcore/skills.hpp"
 
 #include <QObject>
 #include <QString>
@@ -11,6 +12,7 @@
 #include <QVariantMap>
 #include <QtQml/qqmlregistration.h>
 
+#include <utility>
 #include <vector>
 
 class QQmlEngine;
@@ -46,6 +48,8 @@ public:
     void add(const qp::DrillItem& item, const QString& given, const QString& source);
     // Up to `limit` cards to review: the due ones, or for early practice the ones not yet due.
     std::vector<RunnerItem> session(bool early, int limit = 20) const;
+    // How many cards are still being learnt on each topic, most first.
+    std::vector<std::pair<qp::Topic, int>> topicCounts() const;
     // Moves a card after a review; returns its new box, or 0 for an unknown id.
     int review(const QString& id, qp::ReviewOutcome outcome);
 

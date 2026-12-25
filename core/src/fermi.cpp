@@ -359,7 +359,7 @@ FermiQuestion computed(Random& rng, int tier, int kind)
             const int a = rng.uniformInt(5, 15);
             const int b = rng.uniformInt(5, 15);
             const double t = fermiChoose(a + b, a);
-            return make("Counting", "Shortest paths along the lines of a " + std::to_string(a) + " " + kTimes + " " + std::to_string(b)
+            return make("Counting", std::string("Shortest paths along the lines of ") + (a == 8 || a == 11 ? "an " : "a ") + std::to_string(a) + " " + kTimes + " " + std::to_string(b)
                                         + " grid, corner to opposite corner", "paths", t,
                         "Every path is " + std::to_string(a + b) + " steps, " + std::to_string(a) + " of them across: C(" + std::to_string(a + b) + ", "
                             + std::to_string(a) + ") = " + full(t) + ".",

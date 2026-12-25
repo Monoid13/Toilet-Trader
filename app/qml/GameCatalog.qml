@@ -2,8 +2,9 @@ pragma Singleton
 import QtQuick
 import QuantPrep
 
-// Every game and destination on the Practice tab, in launcher order. `section` is empty for the two at the top
-// (they have their own cards). `statsKeys` are the StatsStore keys a game records its scores under.
+// Every game and destination on the Practice tab, in launcher order. `section` is empty for the three at the top
+// (they have their own cards). `statsKeys` are the StatsStore keys a game records its scores under;
+// `modes` names them for a game that lists its modes one by one.
 QtObject {
     readonly property GameKit planner: GameKit {}
 
@@ -22,6 +23,21 @@ QtObject {
         return games.filter(g => g.section === section).map(g => ({ key: g.key, name: g.name, color: g.tint }))
     }
 
+    // "80 in 8  ·  Fractions" for a topic of TopicLog's, or the other way round where the end may be cut off. Some
+    // drills are one topic, and Algorithms is only in the mocks.
+    function topicName(t, topicFirst = false) {
+        const game = find(t.game)
+        if (!game || game.name === t.topic)
+            return t.topic
+        return topicFirst ? t.topic + "  ·  " + game.name : game.name + "  ·  " + t.topic
+    }
+
+    // "3 of last 9 right", or "3 saved mistakes" while there are too few answers to go by.
+    function topicRecord(t) {
+        return t.saved > 0 ? t.saved + (t.saved === 1 ? " saved mistake" : " saved mistakes")
+                           : t.right + " of last " + t.total + " right"
+    }
+
     readonly property var games: [
         { key: "daily", name: "Daily Workout", glyph: "☀", tint: Theme.accent, section: "", tag: "DAILY",
           page: "DailyPage", keywords: "streak today",
@@ -32,10 +48,17 @@ QtObject {
           page: "ReviewPage", keywords: "deck leitner wrong",
           statsKeys: [],
           subtitle: "Wrong answers come back after 1, 3 and 7 days until you've got them right three times." },
+        { key: "weakspots", name: "Weak Spots", glyph: "◎", tint: Theme.blue, section: "", tag: "PRACTICE",
+          page: "WeakSpotsPage", keywords: "weakest topics practice improve",
+          statsKeys: [],
+          subtitle: "Ten new questions on the topics you get wrong most." },
         { key: "zetamac", name: "Zetamac Arithmetic", glyph: "±", tint: Theme.accent, section: "MENTAL MATHS",
           tag: "SPEED", page: "ZetamacPage", keywords: "arithmetic speed drill",
-          statsKeys: ["zetamac"],
-          subtitle: "Classic 120-second drill. + − × ÷, auto-advances on the right answer." },
+          statsKeys: ["zetamac", "zetamac-hard", "zetamac-custom"],
+          modes: [{ name: "Normal", statsKey: "zetamac" }, { name: "Harder", statsKey: "zetamac-hard" },
+                  { name: "Custom", statsKey: "zetamac-custom" }],
+          subtitle: "Classic 120-second drill. + − × ÷, auto-advances on the right answer. "
+                    + "Play it Normal, Harder or with your own settings." },
         { key: "eighty", name: "80 in 8", glyph: "80", tint: Theme.orange, section: "MENTAL MATHS", tag: "TEST",
           page: "EightyPage", keywords: "eighty mental maths decimals fractions percentages",
           statsKeys: ["eighty", "eighty-nopenalty"],
@@ -183,7 +206,7 @@ QtObject {
           statsKeys: ["trace"], subtitle: "Follow a loop and find the final value. Ten questions in 3 minutes." },
         mock("optiver", "Optiver", "Opt", Theme.blue,
              "Candidates report all three tests at these lengths, with a point off for each wrong answer.",
-             "Invitations also list ranking, intervals, order book and memory games. Practise those with Likelihood "
+             "Invitations also list ranking, intervals, order book and memory games. Practice those with Likelihood "
              + "List, Intervals, Order Book and Battery."),
         mock("sig", "SIG", "SIG", Theme.accent,
              "Candidates report 17 typed questions in 60 minutes on probability, expected value and counting.",
@@ -214,7 +237,7 @@ QtObject {
              "Research applicants may also get machine learning and data questions, which are not covered here."),
         mock("twosigma", "Two Sigma", "2σ", Theme.orange,
              "Candidates report a test of statistics, regression and probability. The number of questions and the time are our choice.",
-             "The real test also has coding and a data set to analyse. Practise those on a computer."),
+             "The real test also has coding and a data set to analyse. Practice those on a computer."),
         mock("jane", "Jane Street", "JS", Theme.accent,
              "Candidates report 45-minute calls with three to five problems on probability, expected value and bets.",
              "Talk through your reasoning aloud, as you would on the call. After each answer, ask yourself how it changes if one rule changes."),

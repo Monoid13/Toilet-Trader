@@ -519,7 +519,7 @@ ProbabilityQuestion interviewQuestion(Random& rng, int kind)
         }
         const int n = rng.uniformInt(2, 4);
         const double v = static_cast<double>(length) / (n + 1);
-        return exactValue(n2s(n) + " points are marked at random on a " + n2s(length)
+        return exactValue(n2s(n) + " points are marked at random on " + (length == 8 ? "an " : "a ") + n2s(length)
                               + " cm stick. Expected distance in cm from the left end to the nearest mark?", v,
                           "The marks cut the stick into " + n2s(n + 1) + " pieces that all have the same average length: " + n2s(length) + "/" + n2s(n + 1)
                               + " = " + fmt(v, 2), "Geometry");

@@ -14,11 +14,17 @@
 
 #include <algorithm>
 #include <limits>
+#include <vector>
 
 namespace {
 constexpr int kMaxEntriesPerGame = 500;
 // Daily workouts are kept far longer: the streak and the day count are worked out from them.
 constexpr int kMaxDailyEntries = 10000;
+}
+
+bool StatsStore::isLessonMark(const QString& key)
+{
+    return key.startsWith(QLatin1String("learn-read:"));
 }
 
 StatsStore::StatsStore(QObject* parent)
@@ -55,6 +61,39 @@ void StatsStore::load()
 {
     const persist::ReadResult read = persist::readJson(filePath(), [](const QJsonDocument& doc) { return doc.isObject(); });
     games_ = read.doc.object().value(QStringLiteral("games")).toObject();
+    if (separateCustomZetamac())
+        save();
+}
+
+bool StatsStore::separateCustomZetamac()
+{
+    const QString standardKey = QStringLiteral("zetamac"), customKey = QStringLiteral("zetamac-custom");
+    QJsonArray standard;
+    std::vector<QJsonObject> custom;
+    for (const QJsonValue& v : games_.value(standardKey).toArray()) {
+        const QJsonObject entry = v.toObject();
+        if (entry.value(QStringLiteral("details")).toObject().value(QStringLiteral("standard")).toBool(true))
+            standard.append(v);
+        else
+            custom.push_back(entry);
+    }
+    if (custom.empty())
+        return false;
+    // Rounds already kept apart are newer, unless a clock was changed: go by the time.
+    for (const QJsonValue& v : games_.value(customKey).toArray())
+        custom.push_back(v.toObject());
+    std::stable_sort(custom.begin(), custom.end(), [](const QJsonObject& a, const QJsonObject& b) {
+        return a.value(QStringLiteral("at")).toString() < b.value(QStringLiteral("at")).toString();
+    });
+    QJsonArray entries;
+    for (std::size_t i = custom.size() > kMaxEntriesPerGame ? custom.size() - kMaxEntriesPerGame : 0; i < custom.size(); ++i)
+        entries.append(custom[i]);
+    games_[customKey] = entries;
+    if (standard.isEmpty())
+        games_.remove(standardKey);
+    else
+        games_[standardKey] = standard;
+    return true;
 }
 
 void StatsStore::save() const
@@ -157,10 +196,13 @@ void StatsStore::reload()
 
 void StatsStore::clear(const QString& game)
 {
-    if (game.isEmpty())
-        games_ = QJsonObject();
-    else
+    if (game.isEmpty()) {
+        for (const QString& key : games_.keys())
+            if (!isLessonMark(key))
+                games_.remove(key);
+    } else {
         games_.remove(game);
+    }
     save();
     ++revision_;
     emit changed();
