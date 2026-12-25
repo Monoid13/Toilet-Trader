@@ -1,11 +1,13 @@
 #include "backup.h"
 
 #include "appsettings.h"
+#include "dailyprogress.h"
 #include "mistakedeck.h"
 #include "persist.h"
 #include "pokerdata.h"
 #include "questionbank.h"
 #include "statsstore.h"
+#include "topiclog.h"
 
 #include <QDateTime>
 #include <QDir>
@@ -174,7 +176,7 @@ QString Backup::summarize(const QJsonObject& root)
     int scores = 0;
     const QJsonObject games = json(QStringLiteral("stats.json")).object().value(QStringLiteral("games")).toObject();
     for (auto it = games.begin(); it != games.end(); ++it)
-        scores += it.value().toArray().size();
+        scores += StatsStore::isLessonMark(it.key()) ? 0 : it.value().toArray().size();
     const int reviewCards = json(QStringLiteral("review.json")).object().value(QStringLiteral("cards")).toArray().size();
     const bool poker = files.contains(QStringLiteral("poker/progress.json")) || files.contains(QStringLiteral("poker/history.json"));
 
@@ -347,5 +349,7 @@ void Backup::reloadEverything()
     }
     PokerData::instance()->reload();
     MistakeDeck::instance()->reload();
+    TopicLog::instance()->reload();
+    DailyProgress::instance()->reload();
     AppSettings::instance()->reload();
 }

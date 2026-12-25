@@ -28,6 +28,8 @@ QtObject {
     readonly property color sceneWash: "#070B1A"
     readonly property real sceneWashOpacity: 0.38
     readonly property color textHalo: "#C0070B1A"
+    // Behind an open dialog or sheet (Material's own is a pale wash).
+    readonly property color dim: Qt.rgba(0, 0, 0, 0.55)
     // Monospaced type for labels, tags, clocks and scores (digits keep their width as they change).
     readonly property string fontMono: "DejaVu Sans Mono"
 

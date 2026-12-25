@@ -119,6 +119,7 @@ Page {
         anchors.centerIn: parent
 
         modal: true
+        Overlay.modal: Rectangle { color: Theme.dim }
         title: "Delete question?"
         standardButtons: Dialog.Cancel | Dialog.Ok
         onAccepted: {

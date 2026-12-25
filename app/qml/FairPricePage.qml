@@ -18,6 +18,7 @@ Page {
     // 0 set-up, 1 playing, 2 results
     property int phase: 0
     readonly property bool inGame: phase === 1
+    onInGameChanged: if (!inGame) TopicLog.flush()
     property bool newBest: false
 
     property var paper: []
@@ -62,6 +63,7 @@ Page {
         const now = Date.now()
         const ok = i === bet.correct
         const a = answers.slice()
+        kit.answered(index, i)
         a.push({ pick: i, right: ok, ms: now - shownMs, i: index })
         answers = a
         flashColor = i < 0 ? Theme.textMuted : ok ? Theme.accent : Theme.danger

@@ -1,5 +1,7 @@
 #include "timedgame.h"
 
+#include "topiclog.h"
+
 #include <algorithm>
 
 TimedGame::TimedGame(QObject* parent)
@@ -53,6 +55,7 @@ void TimedGame::endGame()
     setRunning(false);
     setFinished(true);
     emit timeLeftChanged();
+    TopicLog::instance()->flush();
     onGameOver();
     emit gameOver();
 }
@@ -64,6 +67,7 @@ void TimedGame::stop()
 
 void TimedGame::reset()
 {
+    TopicLog::instance()->flush();
     ticker_.stop();
     frozenElapsed_ = 0.0;
     setRunning(false);

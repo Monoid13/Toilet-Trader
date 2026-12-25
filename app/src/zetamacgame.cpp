@@ -5,12 +5,28 @@
 
 #include <algorithm>
 
+namespace {
+const QString kModeKey = QStringLiteral("zetamac/mode");
+}
+
 ZetamacGame::ZetamacGame(QObject* parent)
     : TimedGame(parent)
 {
-    setDurationSeconds(120);
     loadSettings();
+    setDurationSeconds(mode_ == Custom ? settings_.durationSeconds : qp::ArithmeticSettings().durationSeconds);
     connect(this, &TimedGame::durationSecondsChanged, this, &ZetamacGame::settingsChanged);
+}
+
+void ZetamacGame::setMode(Mode mode)
+{
+    if (mode == mode_ || running())
+        return;
+    if (mode_ == Custom)
+        settings_.durationSeconds = durationSeconds();
+    mode_ = mode;
+    QSettings().setValue(kModeKey, static_cast<int>(mode_));
+    emit modeChanged();
+    setDurationSeconds(mode_ == Custom ? settings_.durationSeconds : qp::ArithmeticSettings().durationSeconds);
 }
 
 bool ZetamacGame::usingDefaults() const
@@ -59,11 +75,15 @@ void ZetamacGame::pressKey(const QString& key)
 
 void ZetamacGame::start()
 {
-    settings_.durationSeconds = durationSeconds();
-    generator_.setSettings(settings_);
-    settings_ = generator_.settings();
-    emit settingsChanged();
-    saveSettings();
+    if (mode_ == Custom) {
+        settings_.durationSeconds = durationSeconds();
+        generator_.setSettings(settings_);
+        settings_ = generator_.settings();
+        emit settingsChanged();
+        saveSettings();
+    } else {
+        generator_.setSettings(mode_ == Harder ? qp::harderArithmetic() : qp::ArithmeticSettings());
+    }
 
     score_ = 0;
     solvedProblems_.clear();
@@ -96,6 +116,7 @@ void ZetamacGame::nextProblem()
 void ZetamacGame::loadSettings()
 {
     QSettings s;
+    mode_ = static_cast<Mode>(std::clamp(s.value(kModeKey, 0).toInt(), 0, static_cast<int>(Custom)));
     s.beginGroup(QStringLiteral("zetamac"));
     const qp::ArithmeticSettings d;
     settings_.addition = s.value("addition", d.addition).toBool();
@@ -110,7 +131,7 @@ void ZetamacGame::loadSettings()
     settings_.mulLeftMax = s.value("mulLeftMax", d.mulLeftMax).toInt();
     settings_.mulRightMin = s.value("mulRightMin", d.mulRightMin).toInt();
     settings_.mulRightMax = s.value("mulRightMax", d.mulRightMax).toInt();
-    setDurationSeconds(s.value("duration", d.durationSeconds).toInt());
+    settings_.durationSeconds = s.value("duration", d.durationSeconds).toInt();
     s.endGroup();
 }
 
@@ -130,7 +151,7 @@ void ZetamacGame::saveSettings() const
     s.setValue("mulLeftMax", settings_.mulLeftMax);
     s.setValue("mulRightMin", settings_.mulRightMin);
     s.setValue("mulRightMax", settings_.mulRightMax);
-    s.setValue("duration", durationSeconds());
+    s.setValue("duration", settings_.durationSeconds);
     s.endGroup();
 }
 
@@ -142,11 +163,12 @@ QVariantList ZetamacGame::breakdown() const
         const char* symbol;
         const char* name;
     };
+    const qp::ArithmeticSettings& played = generator_.settings();
     const Op ops[] = {
-        {'+', settings_.addition, "+", "Addition"},
-        {'-', settings_.subtraction, "\u2212", "Subtraction"},
-        {'*', settings_.multiplication, "\u00D7", "Multiplication"},
-        {'/', settings_.division, "\u00F7", "Division"},
+        {'+', played.addition, "+", "Addition"},
+        {'-', played.subtraction, "\u2212", "Subtraction"},
+        {'*', played.multiplication, "\u00D7", "Multiplication"},
+        {'/', played.division, "\u00F7", "Division"},
     };
     QVariantList list;
     for (const Op& op : ops) {

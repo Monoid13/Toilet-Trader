@@ -1,6 +1,7 @@
 #include "optionsgame.h"
 
 #include "mistakedeck.h"
+#include "topiclog.h"
 
 #include "quantcore/drill.hpp"
 
@@ -104,6 +105,10 @@ void OptionsGame::skip()
 
 void OptionsGame::record(Verdict verdict, int given)
 {
+    TopicLog::instance()->add(qp::drillFromOptions(paper_[results_.size()]),
+                              verdict == Verdict::Correct ? qp::DrillGrade::Correct
+                              : verdict == Verdict::Wrong ? qp::DrillGrade::Wrong
+                                                          : qp::DrillGrade::Skipped);
     results_.push_back({verdict, given});
     emit progressChanged();
     emit answered(verdict == Verdict::Correct ? QStringLiteral("correct")

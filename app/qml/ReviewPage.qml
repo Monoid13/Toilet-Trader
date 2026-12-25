@@ -13,6 +13,11 @@ Page {
     readonly property bool inGame: session.running
 
     function handleBack() {
+        // The last answer's working is still up: go on to the results.
+        if (!session.running && play.revealing) {
+            play.revealing = false
+            return true
+        }
         if (session.running) {
             play.revealing = false
             session.reset()
@@ -50,6 +55,7 @@ Page {
         id: confirmClear
         anchors.centerIn: parent
         modal: true
+        Overlay.modal: Rectangle { color: Theme.dim }
         title: "Clear the deck?"
         standardButtons: Dialog.Cancel | Dialog.Ok
         onAccepted: MistakeDeck.clear()
@@ -75,7 +81,7 @@ Page {
         ActionScaffold {
             primaryText: page.deck.due > 0
                          ? (page.deck.due > 20 ? "Review 20 of " + page.deck.due + " due" : "Review " + page.deck.due + " due")
-                         : page.deck.active > 0 ? "Practise early" : ""
+                         : page.deck.active > 0 ? "Practice early" : ""
             onPrimaryClicked: page.begin(page.deck.due === 0)
 
             GameHeader {
@@ -86,8 +92,10 @@ Page {
             Label {
                 Layout.fillWidth: true
                 visible: page.deck.total === 0
-                text: "No mistakes saved yet. Wrong answers from 80 in 8, Number Sequences, Quick Estimates, "
-                      + "Probability & EV, Stats Sprint, Counting Sprint, Options Basics, Order Book and the Daily Workout land here."
+                text: "No mistakes saved yet. Wrong answers land here from the Daily Workout, Weak Spots, the mock assessments, "
+                      + "the reasoning drills and the question games: 80 in 8, both sequence games, Quick Estimates, "
+                      + "Whole Numbers, Probability & EV, Fair Price, Stats Sprint, Counting Sprint, Quant Maths, "
+                      + "Options Basics and Order Book."
                 color: Theme.text
                 wrapMode: Text.WordWrap
             }
@@ -172,7 +180,7 @@ Page {
                 visible: page.deck.due === 0 && page.deck.nextDue !== ""
                 horizontalAlignment: Text.AlignHCenter
                 text: "Nothing due today. Next due: " + page.shortDate(page.deck.nextDue)
-                      + ". Practising early doesn't change the schedule."
+                      + ". Practicing early doesn't change the schedule."
                 color: Theme.textMuted
                 wrapMode: Text.WordWrap
             }
@@ -187,8 +195,9 @@ Page {
                 }
                 Label {
                     Layout.fillWidth: true
-                    text: "Only wrong answers are saved: not skips or near misses. Zetamac, Fermi Markets and "
-                          + "Pattern Matrix are left out; Fermi questions in the Daily Workout are included. The deck keeps up to 300 cards."
+                    text: "Only wrong answers are saved: not skips or near misses. Zetamac, Fermi Markets, Pattern Matrix and "
+                          + "the trading, memory and reaction games are left out. The Daily Workout's arithmetic and Fermi "
+                          + "questions are included. The deck keeps up to 300 cards."
                     color: Theme.textMuted
                     font.pixelSize: 13
                     wrapMode: Text.WordWrap

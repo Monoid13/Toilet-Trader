@@ -17,6 +17,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <map>
 #include <set>
 
 namespace {
@@ -317,6 +318,17 @@ std::vector<RunnerItem> MistakeDeck::session(bool early, int limit) const
     for (std::size_t i : picked)
         items.push_back(toRunnerItem(cards_[i]));
     return items;
+}
+
+std::vector<std::pair<qp::Topic, int>> MistakeDeck::topicCounts() const
+{
+    std::map<qp::Topic, int> counts;
+    for (const Card& c : cards_)
+        if (c.state.box <= qp::kLeitnerBoxes)
+            ++counts[{c.game.toStdString(), c.topic.toStdString()}];
+    std::vector<std::pair<qp::Topic, int>> list(counts.begin(), counts.end());
+    std::stable_sort(list.begin(), list.end(), [](const auto& a, const auto& b) { return a.second > b.second; });
+    return list;
 }
 
 int MistakeDeck::review(const QString& id, qp::ReviewOutcome outcome)

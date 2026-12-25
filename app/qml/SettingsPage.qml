@@ -11,8 +11,18 @@ Page {
     title: "Settings"
     background: PageBackground {}
 
-    // Games that record scores, in launcher order.
-    readonly property var scoredGames: GameCatalog.games.filter(g => g.statsKeys.length > 0)
+    // Games that record scores, in launcher order. Zetamac's modes are listed, and reset, one by one.
+    readonly property var scoredGames: {
+        const rows = []
+        for (const g of GameCatalog.games) {
+            if (g.modes)
+                rows.push(...g.modes.map(m => ({ name: "Zetamac " + m.name, glyph: g.glyph, tint: g.tint,
+                                                 statsKeys: [m.statsKey] })))
+            else if (g.statsKeys.length > 0)
+                rows.push(g)
+        }
+        return rows
+    }
 
     function playsOf(game) {
         return game.statsKeys.reduce((sum, key) => sum + StatsStore.plays(key), 0)
@@ -72,6 +82,7 @@ Page {
         id: confirmImport
         anchors.centerIn: parent
         modal: true
+        Overlay.modal: Rectangle { color: Theme.dim }
         title: "Restore this backup?"
         standardButtons: Dialog.Cancel | Dialog.Ok
         onAccepted: {
@@ -96,6 +107,7 @@ Page {
         id: confirmUndo
         anchors.centerIn: parent
         modal: true
+        Overlay.modal: Rectangle { color: Theme.dim }
         title: "Undo the last import?"
         standardButtons: Dialog.Cancel | Dialog.Ok
         onAccepted: page.showBackupResult(Backup.undoImport(), "Your data from before the import is back.")
@@ -109,20 +121,23 @@ Page {
     Dialog {
         id: confirmReset
         anchors.centerIn: parent
-
+        width: Math.min(page.width - 24, 348)
         modal: true
+        Overlay.modal: Rectangle { color: Theme.dim }
         title: "Reset statistics?"
         standardButtons: Dialog.Cancel | Dialog.Reset
         onReset: {
             StatsStore.clear()
             QuestionBank.resetProgress()
+            TopicLog.clear()
+            DailyProgress.clear()
             close()
         }
         Label {
-            width: Math.min(page.width - 96, 300)
+            width: confirmReset.availableWidth
             wrapMode: Text.WordWrap
-            text: "All game scores, the daily streak and solved / review marks will be erased. "
-                  + "Stars, notes, highlights and the mistake deck are kept."
+            text: "All game scores, the daily streak, today's unfinished workout, Weak Spots and solved / review marks "
+                  + "will be erased. Stars, notes, highlights, the mistake deck and the lessons you've read are kept."
         }
     }
 
@@ -132,6 +147,7 @@ Page {
         property var game: null
         anchors.centerIn: parent
         modal: true
+        Overlay.modal: Rectangle { color: Theme.dim }
         title: game ? "Reset " + game.name + "?" : ""
         standardButtons: Dialog.Cancel | Dialog.Reset
         onReset: {

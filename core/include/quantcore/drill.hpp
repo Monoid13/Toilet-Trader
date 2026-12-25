@@ -14,6 +14,7 @@
 #include "quantcore/random.hpp"
 #include "quantcore/sequences.hpp"
 #include "quantcore/statistics.hpp"
+#include "quantcore/wholenumbers.hpp"
 
 #include <string>
 #include <vector>
@@ -27,7 +28,7 @@ enum class DrillKind { Choice, Integer, Estimate };
 enum class DrillGrade { Correct, Close, Wrong, Skipped };
 
 struct DrillItem {
-    std::string game;    // zetamac, eighty, sequences, estimates, probability, stats, options, orderbook, fermi, counting
+    std::string game;    // its key in the launcher: zetamac, eighty, ... ("algorithms" is only in the mocks)
     std::string section; // for display: "80 in 8", "Order book", ...
     std::string topic;
     std::string prompt;  // UTF-8
@@ -58,6 +59,9 @@ std::string formatDrillNumber(double value);
 // A stable identity for a question: 16 hex digits of FNV-1a over the game, the prompt and (for order-book
 // questions) the book, tape and events. The same on every platform.
 std::string drillKey(const DrillItem& item);
+// The same for a whole paper, choices and answers included: a paper saved half done is only carried on if the app
+// would still ask exactly the same.
+std::string paperKey(const std::vector<DrillItem>& paper);
 
 DrillItem drillFromArithmetic(const ArithmeticProblem& problem);
 DrillItem drillFromEighty(const EightyQuestion& question);
@@ -72,8 +76,11 @@ DrillItem drillFromFermi(Random& rng, const FermiQuestion& question);
 DrillItem drillFromCounting(const CountingQuestion& question);
 DrillItem drillFromQuant(const QuantQuestion& question);
 DrillItem drillFromFairBet(const FairBet& bet);
-// Logic questions keep their four choices; trace and algorithm answers are typed.
+// As asked in the mocks: logic questions keep their four choices; trace and algorithm answers are typed.
 DrillItem drillFromChallenge(const ChallengeQuestion& question);
+// As played in the reasoning drill of this mode ("routes", "trace", ...): always multiple choice.
+DrillItem drillFromChallenge(const ChallengeQuestion& question, const std::string& mode);
+DrillItem drillFromWhole(const WholePuzzle& puzzle);
 // 80 in 8 and sums typed instead of chosen.
 DrillItem drillTyped(const EightyQuestion& question);
 

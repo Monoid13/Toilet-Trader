@@ -1,6 +1,7 @@
 #include "eightygame.h"
 
 #include "mistakedeck.h"
+#include "topiclog.h"
 
 #include "quantcore/drill.hpp"
 
@@ -80,6 +81,10 @@ void EightyGame::skip()
 
 void EightyGame::record(Verdict verdict, const QString& given)
 {
+    TopicLog::instance()->add(qp::drillFromEighty(paper_[results_.size()]),
+                              verdict == Verdict::Correct ? qp::DrillGrade::Correct
+                              : verdict == Verdict::Wrong ? qp::DrillGrade::Wrong
+                                                          : qp::DrillGrade::Skipped);
     results_.push_back({verdict, given});
     emit progressChanged();
     emit answered(verdict == Verdict::Correct ? QStringLiteral("correct")

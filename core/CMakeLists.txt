@@ -22,6 +22,7 @@ add_library(quantcore STATIC
     include/quantcore/drill.hpp
     include/quantcore/leitner.hpp
     include/quantcore/workout.hpp
+    include/quantcore/skills.hpp
     include/quantcore/window_layout.hpp
     include/quantcore/counting.hpp
     include/quantcore/position.hpp
@@ -62,6 +63,7 @@ add_library(quantcore STATIC
     src/drill.cpp
     src/leitner.cpp
     src/workout.cpp
+    src/skills.cpp
     src/window_layout.cpp
     src/counting.cpp
     src/position.cpp

@@ -1,5 +1,8 @@
 #include "gamekit.h"
 
+#include "mistakedeck.h"
+#include "topiclog.h"
+
 #include "quantcore/battery.hpp"
 #include "quantcore/challenge.hpp"
 #include "quantcore/mock.hpp"
@@ -54,7 +57,9 @@ QVariantMap GameKit::mockPlan(const QString& key) const
 QVariantList GameKit::challengePaper(const QString& mode)
 {
     QVariantList list;
+    paper_.clear();
     for (const auto& q : qp::challengePaper(rng_, mode.toStdString())) {
+        paper_.push_back(qp::drillFromChallenge(q, mode.toStdString()));
         QStringList choices;
         for (const auto& choice : q.choices)
             choices << text(choice);
@@ -302,7 +307,9 @@ int GameKit::sizeUpSeconds() const
 QVariantList GameKit::fairPricePaper()
 {
     QVariantList paper;
+    paper_.clear();
     for (const qp::FairBet& b : qp::generateFairPricePaper(rng_)) {
+        paper_.push_back(qp::drillFromFairBet(b));
         QVariantList choices, mistakes;
         for (const qp::Rational& c : b.choices)
             choices << text(qp::formatFairPrice(c));
@@ -331,7 +338,9 @@ int GameKit::fairPriceSeconds() const
 QVariantList GameKit::wholeNumbersPaper()
 {
     QVariantList paper;
-    for (const qp::WholePuzzle& w : qp::generateWholeNumbersPaper(rng_))
+    paper_.clear();
+    for (const qp::WholePuzzle& w : qp::generateWholeNumbersPaper(rng_)) {
+        paper_.push_back(qp::drillFromWhole(w));
         paper << QVariantMap{
             {QStringLiteral("tier"), w.tier},
             {QStringLiteral("kind"), static_cast<int>(w.kind)},
@@ -340,12 +349,28 @@ QVariantList GameKit::wholeNumbersPaper()
             {QStringLiteral("answer"), QString::number(w.answer)},
             {QStringLiteral("working"), text(w.working)},
         };
+    }
     return paper;
 }
 
 int GameKit::wholeNumbersSeconds() const
 {
     return qp::kWholeSeconds;
+}
+
+void GameKit::answered(int index, int choice, const QString& typed)
+{
+    if (index < 0 || index >= static_cast<int>(paper_.size()))
+        return;
+    const qp::DrillItem& d = paper_[static_cast<std::size_t>(index)];
+    const bool chosen = choice >= 0 && choice < static_cast<int>(d.choices.size());
+    const qp::DrillGrade grade = chosen ? qp::gradeChoice(d, choice)
+                                 : typed.isEmpty() ? qp::DrillGrade::Skipped
+                                                   : qp::gradeTyped(d, typed.toStdString());
+    TopicLog::instance()->add(d, grade);
+    if (grade == qp::DrillGrade::Wrong)
+        MistakeDeck::instance()->add(d, chosen ? text(d.choices[static_cast<std::size_t>(choice)]) : typed,
+                                     QStringLiteral("game"));
 }
 
 QVariantList GameKit::switchTrials(int phase, int count)

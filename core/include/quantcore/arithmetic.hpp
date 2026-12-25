@@ -31,6 +31,10 @@ struct ArithmeticSettings {
     bool anyOperationEnabled() const { return addition || subtraction || multiplication || division; }
 };
 
+// Zetamac's Harder mode: sums of numbers from 50 to 999 and products of 6–19 by 12–99, and both in reverse. The
+// defaults above are its Normal mode.
+ArithmeticSettings harderArithmetic();
+
 struct ArithmeticProblem {
     std::string text;
     long long answer = 0;

@@ -25,6 +25,15 @@ void fnv(std::uint64_t& hash, const std::string& text)
     }
 }
 
+constexpr std::uint64_t kFnvStart = 14695981039346656037ULL;
+
+std::string hexText(std::uint64_t hash)
+{
+    char buf[17];
+    std::snprintf(buf, sizeof buf, "%016llx", static_cast<unsigned long long>(hash));
+    return buf;
+}
+
 } // namespace
 
 DrillGrade gradeChoice(const DrillItem& item, int choice)
@@ -82,7 +91,7 @@ std::string formatDrillNumber(double value)
 
 std::string drillKey(const DrillItem& item)
 {
-    std::uint64_t hash = 14695981039346656037ULL;
+    std::uint64_t hash = kFnvStart;
     fnv(hash, item.game);
     fnv(hash, "\x1f");
     fnv(hash, item.prompt);
@@ -96,9 +105,23 @@ std::string drillKey(const DrillItem& item)
             fnv(hash, e);
         }
     }
-    char buf[17];
-    std::snprintf(buf, sizeof buf, "%016llx", static_cast<unsigned long long>(hash));
-    return buf;
+    return hexText(hash);
+}
+
+std::string paperKey(const std::vector<DrillItem>& paper)
+{
+    std::uint64_t hash = kFnvStart;
+    for (const DrillItem& d : paper) {
+        fnv(hash, drillKey(d));
+        for (const std::string& c : d.choices) {
+            fnv(hash, "\x1f");
+            fnv(hash, c);
+        }
+        fnv(hash, "\x1f");
+        fnv(hash, d.answer);
+        fnv(hash, "\x1f");
+    }
+    return hexText(hash);
 }
 
 DrillItem drillFromArithmetic(const ArithmeticProblem& problem)
@@ -320,6 +343,35 @@ DrillItem drillFromChallenge(const ChallengeQuestion& question)
         d.kind = DrillKind::Integer;
         d.value = std::stod(d.answer);
     }
+    return d;
+}
+
+DrillItem drillFromChallenge(const ChallengeQuestion& question, const std::string& mode)
+{
+    DrillItem d;
+    d.game = mode;
+    d.section = question.kind;
+    d.topic = question.kind;
+    d.prompt = question.prompt;
+    d.kind = DrillKind::Choice;
+    d.choices = question.choices;
+    d.correct = question.correct;
+    d.answer = question.choices[static_cast<std::size_t>(question.correct)];
+    d.explanation = question.working;
+    return d;
+}
+
+DrillItem drillFromWhole(const WholePuzzle& puzzle)
+{
+    DrillItem d;
+    d.game = "wholenumbers";
+    d.section = "Whole Numbers";
+    d.topic = wholeKindName(puzzle.kind);
+    d.prompt = puzzle.prompt;
+    d.kind = DrillKind::Integer;
+    d.value = static_cast<double>(puzzle.answer);
+    d.answer = integerText(puzzle.answer);
+    d.explanation = puzzle.working;
     return d;
 }
 

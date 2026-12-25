@@ -26,7 +26,7 @@ public:
     Q_INVOKABLE QVariantMap module(const QString& id) const;
     // { id, title, summary, minutes, module, moduleTitle, moduleGlyph, number, count, position, total,
     //   prevId, prevTitle, nextId, nextTitle, body: [{ type, text }], examples: [{ id, title, problem,
-    //   solution, answer }], traps: [..], practise: [game keys] }, or an empty map.
+    //   solution, answer }], traps: [..], practice: [game keys] }, or an empty map.
     Q_INVOKABLE QVariantMap lesson(const QString& id) const;
     // Every lesson id in course order.
     Q_INVOKABLE QStringList lessonIds() const;

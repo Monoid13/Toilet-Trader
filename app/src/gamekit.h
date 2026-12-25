@@ -6,7 +6,10 @@
 #include <QVariantMap>
 #include <QtQml/qqmlregistration.h>
 
+#include "quantcore/drill.hpp"
 #include "quantcore/random.hpp"
+
+#include <vector>
 
 // The generators and scoring rules of the assessment-style games (Tower, Likelihood List, Intervals, Battery,
 // Arrow Game, Reaction Time, Size Up, Fair Price, Whole Numbers, Two Rules and Look Back), handed to QML as plain
@@ -83,6 +86,11 @@ public:
     // [{ kind, level, prompt, choices: [text], correct, working }]
     Q_INVOKABLE QVariantList challengePaper(const QString& mode);
 
+    // Tells the mistake deck and Weak Spots how question `index` of the last Fair Price, Whole Numbers or reasoning
+    // paper went: the choice tapped or the number typed. Neither (−1 and "") is a skip.
+    // The page calls TopicLog.flush() when the round is over.
+    Q_INVOKABLE void answered(int index, int choice, const QString& typed = QString());
+
     // ---- Two Rules ----
     // [{ digit, rule, switched, answerLeft, incongruent }]
     Q_INVOKABLE QVariantList switchTrials(int phase, int count);
@@ -95,4 +103,5 @@ public:
 
 private:
     qp::Random rng_;
+    std::vector<qp::DrillItem> paper_;
 };

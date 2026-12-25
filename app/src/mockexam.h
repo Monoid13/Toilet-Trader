@@ -15,10 +15,12 @@ class MockExam : public DrillRunner {
     QML_ELEMENT
 
     Q_PROPERTY(QString key READ key WRITE setKey NOTIFY keyChanged)
-    // The exam's sections: [{ name, count, seconds, sharesClock, perQuestion, negative }]
+    // The exam's sections: [{ name, count, seconds, sharesClock, perQuestion, negative, soloSeconds, rounded, exact }].
+    // soloSeconds is its time when practiced on its own; rounded and exact say whether it has typed answers graded
+    // with a margin, and sums graded without one.
     Q_PROPERTY(QVariantList sections READ sections NOTIFY keyChanged)
     Q_PROPERTY(bool interview READ interview NOTIFY keyChanged)
-    // The section being practised on its own, or -1 for the whole exam.
+    // The section being practiced on its own, or -1 for the whole exam.
     Q_PROPERTY(int part READ part NOTIFY progressChanged)
     // Between sections: the next one's clock has not started.
     Q_PROPERTY(bool waiting READ waiting NOTIFY progressChanged)
@@ -40,7 +42,7 @@ public:
 
     QString key() const { return key_; }
     void setKey(const QString& key);
-    QVariantList sections() const;
+    QVariantList sections() const { return sections_; }
     bool interview() const { return exam_ && exam_->interview; }
     int part() const { return part_; }
     bool waiting() const { return waiting_; }
@@ -84,6 +86,9 @@ private:
     int current() const;
     const qp::MockSection& sectionAt(int played) const;
     int lengthOf(int played) const;
+    void describeSections();
+    // The time a section of the exam gets when it is practiced on its own.
+    int soloSeconds(std::size_t section) const;
     double netOf(int first, int count) const;
     // Leaves questions up to `index` as not reached.
     void leaveTo(int index);
@@ -100,6 +105,7 @@ private:
 
     const qp::MockExam* exam_ = nullptr;
     QString key_;
+    QVariantList sections_;
     qp::Random rng_;
     std::vector<Played> played_;
     std::vector<int> unreached_;

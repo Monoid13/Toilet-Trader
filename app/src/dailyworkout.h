@@ -31,20 +31,27 @@ public:
     QString sectionPosition() const;
     QVariantList breakdown() const;
 
-    Q_INVOKABLE void startDaily();
+    // Today's workout from the first question. A scored one is saved as it goes (see DailyProgress); once today's is
+    // done, a replay is not.
+    Q_INVOKABLE void startDaily(bool scored);
+    // Carries on with today's saved workout. False when there is none.
+    Q_INVOKABLE bool resumeDaily();
     Q_INVOKABLE void startPractice();
     // Points per section by game key, for the stats: { zetamac: 8, eighty: 3, ... }
     Q_INVOKABLE QVariantMap sectionScores() const;
 
 protected:
     void onGraded(std::size_t i, qp::DrillGrade grade, const QString& given) override;
+    void onGameOver() override;
 
 private:
-    void begin(const std::vector<qp::DrillItem>& drills);
+    void loadToday(bool scored);
     // Section of question i, from the fixed section sizes.
     static int sectionOf(int i, int* position = nullptr);
 
     qp::Random rng_;
     QString mode_ = QStringLiteral("daily");
     QString date_;
+    bool saves_ = false;
+    QString paper_; // its key, while it is saved
 };

@@ -15,6 +15,18 @@ void orderRange(int& lo, int& hi)
 
 } // namespace
 
+ArithmeticSettings harderArithmetic()
+{
+    ArithmeticSettings s;
+    s.addLeftMin = s.addRightMin = 50;
+    s.addLeftMax = s.addRightMax = 999;
+    s.mulLeftMin = 6;
+    s.mulLeftMax = 19;
+    s.mulRightMin = 12;
+    s.mulRightMax = 99;
+    return s;
+}
+
 ArithmeticGenerator::ArithmeticGenerator(ArithmeticSettings settings)
 {
     setSettings(settings);

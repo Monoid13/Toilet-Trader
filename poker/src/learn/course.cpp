@@ -47,7 +47,7 @@ std::vector<Chapter> build() {
                    C("Board:Ts Js Qd Kc Ah|Player 1:2c 3d|Player 2:7h 7s"),
                    P("The board makes an ace-high straight. Nobody can beat it with their own cards, so everyone still in the hand splits the pot - even the pair of sevens plays the board."),
                    T("Common mix-ups", "A flush beats a straight. A full house beats a flush. Two pair is only ever two pairs plus one kicker - if three pairs are possible, the lowest pair does not count. And suits never break ties."),
-                   D(4, "Practise: Read the showdown drill"),
+                   D(4, "Practice: Read the showdown drill"),
                }});
 
   c.push_back({"hand", "3. How a hand is played", "Button, blinds, the four betting rounds and the showdown - with a full example.",
@@ -99,7 +99,7 @@ std::vector<Chapter> build() {
                    H("How to enter the pot"),
                    L("If nobody has raised yet, raise (about 2.5 big blinds) or fold. Just calling the big blind (limping) is usually a mistake.\nIf someone has raised, play tighter: re-raise your best hands, call with good hands that play well, fold the rest.\nThe big blind gets a discount - you already have one big blind in - so you can call raises with more hands there."),
                    T("Suited vs offsuit", "Suited hands (both cards the same suit, like A-5 of hearts) are worth a little more because they can make flushes, but not as much as many beginners think: about 2-3% more equity."),
-                   D(0, "Practise: Preflop decisions drill"),
+                   D(0, "Practice: Preflop decisions drill"),
                }});
 
   c.push_back({"odds", "7. Pot odds, outs and equity", "The maths behind every call, made simple.",
@@ -119,8 +119,8 @@ std::vector<Chapter> build() {
                    H("Implied odds"),
                    P("Sometimes a call is worth it even without the direct odds, because you will win extra chips later when you hit. Implied odds are biggest when your opponent has a big stack and a strong hand they will not fold."),
                    T("Let the app help", "During your turn the side panel shows your chance to win and the equity you need. The coach's explanations use exactly these numbers."),
-                   D(2, "Practise: Pot odds & bet math drill"),
-                   D(3, "Practise: Counting outs drill"),
+                   D(2, "Practice: Pot odds & bet math drill"),
+                   D(3, "Practice: Counting outs drill"),
                }});
 
   c.push_back({"board", "8. Reading the board", "Nuts, board textures and how strong your hand really is.",
@@ -150,9 +150,9 @@ std::vector<Chapter> build() {
                    R("1/3 pot|Small c-bets on dry boards; thin value; cheap bluffs.\n1/2 to 2/3 pot|The standard size for most value bets and semi-bluffs.\nPot|Strong hands on wet boards, to charge draws.\nOverbet (more than pot)|Very strong hands or bluffs on the river when the opponent's range is weak."),
                    H("The bluff math"),
                    P("A bluff of B into a pot of P only needs to work B / (P + B) of the time. A half-pot bluff needs 33% folds; a pot-sized bluff needs 50%. Against players who rarely fold, bluff less and value bet more."),
-                   D(5, "Practise: Flop decisions drill"),
-                   D(6, "Practise: Turn decisions drill"),
-                   D(7, "Practise: River decisions drill"),
+                   D(5, "Practice: Flop decisions drill"),
+                   D(6, "Practice: Turn decisions drill"),
+                   D(7, "Practice: River decisions drill"),
                    T("Don't bluff calling stations", "If a player calls everything, bluffs lose money. Bet your good hands bigger against them instead."),
                }});
 

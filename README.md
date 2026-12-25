@@ -3,14 +3,14 @@
 **Quant trader interview practice for your toilet breaks.**
 
 Toilet Trader is a short-session practice app for quant trading interviews and online assessments. It has
-57 games, from mental maths and probability to market making and pattern puzzles, plus a Learning Zone with
+58 games, from mental maths and probability to market making and pattern puzzles, plus a Learning Zone with
 notes on the topics they test. It runs on Android and Windows.
 
 <p align="center">
-  <img src="docs/images/home.png" width="200" alt="Practice screen with the Daily Workout and the game launcher">
+  <img src="docs/images/home.png" width="200" alt="Practice screen with the Daily Workout, Review Mistakes, Weak Spots and the game launcher">
   <img src="docs/images/learn.png" width="200" alt="Learn tab listing the Learning Zone modules">
   <img src="docs/images/lesson.png" width="200" alt="A lesson with key ideas, formulas and worked examples">
-  <img src="docs/images/stats.png" width="200" alt="Progress screen with personal bests and score history">
+  <img src="docs/images/stats.png" width="200" alt="Progress screen with weak spots, personal bests and score history">
 </p>
 
 ## Download
@@ -31,19 +31,26 @@ the games, grouped into sections. Touch and hold a game for its description and 
 
 ### Daily and review
 
-- **Daily Workout:** 30 untimed questions that are the same for everyone on the same day.
-- **Review Mistakes:** wrong answers come back on a schedule until you get them right.
+- **Daily Workout:** 30 untimed questions that are the same for everyone on the same day. Leave half way and
+  **Resume** picks it up again later that day.
+- **Review Mistakes:** wrong answers come back on a schedule until you get them right. They come from the Daily
+  Workout, Weak Spots, the mock assessments, the reasoning drills and the maths, probability, options and order book
+  questions.
+- **Weak Spots:** shows the topics you get wrong most and gives you 10 new questions on them. Tap a topic to practice
+  just that one.
 
 <table align="center">
   <tr>
     <td align="center"><img src="docs/images/games/daily.png" width="180" alt="Daily Workout question screen"><br><b>Daily Workout</b></td>
     <td align="center"><img src="docs/images/games/review.png" width="180" alt="Review Mistakes screen with its settings"><br><b>Review Mistakes</b></td>
+    <td align="center"><img src="docs/images/games/weakspots.png" width="180" alt="Weak Spots listing the five weakest topics"><br><b>Weak Spots</b></td>
   </tr>
 </table>
 
 ### Mental maths
 
-- **Zetamac Arithmetic:** the classic 120-second drill of +, −, × and ÷.
+- **Zetamac Arithmetic:** the classic 120-second drill of +, −, × and ÷. Play it Normal, Harder (bigger numbers) or
+  Custom (your own time and ranges). Each has its own scores.
 - **80 in 8:** 80 multiple-choice questions in 8 minutes, with no calculator.
 - **Number Sequences:** 20 next-term puzzles in 10 minutes.
 - **Harder Sequences:** 15 tougher next-term puzzles in 10 minutes.
@@ -179,7 +186,7 @@ set's page in the app says which parts are reported and which are our choice. Sc
 | [D. E. Shaw](https://www.deshaw.com/careers/interviewing-guide) | Interview: 6 in 45 min | [Reported call length](https://quantvault.org/de-shaw-prop-trading-interview.html) and topics, our count |
 
 Tests hide every answer until the end and don't let you go back. Interviews show the working after each question and
-stop the clock while you read it. Answers can be typed as decimals or fractions. You can practise one section on its
+stop the clock while you read it. Answers can be typed as decimals or fractions. You can practice one section on its
 own; only full sets go in your history, on a ten-point scale. A close estimate scores half. Wrong answers go to
 Review Mistakes, and the results show your pace and accuracy in each section.
 
@@ -244,7 +251,7 @@ Review Mistakes, and the results show your pace and accuracy in each section.
 
 The **Learn** tab holds 12 modules, 57 short lessons and 216 worked examples. Topics include mental maths, poker,
 probability, correcting a mean, ordering from clues and tracing conditional loops. Each lesson covers key ideas
-and common traps. Answers stay folded until you open them. **Practise this** buttons open the games that drill the topic.
+and common traps. Answers stay folded until you open them. **Practice this** buttons open the games that drill the topic.
 Mark a lesson as read to track your progress. There are no quizzes: the games are the practice.
 
 ## Study
@@ -323,7 +330,8 @@ Tap **Delete question**, or long-press a question in the list. Built-in question
 ### Data files
 
 The files are `stats.json` (scores, including Daily Workout results), `review.json` (the mistake deck),
-`questions.json` (your questions) and `progress.json` (progress, stars, notes and highlights). Poker data is in
+`skills.json` (your latest answers on each topic, for Weak Spots), `daily.json` (today's workout while it is half
+done), `questions.json` (your questions) and `progress.json` (progress, stars, notes and highlights). Poker data is in
 `poker/`. Each file is saved as `<file>.bak`, and a file that cannot be read is kept as `<name>.unreadable-<date>.json`.
 Backups leave out the `.bak` and `.unreadable-` copies.
 

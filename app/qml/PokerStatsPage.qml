@@ -19,6 +19,7 @@ Page {
         anchors.centerIn: parent
 
         modal: true
+        Overlay.modal: Rectangle { color: Theme.dim }
         title: "Reset poker stats?"
         standardButtons: Dialog.Cancel | Dialog.Reset
         onReset: { PokerData.resetProgress(); close() }

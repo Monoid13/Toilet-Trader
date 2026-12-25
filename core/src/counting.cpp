@@ -363,13 +363,19 @@ CountingQuestion generateCountingQuestion(Random& rng, CountingKind kind)
         q.params = {m, w, k};
         q.answer = choose(m + w, k) - choose(m, k);
         const std::string ks = std::to_string(k), ms = std::to_string(m), ws = std::to_string(w);
-        q.text = pickText(rng, {"A committee of " + ks + " is chosen from " + ms + " men and " + ws
-                                    + " women. How many committees include at least one woman?",
-                                "A team of " + ks + " is picked from " + ms + " juniors and " + ws
-                                    + " seniors. How many teams have at least one senior?",
-                                "A bag holds " + ms + " plain and " + ws + " striped marbles, all different. How many "
-                                    "ways are there to take " + ks + " marbles that include at least one striped one?"});
-        q.explanation = "All committees minus the all-men ones: C(" + std::to_string(m + w) + ", " + std::to_string(k)
+        const std::vector<std::string> texts{
+            "A committee of " + ks + " is chosen from " + ms + " men and " + ws
+                + " women. How many committees include at least one woman?",
+            "A team of " + ks + " is picked from " + ms + " juniors and " + ws
+                + " seniors. How many teams have at least one senior?",
+            "A bag holds " + ms + " plain and " + ws + " striped marbles, all different. How many "
+                "ways are there to take " + ks + " marbles that include at least one striped one?"};
+        const int story = rng.uniformInt(0, 2);
+        q.text = texts[static_cast<std::size_t>(story)];
+        static const char* const without[] = {"All committees minus the all-men ones: C(",
+                                              "All teams minus the all-junior ones: C(",
+                                              "All handfuls minus the all-plain ones: C("};
+        q.explanation = std::string(without[story]) + std::to_string(m + w) + ", " + std::to_string(k)
                         + ")" + kMinus + "C(" + std::to_string(m) + ", " + std::to_string(k) + ") = "
                         + num(choose(m + w, k)) + kMinus + num(choose(m, k)) + " = " + num(q.answer) + ".";
         break;
@@ -400,13 +406,18 @@ CountingQuestion generateCountingQuestion(Random& rng, CountingKind kind)
         q.params = {n, k};
         q.answer = choose(n - k + 1, k);
         const std::string ns = std::to_string(n), ks = std::to_string(k);
-        q.text = pickText(rng, {"How many strings of " + ns + " bits have exactly " + ks
-                                    + " ones, with no two ones next to each other?",
-                                "In how many ways can " + ks + " people sit in a row of " + ns
-                                    + " seats so that no two of them sit side by side? (Only which seats are taken counts.)",
-                                "In how many ways can you pick " + ks + " of " + ns
-                                    + " fence posts in a line to paint red, with no two red posts next to each other?"});
-        q.explanation = "Lay out the " + std::to_string(n - k) + " zeros; the ones go in " + std::to_string(k)
+        const std::vector<std::string> texts{
+            "How many strings of " + ns + " bits have exactly " + ks
+                + " ones, with no two ones next to each other?",
+            "In how many ways can " + ks + " people sit in a row of " + ns
+                + " seats so that no two of them sit side by side? (Only which seats are taken counts.)",
+            "In how many ways can you pick " + ks + " of " + ns
+                + " fence posts in a line to paint red, with no two red posts next to each other?"};
+        const int story = rng.uniformInt(0, 2);
+        q.text = texts[static_cast<std::size_t>(story)];
+        static const char* const laidOut[] = {" zeros; the ones go in ", " empty seats; the people go in ",
+                                              " unpainted posts; the red ones go in "};
+        q.explanation = "Lay out the " + std::to_string(n - k) + laidOut[story] + std::to_string(k)
                         + " of the " + std::to_string(n - k + 1) + " gaps: " + chooseWorking(n - k + 1, k) + ".";
         break;
     }

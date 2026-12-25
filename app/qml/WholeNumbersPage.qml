@@ -16,6 +16,7 @@ Page {
     // 0 set-up, 1 playing, 2 results
     property int phase: 0
     readonly property bool inGame: phase === 1
+    onInGameChanged: if (!inGame) TopicLog.flush()
     property bool newBest: false
 
     property var paper: []
@@ -58,6 +59,7 @@ Page {
             return
         const ok = given !== "" && String(Number(given)) === puzzle.answer
         const a = answers.slice()
+        kit.answered(index, -1, given.replace("-", "−"))
         a.push({ given: given, right: ok, i: index })
         answers = a
         flashColor = given === "" ? Theme.textMuted : ok ? Theme.accent : Theme.danger

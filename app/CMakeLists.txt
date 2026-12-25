@@ -71,6 +71,8 @@ set(QUANTPREP_QML_FILES
     qml/DrillPlay.qml
     qml/DailyPage.qml
     qml/ReviewPage.qml
+    qml/WeakSpotsPage.qml
+    qml/TopicRow.qml
     qml/GameCatalog.qml
     qml/GameHeader.qml
     qml/ActionScaffold.qml
@@ -160,6 +162,9 @@ qt_add_qml_module(QuantPrep
         src/bookview.h src/bookview.cpp
         src/drillrunner.h src/drillrunner.cpp
         src/mistakedeck.h src/mistakedeck.cpp
+        src/topiclog.h src/topiclog.cpp
+        src/weakspots.h src/weakspots.cpp
+        src/dailyprogress.h src/dailyprogress.cpp
         src/reviewsession.h src/reviewsession.cpp
         src/dailyworkout.h src/dailyworkout.cpp
         src/mockexam.h src/mockexam.cpp

@@ -31,6 +31,7 @@
 #include "quantcore/battery.hpp"
 #include "quantcore/reflex.hpp"
 #include "quantcore/sizeup.hpp"
+#include "quantcore/skills.hpp"
 #include "quantcore/switching.hpp"
 #include "quantcore/wholenumbers.hpp"
 #include "quantcore/fairprice.hpp"
@@ -47,6 +48,7 @@
 #include <cstdlib>
 #include <cstring>
 #include <functional>
+#include <iomanip>
 #include <iostream>
 #include <map>
 #include <numeric>
@@ -54,6 +56,7 @@
 #include <set>
 #include <sstream>
 #include <string>
+#include <tuple>
 #include <vector>
 
 namespace {
@@ -108,6 +111,67 @@ void testArithmetic()
         if (p.operation == '/')
             check(p.answer >= 2 && p.answer <= 100, "div answer range");
     }
+
+    // Zetamac's Harder mode, read back from the text and worked out by counting up or by repeated addition.
+    gen.setSettings(qp::harderArithmetic());
+    std::map<char, int> perOperation;
+    std::string wrong;
+    long long smallest[4] = {9999, 9999, 9999, 9999}, largest[4] = {0, 0, 0, 0};
+    for (int i = 0; i < 40000; ++i) {
+        const auto p = gen.next(rng);
+        std::istringstream in(p.text);
+        long long x = -1, y = -1;
+        std::string sign;
+        in >> x >> sign >> y;
+        // The two numbers the sum was made from, whichever way round it is asked.
+        long long a = x, b = y, answer = 0;
+        if (sign == "+") {
+            answer = x + y;
+        } else if (sign == "\xE2\x88\x92") {
+            while (y + answer < x)
+                ++answer;
+            a = y;
+            b = answer;
+        } else if (sign == "\xC3\x97") {
+            for (long long k = 0; k < x; ++k)
+                answer += y;
+        } else {
+            for (long long total = 0; total < x; total += y)
+                ++answer;
+            a = y;
+            b = answer;
+            if (y * answer != x)
+                wrong = p.text + " is not whole";
+        }
+        const bool adds = p.operation == '+' || p.operation == '-';
+        if (adds ? a < 50 || a > 999 || b < 50 || b > 999 : a < 6 || a > 19 || b < 12 || b > 99)
+            wrong = p.text + " is out of range";
+        if (answer != p.answer || p.answer <= 0)
+            wrong = p.text + " = " + std::to_string(p.answer);
+        ++perOperation[p.operation];
+        const std::size_t range = adds ? 0 : 2;
+        smallest[range] = std::min(smallest[range], a);
+        largest[range] = std::max(largest[range], a);
+        smallest[range + 1] = std::min(smallest[range + 1], b);
+        largest[range + 1] = std::max(largest[range + 1], b);
+    }
+    check(wrong.empty(), "harder sums are in range, whole and right: " + wrong);
+    check(perOperation.size() == 4 && smallest[0] == 50 && largest[0] == 999 && smallest[1] == 50 && largest[1] == 999
+              && smallest[2] == 6 && largest[2] == 19 && smallest[3] == 12 && largest[3] == 99,
+          "harder sums use all four operations and the whole of each range");
+
+    // Normal is still the original game: the same draws give the same sums as in version 1.24.
+    qp::Random fixed(1240);
+    qp::ArithmeticGenerator normal;
+    std::uint64_t hash = 14695981039346656037ULL;
+    for (int i = 0; i < 1000; ++i) {
+        const auto p = normal.next(fixed);
+        for (unsigned char c : p.text + "=" + std::to_string(p.answer) + ";") {
+            hash ^= c;
+            hash *= 1099511628211ULL;
+        }
+    }
+    check(hash == 0x587f17a412931ac2ULL, "Normal's sums are unchanged");
 
     qp::ArithmeticSettings onlyDivision;
     onlyDivision.addition = onlyDivision.subtraction = onlyDivision.multiplication = false;
@@ -5576,7 +5640,10 @@ void testLookBack()
 std::string solveAlgorithms(const qp::ChallengeQuestion& q)
 {
     // Recover only the displayed input and enumerate candidate solutions.
-    std::istringstream input(q.prompt);
+    std::string shown = q.prompt;
+    for (std::size_t at; (at = shown.find("\xE2\x88\x92")) != std::string::npos;)
+        shown.replace(at, 3, "-");
+    std::istringstream input(shown);
     char delimiter;
     if (!(input >> delimiter) || delimiter != '[')
         return "";
@@ -6448,6 +6515,433 @@ void testMocks()
           "fractions are read exactly");
 }
 
+// ---- Wording ----
+
+// The text a player types who follows the rounding advice on the set-up page.
+std::string roundedText(double value, int decimals)
+{
+    char buf[64];
+    std::snprintf(buf, sizeof buf, "%.*f", decimals, value);
+    return buf;
+}
+
+// A plain hyphen where a minus sign belongs: one in front of a digit, after a space, bracket or sign.
+bool hyphenMinus(const std::string& text)
+{
+    for (std::size_t i = 0; i + 1 < text.size(); ++i)
+        if (text[i] == '-' && std::isdigit(static_cast<unsigned char>(text[i + 1]))
+            && (i == 0 || (!std::isalnum(static_cast<unsigned char>(text[i - 1])) && text[i - 1] != ')')))
+            return true;
+    return false;
+}
+
+// "a 8 cm stick", "a 11 × 5 grid".
+bool wrongArticle(const std::string& text)
+{
+    for (std::size_t at = text.find("a "); at != std::string::npos; at = text.find("a ", at + 1)) {
+        if (at > 0 && std::isalnum(static_cast<unsigned char>(text[at - 1])))
+            continue;
+        std::string number;
+        for (std::size_t i = at + 2; i < text.size() && std::isdigit(static_cast<unsigned char>(text[i])); ++i)
+            number += text[i];
+        if (number == "8" || number == "11" || number == "18" || (number.size() == 2 && number[0] == '8'))
+            return true;
+    }
+    return false;
+}
+
+// ---- Weak Spots ----
+
+// The question behind a topic's drill, made straight from its game's generator (which the tests above check) with the
+// same random numbers, and its answer worked out again by brute force where there is one.
+struct TopicTwin {
+    qp::DrillItem item;
+    std::string truth; // "" when only the question is compared
+};
+
+TopicTwin topicTwin(const qp::Topic& topic, std::uint64_t seed)
+{
+    qp::Random rng(seed);
+    const auto named = [&topic](int count, const std::function<std::string(int)>& name) {
+        for (int i = 0; i < count; ++i)
+            if (name(i) == topic.topic)
+                return i;
+        return 0;
+    };
+    const std::string& game = topic.game;
+    if (game == "eighty") {
+        const auto q = qp::generateEightyQuestion(rng, static_cast<qp::EightyCategory>(named(qp::kEightyCategoryCount, [](int i) {
+            return qp::eightyCategoryName(static_cast<qp::EightyCategory>(i)); })));
+        const auto truth = eightyExpected(q);
+        return {qp::drillFromEighty(q), truth ? qp::formatEightyNumber(*truth) : "?"};
+    }
+    if (game == "estimates") {
+        const auto p = qp::generateEstimationProblem(rng, static_cast<qp::EstimationKind>(named(qp::kEstimationKindCount, [](int i) {
+            return qp::estimationKindName(static_cast<qp::EstimationKind>(i)); })));
+        return {qp::drillFromEstimation(p), std::to_string(estimationAnswerFor(p))};
+    }
+    if (game == "stats")
+        return {qp::drillFromStats(qp::generateStatsQuestion(rng, static_cast<qp::StatsCategory>(named(qp::kStatsCategoryCount, [](int i) {
+            return qp::statsCategoryName(static_cast<qp::StatsCategory>(i)); })))), ""};
+    if (game == "options")
+        return {qp::drillFromOptions(qp::generateOptionsQuestion(rng, static_cast<qp::OptionsCategory>(named(qp::kOptionsCategoryCount, [](int i) {
+            return qp::optionsCategoryName(static_cast<qp::OptionsCategory>(i)); })))), ""};
+    if (game == "orderbook")
+        return {qp::drillFromBook(qp::generateBookQuestion(rng, static_cast<qp::BookCategory>(named(qp::kBookCategoryCount, [](int i) {
+            return qp::bookCategoryName(static_cast<qp::BookCategory>(i)); })))), ""};
+    if (game == "counting") {
+        const auto q = qp::generateCountingQuestion(rng, static_cast<qp::CountingKind>(named(qp::kCountingKindCount, [](int i) {
+            return qp::countingKindName(static_cast<qp::CountingKind>(i)); })));
+        return {qp::drillFromCounting(q), std::to_string(bruteCounting(q))};
+    }
+    if (game == "fairprice") {
+        const auto b = qp::generateFairBet(rng, static_cast<qp::FairKind>(named(qp::kFairKinds, [](int i) {
+            return qp::fairKindName(static_cast<qp::FairKind>(i)); })));
+        const TestFrac truth = bruteFairPrice(b);
+        return {qp::drillFromFairBet(b), qp::formatFairPrice(qp::Rational(truth.n, truth.d))};
+    }
+    if (game == "wholenumbers") {
+        const auto w = qp::generateWholePuzzle(rng, static_cast<qp::WholeKind>(named(qp::kWholeKinds, [](int i) {
+            return qp::wholeKindName(static_cast<qp::WholeKind>(i)); })));
+        const auto all = bruteWholeAnswers(w);
+        const long long truth = w.kind == qp::WholeKind::DifferenceOfSquares ? *std::max_element(all.begin(), all.end()) : all.front();
+        return {qp::drillFromWhole(w), std::to_string(truth)};
+    }
+    if (game == "quantmaths") {
+        std::vector<int> pool;
+        for (int k = 0; k < qp::kQuantKinds; ++k)
+            if (topic.topic == qp::quantAreaName(qp::quantKindArea(static_cast<qp::QuantKind>(k))))
+                pool.push_back(k);
+        const auto q = qp::generateQuantQuestion(rng, static_cast<qp::QuantKind>(rng.pick(pool)));
+        return {qp::drillFromQuant(q), std::to_string(quantExpected(q))};
+    }
+    return {};
+}
+
+void testSkills()
+{
+    qp::Random rng(1250);
+    const std::vector<qp::Topic>& topics = qp::practiceTopics();
+    const std::set<qp::Topic> known(topics.begin(), topics.end());
+    check(known.size() == topics.size(), "no topic is listed twice");
+    check(!qp::generateForTopic(rng, {"eighty", "Juggling"}) && !qp::isPracticeTopic({"fermi", "Money"}), "unknown topics have no questions");
+    const std::set<std::string> reasoning{"routes", "samples", "logic", "maths", "pattern", "trace", "shift", "algorithms"};
+    std::set<std::string> games;
+    for (const qp::Topic& topic : topics) {
+        games.insert(topic.game);
+        std::string wrong;
+        for (std::uint64_t seed = 1; seed <= 200 && wrong.empty(); ++seed) {
+            qp::Random draw(seed * 7919);
+            const auto made = qp::generateForTopic(draw, topic);
+            if (!made || made->game != topic.game || made->topic != topic.topic || made->section.empty() || made->prompt.empty()) {
+                wrong = "wrong topic";
+                break;
+            }
+            const qp::DrillItem& d = *made;
+            // Its own answer is right and nothing else is.
+            bool ok = true;
+            if (d.kind == qp::DrillKind::Choice) {
+                const std::set<std::string> distinct(d.choices.begin(), d.choices.end());
+                ok = d.choices.size() >= 4 && distinct.size() == d.choices.size();
+                for (int c = 0; c < static_cast<int>(d.choices.size()); ++c)
+                    ok = ok && (qp::gradeChoice(d, c) == qp::DrillGrade::Correct) == (d.choices[static_cast<std::size_t>(c)] == d.answer);
+            } else {
+                std::ostringstream exact;
+                exact << std::fixed << std::setprecision(6) << d.value;
+                ok = qp::gradeTyped(d, exact.str()) == qp::DrillGrade::Correct
+                     && (d.kind != qp::DrillKind::Integer || qp::gradeTyped(d, d.answer) == qp::DrillGrade::Correct)
+                     && qp::gradeTyped(d, std::to_string(std::abs(d.value) * 3 + 50)) == qp::DrillGrade::Wrong;
+            }
+            // The answer worked out again, from the text or from the question's twin.
+            if (topic.game == "zetamac") {
+                std::string sum = d.prompt.substr(0, d.prompt.find(" ="));
+                const auto truth = evalText(sum);
+                const char* sign = topic.topic == "Addition" ? "+" : topic.topic == "Subtraction" ? "−" : topic.topic == "Division" ? "÷" : "×";
+                ok = ok && has(sum, sign) && truth && truth->toDouble() == d.value;
+            } else if (reasoning.count(topic.game) > 0) {
+                qp::ChallengeQuestion q;
+                q.kind = d.section;
+                q.prompt = d.prompt;
+                q.choices = d.choices;
+                // Only samples and shift ask for the closest of the choices, and never as the first question.
+                q.level = has(d.prompt, "closest") ? "Core" : "Warm-up";
+                std::string truth = solveChallenge(q);
+                if (truth != d.answer && q.level == "Core") {
+                    q.level = "Stretch";
+                    truth = solveChallenge(q);
+                }
+                ok = ok && truth == d.answer;
+            } else if (topic.game != "sequences" && topic.game != "probability") {
+                const TopicTwin twin = topicTwin(topic, seed * 7919);
+                ok = ok && qp::drillKey(twin.item) == qp::drillKey(d) && twin.item.answer == d.answer && twin.item.choices == d.choices
+                     && twin.item.explanation == d.explanation;
+                if (!twin.truth.empty() && d.kind == qp::DrillKind::Choice)
+                    ok = ok && twin.truth == d.answer;
+                else if (!twin.truth.empty())
+                    ok = ok && std::abs(std::stod(twin.truth) - d.value) <= (d.kind == qp::DrillKind::Integer ? 0.0 : 0.2 * d.tight + 1e-6);
+            }
+            if (!ok)
+                wrong = d.prompt + " = " + d.answer;
+        }
+        check(wrong.empty(), "practice questions on " + topic.game + ", " + topic.topic + ": " + wrong);
+    }
+    check(games.size() == 20, "twenty games have topics to practice");
+
+    // Whatever the games log has to be a topic that can be practiced.
+    std::string missing;
+    const auto see = [&](const qp::DrillItem& d) {
+        if (d.game != "fermi" && known.count({d.game, d.topic}) == 0)
+            missing = d.game + ", " + d.topic;
+    };
+    for (int day = 20700; day < 21200; ++day)
+        for (const auto& d : qp::generateWorkout(day))
+            see(d);
+    for (int trial = 0; trial < 40; ++trial) {
+        for (const auto& exam : qp::mockExams())
+            for (const auto& d : qp::mockPaper(rng, exam.key))
+                see(d);
+        for (const auto& q : qp::generateEightyPaper(rng))
+            see(qp::drillFromEighty(q));
+        for (const auto& q : qp::generateProbabilitySet(rng, 12))
+            see(qp::drillFromProbability(q));
+        for (const auto& q : qp::generateStatsPaper(rng))
+            see(qp::drillFromStats(q));
+        for (const auto& q : qp::generateOptionsPaper(rng))
+            see(qp::drillFromOptions(q));
+        for (const auto& q : qp::generateBookPaper(rng))
+            see(qp::drillFromBook(q));
+        for (const auto& q : qp::generateCountingPaper(rng))
+            see(qp::drillFromCounting(q));
+        for (const auto& q : qp::generateSequenceSet(rng, 20))
+            see(qp::drillFromSequence(q));
+        for (const auto& q : qp::generateHardSequenceSet(rng, 15))
+            see(qp::drillFromSequence(q));
+        for (const auto& q : qp::generateFairPricePaper(rng))
+            see(qp::drillFromFairBet(q));
+        for (const auto& q : qp::generateWholeNumbersPaper(rng))
+            see(qp::drillFromWhole(q));
+        for (int tier = 1; tier <= 3; ++tier)
+            see(qp::drillFromEstimation(qp::generateEstimationProblem(rng, tier)));
+        for (const std::string mode : {"routes", "samples", "logic", "maths", "pattern", "trace", "shift"})
+            for (const auto& q : qp::challengePaper(rng, mode))
+                see(qp::drillFromChallenge(q, mode));
+    }
+    check(missing.empty(), "every topic the games log can be practiced: " + missing);
+
+    // Ranking, by hand at the edges.
+    using G = qp::DrillGrade;
+    const auto history = [](const qp::Topic& t, int right, int wrong, int close = 0, int skipped = 0) {
+        qp::TopicHistory h{t, {}};
+        h.grades.insert(h.grades.end(), static_cast<std::size_t>(wrong), G::Wrong);
+        h.grades.insert(h.grades.end(), static_cast<std::size_t>(skipped), G::Skipped);
+        h.grades.insert(h.grades.end(), static_cast<std::size_t>(close), G::Close);
+        h.grades.insert(h.grades.end(), static_cast<std::size_t>(right), G::Correct);
+        return h;
+    };
+    const qp::Topic a = topics[0], b = topics[4], c = topics[12];
+    check(qp::rankTopics({history(a, 0, 3)}).empty() && qp::rankTopics({history(a, 0, 4)}).size() == 1, "three answers are too few, four are enough");
+    // Of 10 answers 9 points make 10.5 / 13, just over 0.8, and 8.5 points 10 / 13. Of 17, 14.5 points make exactly 0.8.
+    check(qp::rankTopics({history(a, 9, 1)}).empty() && qp::rankTopics({history(a, 8, 1, 1)}).size() == 1, "the 0.8 line");
+    check(qp::rankTopics({history(a, 14, 2, 1)}).empty() && qp::rankTopics({history(a, 14, 3)}).size() == 1, "exactly 0.8 is not weak");
+    const auto close = qp::rankTopics({history(a, 0, 0, 4, 2)});
+    check(close.size() == 1 && close[0].right == 0 && close[0].total == 6 && std::abs(close[0].score - 3.5 / 9) < 1e-12,
+          "close answers are worth half and skips nothing");
+    check(qp::rankTopics({history(a, 20, 30)}).empty(), "only the latest twenty count");
+    check(qp::rankTopics({history({"eighty", "Juggling"}, 0, 9)}).empty(), "topics from another version are left out");
+    // 3 of 6 and 4 of 8 both score 0.5.
+    const auto tie = qp::rankTopics({history(b, 3, 3), history(c, 4, 4), history(a, 3, 3)});
+    check(tie.size() == 3 && tie[0].topic == c && tie[1].topic == std::min(a, b) && tie[2].topic == std::max(a, b),
+          "ties go to the topic with more answers, then by name");
+
+    // And against a plain second version in whole numbers: (2 × right + close + 3) / (2 × answers + 6).
+    bool same = true;
+    for (int trial = 0; trial < 500; ++trial) {
+        std::vector<qp::TopicHistory> all;
+        for (const qp::Topic& t : topics) {
+            if (!rng.chance(0.3))
+                continue;
+            qp::TopicHistory h{t, {}};
+            for (int i = rng.uniformInt(0, 26); i > 0; --i)
+                h.grades.push_back(static_cast<G>(rng.uniformInt(0, 3)));
+            all.push_back(h);
+        }
+        struct Row { long long up, down; int n, right; qp::Topic topic; };
+        std::vector<Row> rows;
+        for (const auto& h : all) {
+            Row r{3, 6, 0, 0, h.topic};
+            for (auto it = h.grades.rbegin(); it != h.grades.rend() && r.n < 20; ++it, ++r.n) {
+                r.up += *it == G::Correct ? 2 : *it == G::Close ? 1 : 0;
+                r.right += *it == G::Correct;
+                r.down += 2;
+            }
+            if (r.n >= 4 && 5 * r.up < 4 * r.down)
+                rows.push_back(r);
+        }
+        const auto ranked = qp::rankTopics(all);
+        same = same && ranked.size() == rows.size();
+        for (std::size_t i = 0; same && i < ranked.size(); ++i) {
+            const auto next = std::min_element(rows.begin(), rows.end(), [](const Row& x, const Row& y) {
+                if (x.up * y.down != y.up * x.down)
+                    return x.up * y.down < y.up * x.down;
+                if (x.n != y.n)
+                    return x.n > y.n;
+                return std::tie(x.topic.game, x.topic.topic) < std::tie(y.topic.game, y.topic.topic);
+            });
+            same = next->topic == ranked[i].topic && next->n == ranked[i].total && next->right == ranked[i].right;
+            rows.erase(next);
+        }
+    }
+    check(same, "the ranking agrees with a second version of it");
+
+    // Practice sets: ten different questions, shared out as promised, whatever the topics. A handful of topics have
+    // only five to eight different questions, and practicing one alone asks each of them once.
+    std::string tooFew;
+    const auto splitOf = [](const std::vector<qp::DrillItem>& set) {
+        std::map<qp::Topic, int> split;
+        for (const auto& d : set)
+            ++split[{d.game, d.topic}];
+        return split;
+    };
+    const auto distinctKeys = [](const std::vector<qp::DrillItem>& set) {
+        std::set<std::string> keys;
+        for (const auto& d : set)
+            keys.insert(qp::drillKey(d));
+        return keys.size() == set.size();
+    };
+    int small = 0;
+    for (const qp::Topic& t : topics) {
+        std::set<std::string> all;
+        for (int i = 0; i < 1000 && all.size() < 10; ++i)
+            all.insert(qp::drillKey(*qp::generateForTopic(rng, t)));
+        small += all.size() < 10;
+        for (int trial = 0; trial < 20; ++trial) {
+            const auto set = qp::weakSet(rng, {t});
+            if (all.size() < 5 || set.size() != all.size() || !distinctKeys(set) || splitOf(set)[t] != static_cast<int>(set.size()))
+                tooFew = t.game + ", " + t.topic;
+        }
+    }
+    check(tooFew.empty(), "ten different questions on one topic, or all it has: " + tooFew);
+    check(small == 5, "only five topics have fewer than ten questions");
+    bool two = true, three = true, mixed = false;
+    for (int trial = 0; trial < 300; ++trial) {
+        std::vector<qp::Topic> picked = topics;
+        rng.shuffle(picked.begin(), picked.end());
+        const auto pair = qp::weakSet(rng, {picked[0], picked[1]});
+        auto split = splitOf(pair);
+        two = two && pair.size() == 10 && distinctKeys(pair) && split[picked[0]] == 5 && split[picked[1]] == 5;
+        const auto trio = qp::weakSet(rng, {picked[0], picked[1], picked[2], picked[3]});
+        split = splitOf(trio);
+        three = three && trio.size() == 10 && distinctKeys(trio) && split[picked[0]] == 4 && split[picked[1]] == 3 && split[picked[2]] == 3;
+        mixed = mixed || trio.front().topic != picked[0].topic;
+    }
+    check(two && three && mixed, "ten questions from two or three topics: 5 and 5, or 4, 3 and 3, in mixed order");
+    check(qp::weakSet(rng, {}).empty() && qp::weakSet(rng, {{"eighty", "Juggling"}}).empty(), "no topics, no questions");
+
+    // A half-done workout is only resumed on the very same paper.
+    std::set<std::string> papers;
+    for (int day = 20700; day < 21100; ++day) {
+        const std::string key = qp::paperKey(qp::generateWorkout(day));
+        papers.insert(key);
+        if (day % 40 == 0)
+            check(key == qp::paperKey(qp::generateWorkout(day)) && key.size() == 16, "a day's paper keeps its key");
+    }
+    check(papers.size() == 400, "every day's paper has its own key");
+    auto paper = qp::generateWorkout(20700);
+    const std::string before = qp::paperKey(paper);
+    paper[10].choices[1] += "0";
+    check(qp::paperKey(paper) != before, "a changed choice changes the paper's key");
+}
+
+void testWording()
+{
+    qp::Random rng(1250);
+
+    // Probability & EV: percentages to one decimal place, other answers to two. Quant Maths and the mocks: two
+    // decimals, or three below 0.1. Following the advice always scores in full.
+    std::string wrong;
+    for (int kind = 0; kind < qp::probabilityKindCount(); ++kind)
+        for (int trial = 0; trial < 150 && wrong.empty(); ++trial) {
+            const auto d = qp::drillFromProbability(qp::generateProbabilityQuestion(rng, kind));
+            const std::string typed = roundedText(d.value, d.percent ? 1 : 2);
+            if (qp::gradeTyped(d, typed) != qp::DrillGrade::Correct)
+                wrong = d.prompt + " refuses " + typed + " for " + d.answer;
+        }
+    check(wrong.empty(), "probability answers rounded as advised score in full: " + wrong);
+    wrong.clear();
+    const auto quantRule = [](const qp::DrillItem& d) {
+        return roundedText(d.value, d.percent ? 1 : std::abs(d.value) < 0.1 ? 3 : 2);
+    };
+    for (int kind = 0; kind < qp::kQuantKinds; ++kind)
+        for (int trial = 0; trial < 400 && wrong.empty(); ++trial) {
+            const auto d = qp::drillFromQuant(qp::generateQuantQuestion(rng, static_cast<qp::QuantKind>(kind)));
+            if (qp::gradeTyped(d, quantRule(d)) != qp::DrillGrade::Correct)
+                wrong = d.prompt + " refuses " + quantRule(d) + " for " + d.answer;
+        }
+    check(wrong.empty(), "Quant Maths answers rounded as advised score in full: " + wrong);
+    wrong.clear();
+    std::string badText;
+    const auto readText = [&badText](const qp::DrillItem& d) {
+        for (const std::string& text : {d.prompt, d.answer, d.explanation})
+            if (hyphenMinus(text) || wrongArticle(text) || text.find('^') != std::string::npos)
+                badText = text;
+    };
+    // The mock set-up reads off one paper whether a section takes rounded answers, exact sums or both.
+    bool sameKinds = true;
+    for (const auto& exam : qp::mockExams())
+        for (std::size_t s = 0; s < exam.sections.size(); ++s) {
+            std::set<std::pair<bool, bool>> seen;
+            for (int trial = 0; trial < 25; ++trial) {
+                bool rounded = false, exact = false;
+                for (const auto& d : qp::mockSectionPaper(rng, exam.key, static_cast<int>(s))) {
+                    readText(d);
+                    if (d.kind != qp::DrillKind::Estimate)
+                        continue;
+                    (d.tight > 0 ? rounded : exact) = true;
+                    if (d.tight > 0 && qp::gradeTyped(d, quantRule(d)) != qp::DrillGrade::Correct)
+                        wrong = d.prompt + " refuses " + quantRule(d) + " for " + d.answer;
+                }
+                seen.insert({rounded, exact});
+            }
+            sameKinds = sameKinds && seen.size() == 1;
+        }
+    check(wrong.empty(), "mock answers rounded as advised score in full: " + wrong);
+    check(sameKinds, "a mock section always has the same kinds of typed answer");
+
+    for (int trial = 0; trial < 60; ++trial) {
+        for (const auto& d : qp::generateWorkout(rng))
+            readText(d);
+        for (int k = 0; k < qp::hardSequenceKindCount(); ++k)
+            readText(qp::drillFromSequence(qp::generateHardSequence(rng, k)));
+        for (int k = 0; k < qp::sequenceKindCount(); ++k)
+            readText(qp::drillFromSequence(qp::generateSequence(rng, k)));
+        for (int k = 0; k < qp::probabilityKindCount(); ++k)
+            readText(qp::drillFromProbability(qp::generateProbabilityQuestion(rng, k)));
+        for (const char* mode : {"routes", "samples", "logic", "maths", "pattern", "trace", "shift"})
+            for (const auto& q : qp::challengePaper(rng, mode))
+                readText(qp::drillFromChallenge(q));
+    }
+    check(badText.empty(), "minus signs, articles and powers are written properly: " + badText);
+
+    // The working speaks about the same things as the question.
+    std::set<std::string> stories;
+    bool match = true;
+    for (int trial = 0; trial < 300; ++trial) {
+        const auto c = qp::generateCountingQuestion(rng, qp::CountingKind::Committee);
+        const auto n = qp::generateCountingQuestion(rng, qp::CountingKind::NoAdjacent);
+        const std::vector<std::pair<std::string, std::string>> nouns{
+            {"committee", "all-men"}, {"team", "all-junior"}, {"marbles", "all-plain"},
+            {"bits", "zeros"}, {"seats", "empty seats"}, {"fence posts", "unpainted posts"}};
+        for (std::size_t i = 0; i < nouns.size(); ++i) {
+            const auto& q = i < 3 ? c : n;
+            const bool asked = q.text.find(nouns[i].first) != std::string::npos;
+            match = match && asked == (q.explanation.find(nouns[i].second) != std::string::npos);
+            if (asked)
+                stories.insert(nouns[i].first);
+        }
+    }
+    check(match && stories.size() == 6, "counting workings use the words of their question");
+}
+
 } // namespace
 
 int main()
@@ -6502,6 +6996,8 @@ int main()
     testChallenges();
     testQuantMaths();
     testMocks();
+    testSkills();
+    testWording();
     std::cout << checks - failures << "/" << checks << " checks passed\n";
     return failures == 0 ? 0 : 1;
 }
