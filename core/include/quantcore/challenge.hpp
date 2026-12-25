@@ -16,16 +16,14 @@ struct ChallengeQuestion {
     std::string level;
 };
 
-// A second time limit starts a fresh clock for section two. Zero means
-// both sections share the first clock. Untimed interview sets have no clock.
-struct ChallengePlan {
-    int firstCount = 0, secondCount = 0;
-    int seconds = 0, secondSeconds = 0;
-    bool discussion = false;
-    int size() const { return firstCount + secondCount; }
-};
-
-ChallengePlan challengePlan(const std::string& mode);
+// The seven reasoning drills: "routes", "samples", "logic", "maths", "pattern", "trace" and "shift". Ten questions in
+// three minutes. An unknown mode has no questions.
+constexpr int kChallengeQuestions = 10;
+constexpr int kChallengeSeconds = 180;
 std::vector<ChallengeQuestion> challengePaper(Random& rng, const std::string& mode);
+
+// One question for a mock assessment: "logic", "trace" or "algorithms", from slot 0 (easiest) to 4. Trace and
+// algorithm answers are whole numbers.
+ChallengeQuestion challengeQuestion(Random& rng, const std::string& skill, int slot);
 
 } // namespace qp

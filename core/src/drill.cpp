@@ -42,7 +42,8 @@ DrillGrade gradeTyped(const DrillItem& item, const std::string& text)
     if (!value)
         return DrillGrade::Wrong;
     // Percentage answers are in percent: "25%" means 25 here, not the 0.25 parseNumber makes of it.
-    if (item.percent && text.find('%') != std::string::npos)
+    // Nor is a fraction a percentage yet: 5/18 is a chance of 27.8%.
+    if (item.percent && (text.find('%') != std::string::npos || text.find('/') != std::string::npos))
         *value = *value * Rational(100);
     if (item.kind == DrillKind::Integer)
         return value->isInteger() && static_cast<double>(value->num()) == item.value ? DrillGrade::Correct : DrillGrade::Wrong;
@@ -267,6 +268,69 @@ DrillItem drillFromCounting(const CountingQuestion& question)
     d.value = static_cast<double>(question.answer);
     d.answer = formatCount(question.answer);
     d.explanation = question.explanation;
+    return d;
+}
+
+DrillItem drillFromQuant(const QuantQuestion& question)
+{
+    DrillItem d;
+    d.game = "quantmaths";
+    d.section = "Quant Maths";
+    d.topic = quantAreaName(quantKindArea(question.kind));
+    d.prompt = question.prompt;
+    d.kind = DrillKind::Estimate;
+    d.value = question.answer;
+    d.tight = question.tight;
+    d.loose = question.loose;
+    d.percent = question.percent;
+    d.answer = formatDrillNumber(question.answer) + (question.percent ? "%" : "");
+    d.explanation = question.working;
+    return d;
+}
+
+DrillItem drillFromFairBet(const FairBet& bet)
+{
+    DrillItem d;
+    d.game = "fairprice";
+    d.section = "Fair Price";
+    d.topic = fairKindName(bet.kind);
+    d.prompt = bet.prompt + " What is a fair price?";
+    d.kind = DrillKind::Choice;
+    for (const Rational& r : bet.choices)
+        d.choices.push_back(formatFairPrice(r));
+    d.correct = bet.correct;
+    d.answer = formatFairPrice(bet.fair);
+    d.explanation = bet.working;
+    return d;
+}
+
+DrillItem drillFromChallenge(const ChallengeQuestion& question)
+{
+    DrillItem d;
+    d.game = question.kind == "Algorithms" ? "algorithms" : question.kind == "Code Trace" ? "trace" : "logic";
+    d.section = question.kind;
+    d.topic = question.kind;
+    d.prompt = question.prompt;
+    d.answer = question.choices[static_cast<std::size_t>(question.correct)];
+    d.explanation = question.working;
+    if (d.game == "logic") {
+        d.choices = question.choices;
+        d.correct = question.correct;
+    } else {
+        d.kind = DrillKind::Integer;
+        d.value = std::stod(d.answer);
+    }
+    return d;
+}
+
+DrillItem drillTyped(const EightyQuestion& question)
+{
+    DrillItem d = drillFromEighty(question);
+    d.choices.clear();
+    d.correct = 0;
+    d.kind = DrillKind::Estimate; // the answer may have decimals, but it has to be exact
+    d.value = question.answer.toDouble();
+    d.tight = d.loose = 0.0;
     return d;
 }
 

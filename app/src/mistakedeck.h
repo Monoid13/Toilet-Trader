@@ -20,7 +20,7 @@ class QJsonObject;
 // The mistake deck: wrong answers from the multiple-choice and typed-answer games and the Daily Workout,
 // brought back on a Leitner schedule (after 1, 3 and 7 days) until they are answered right three times.
 // Saved in review.json in the app data folder:
-// { "format": "quantprep-review", "version": 1, "cards": [{ id, game, section, topic, source ("game"/"daily"),
+// { "format": "quantprep-review", "version": 1, "cards": [{ id, game, section, topic, source ("game"/"daily"/"mock"),
 //   prompt, kind, choices, correct, answer, value, tight, loose, percent, explanation, book (optional), given,
 //   created, due, lastSeen (ISO dates), box (1-3, 4 = mastered), lapses, reviews }] }
 class MistakeDeck : public QObject {
@@ -42,7 +42,7 @@ public:
     bool collecting() const { return collecting_; }
     void setCollecting(bool on);
 
-    // Saves a wrong answer (`source` is "game" or "daily"). The same question missed again goes back to box 1.
+    // Saves a wrong answer (`source` is "game", "daily" or "mock"). The same question missed again goes back to box 1.
     void add(const qp::DrillItem& item, const QString& given, const QString& source);
     // Up to `limit` cards to review: the due ones, or for early practice the ones not yet due.
     std::vector<RunnerItem> session(bool early, int limit = 20) const;

@@ -132,7 +132,7 @@ void DrillRunner::choose(int choice)
     const RunnerItem* it = current();
     if (!it || it->drill.kind != qp::DrillKind::Choice)
         return;
-    if (choice < 0 || choice >= static_cast<int>(it->drill.choices.size()))
+    if (choice < 0 || choice >= static_cast<int>(it->drill.choices.size()) || !mayAnswer())
         return;
     record(qp::gradeChoice(it->drill, choice), choice,
            QString::fromStdString(it->drill.choices[static_cast<std::size_t>(choice)]));
@@ -150,9 +150,16 @@ void DrillRunner::pressKey(const QString& key)
     } else if (key == QLatin1String("-")) {
         input_ = input_.startsWith(kMinus) ? input_.mid(1) : kMinus + input_;
     } else if (key == QLatin1String(".")) {
-        if (input_.contains(QLatin1Char('.')))
+        // One point in each part of a fraction.
+        const QString part = input_.section(QLatin1Char('/'), -1);
+        if (part.contains(QLatin1Char('.')))
             return;
-        input_ += (input_.isEmpty() || input_ == kMinus) ? QStringLiteral("0.") : QStringLiteral(".");
+        input_ += (part.isEmpty() || part == kMinus) ? QStringLiteral("0.") : QStringLiteral(".");
+    } else if (key == QLatin1String("/")) {
+        if (it->drill.kind != qp::DrillKind::Estimate || input_.isEmpty() || !input_.back().isDigit()
+            || input_.contains(QLatin1Char('/')))
+            return;
+        input_ += key;
     } else if (key.size() == 1 && key.at(0).isDigit()) {
         if (input_.size() >= 12)
             return;
@@ -166,16 +173,17 @@ void DrillRunner::pressKey(const QString& key)
 void DrillRunner::submit()
 {
     const RunnerItem* it = current();
-    if (!it || it->drill.kind == qp::DrillKind::Choice || input_.isEmpty() || input_ == kMinus)
+    if (!it || it->drill.kind == qp::DrillKind::Choice || input_.isEmpty() || input_ == kMinus
+        || input_.endsWith(QLatin1Char('/')) || !mayAnswer())
         return;
     // Percentages are typed without the sign; it is only added to what is shown.
     const qp::DrillGrade grade = qp::gradeTyped(it->drill, input_.toStdString());
-    record(grade, -1, input_ + (it->drill.percent ? QStringLiteral("%") : QString()));
+    record(grade, -1, input_ + (it->drill.percent && !input_.contains(QLatin1Char('/')) ? QStringLiteral("%") : QString()));
 }
 
 void DrillRunner::skip()
 {
-    if (!current())
+    if (!current() || !mayAnswer())
         return;
     record(qp::DrillGrade::Skipped, -1, QString());
 }
@@ -190,6 +198,20 @@ void DrillRunner::record(qp::DrillGrade grade, int givenIndex, const QString& gi
     emit inputChanged();
     emit progressChanged();
     emit answered(gradeName(grade));
+    if (results_.size() >= items_.size())
+        finish();
+}
+
+void DrillRunner::skipTo(int index)
+{
+    if (!running_)
+        return;
+    while (static_cast<int>(results_.size()) < index && results_.size() < items_.size())
+        results_.push_back({qp::DrillGrade::Skipped, -1, QString()});
+    answered_ = static_cast<int>(results_.size());
+    input_.clear();
+    emit inputChanged();
+    emit progressChanged();
     if (results_.size() >= items_.size())
         finish();
 }

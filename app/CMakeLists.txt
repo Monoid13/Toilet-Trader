@@ -87,6 +87,7 @@ set(QUANTPREP_QML_FILES
     qml/PositionPage.qml
     qml/ChainPage.qml
     qml/ChallengePage.qml
+    qml/MockPage.qml
     qml/TowerPage.qml
     qml/LikelihoodPage.qml
     qml/IntervalsPage.qml
@@ -161,6 +162,7 @@ qt_add_qml_module(QuantPrep
         src/mistakedeck.h src/mistakedeck.cpp
         src/reviewsession.h src/reviewsession.cpp
         src/dailyworkout.h src/dailyworkout.cpp
+        src/mockexam.h src/mockexam.cpp
         src/appsettings.h src/appsettings.cpp
         src/desktopwindow.h src/desktopwindow.cpp
         src/learnzone.h src/learnzone.cpp

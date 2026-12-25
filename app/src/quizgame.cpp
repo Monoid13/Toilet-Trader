@@ -152,9 +152,16 @@ void QuizGame::pressKey(const QString& key)
     } else if (key == QLatin1String("-")) {
         input_ = input_.startsWith(kMinus) ? input_.mid(1) : kMinus + input_;
     } else if (key == QLatin1String(".")) {
-        if (input_.contains(QLatin1Char('.')))
+        // One point in each part of a fraction.
+        const QString part = input_.section(QLatin1Char('/'), -1);
+        if (part.contains(QLatin1Char('.')))
             return;
-        input_ += (input_.isEmpty() || input_ == kMinus) ? QStringLiteral("0.") : QStringLiteral(".");
+        input_ += (part.isEmpty() || part == kMinus) ? QStringLiteral("0.") : QStringLiteral(".");
+    } else if (key == QLatin1String("/")) {
+        // Probability answers can be fractions; a sequence's next term is a whole number.
+        if (!isProbability() || input_.isEmpty() || !input_.back().isDigit() || input_.contains(QLatin1Char('/')))
+            return;
+        input_ += key;
     } else if (key.size() == 1 && key.at(0).isDigit()) {
         if (input_.size() >= 12)
             return;
@@ -167,27 +174,18 @@ void QuizGame::pressKey(const QString& key)
 
 void QuizGame::submit()
 {
-    if (!running() || input_.isEmpty() || input_ == kMinus || results_.size() >= items_.size())
+    if (!running() || input_.isEmpty() || input_ == kMinus || input_.endsWith(QLatin1Char('/'))
+        || results_.size() >= items_.size())
         return;
     const Item& it = items_[results_.size()];
-    const auto value = qp::parseNumber(input_.toStdString());
+    // Graded as the review deck will grade it: a percentage may be typed as a fraction.
     Grade grade = Grade::Wrong;
-    if (value) {
-        if (isProbability()) {
-            qp::ProbabilityQuestion q;
-            q.answer = it.answer;
-            q.tight = it.tight;
-            q.loose = it.loose;
-            switch (qp::gradeEstimate(q, value->toDouble())) {
-            case qp::EstimateGrade::Exact: grade = Grade::Correct; break;
-            case qp::EstimateGrade::Close: grade = Grade::Close; break;
-            case qp::EstimateGrade::Wrong: grade = Grade::Wrong; break;
-            }
-        } else if (value->isInteger() && static_cast<double>(value->num()) == it.answer) {
-            grade = Grade::Correct;
-        }
+    switch (qp::gradeTyped(it.drill, input_.toStdString())) {
+    case qp::DrillGrade::Correct: grade = Grade::Correct; break;
+    case qp::DrillGrade::Close: grade = Grade::Close; break;
+    default: break;
     }
-    const QString given = input_ + (it.percent ? QStringLiteral("%") : QString());
+    const QString given = input_ + (it.percent && !input_.contains(QLatin1Char('/')) ? QStringLiteral("%") : QString());
     if (grade == Grade::Wrong)
         MistakeDeck::instance()->add(it.drill, given, QStringLiteral("game"));
     record(grade, given);

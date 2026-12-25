@@ -7,20 +7,11 @@ Page {
     id: page
     required property string mode
     readonly property var game: GameCatalog.find(mode)
-    title: !game ? "" : mixed && width < 400 ? game.shortName : game.name
+    title: game ? game.name : ""
     background: PageBackground {}
-    readonly property bool mixed: game && game.tag === "MOCK"
-    readonly property var plan: kit.challengePlan(mode)
-    readonly property bool separate: plan.secondSeconds > 0
-    readonly property int duration: separate && answers.length >= plan.split ? plan.secondSeconds : plan.seconds
-    readonly property string formatText: {
-        if (separate)
-            return plan.split + " in " + Theme.clock(plan.seconds) + ", then "
-                   + (plan.count - plan.split) + " in " + Theme.clock(plan.secondSeconds)
-        return plan.count + " questions" + (plan.seconds ? " in " + Theme.clock(plan.seconds) : " · Untimed")
-    }
-    property bool revealed: false
-    readonly property bool showChoices: !plan.discussion || revealed
+    // Ten questions in three minutes, whichever drill it is.
+    readonly property int count: 10
+    readonly property int duration: 180
     readonly property var instructions: ({
         routes: "Count paths through a point by multiplying the ways to get there by the ways to finish. To avoid it, subtract that count from all paths.",
         samples: "Count the draws that fit the question. If you know something about the draw, restrict the sample space first. For estimates, choose the closest percentage.",
@@ -54,9 +45,8 @@ Page {
         paper = kit.challengePaper(mode)
         answers = []
         score = 0
-        revealed = false
-        remaining = plan.seconds
-        deadline = Date.now() + plan.seconds * 1000
+        remaining = duration
+        deadline = Date.now() + duration * 1000
         phase = 1
         forceActiveFocus()
     }
@@ -64,21 +54,10 @@ Page {
         if (!inGame)
             return
         phase = 2
-        // Keep old and new histories on the same ten-point scale.
-        newBest = StatsStore.record(mode, 10 * score / paper.length, {
-            total: paper.length,
-            right: score, skipped: answers.filter(a => a === -1).length,
-            unreached: paper.length - answers.length + answers.filter(a => a === -2).length
+        newBest = StatsStore.record(mode, score, {
+            total: paper.length, right: score, skipped: answers.filter(a => a === -1).length,
+            unreached: paper.length - answers.length
         })
-    }
-    function roundScore(section) {
-        const offset = section === 0 ? 0 : plan.split
-        const end = section === 0 ? plan.split : paper.length
-        let count = 0
-        for (let i = offset; i < end && i < answers.length; ++i)
-            if (paper[i].correct === answers[i])
-                ++count
-        return count + " / " + (end - offset)
     }
     function levelScore(level) {
         let total = 0, correct = 0
@@ -91,38 +70,18 @@ Page {
         }
         return correct + " / " + total
     }
-    function startSecond(start) {
-        deadline = start + plan.secondSeconds * 1000
-        revealed = false
-        clockTick.refresh()
-    }
-    function expire() {
-        if (separate && answers.length < plan.split) {
-            // Preserve the original deadline across suspension. Unreached
-            // questions count separately from deliberate skips.
-            answers = answers.concat(Array(plan.split - answers.length).fill(-2))
-            startSecond(deadline)
-        } else {
-            finish()
-        }
-    }
     function submit(choice) {
         if (!inGame || !question)
             return
-        if (duration && Date.now() >= deadline) {
-            expire()
+        if (Date.now() >= deadline) {
+            finish()
             return
         }
-        if (!showChoices && choice >= 0)
-            return
         if (question.correct === choice)
             ++score
         answers = answers.concat([choice])
-        revealed = false
         if (answers.length === paper.length)
             finish()
-        else if (separate && answers.length === plan.split)
-            startSecond(Date.now())
     }
 
     // Wake at the next displayed second. The deadline still governs every submission,
@@ -131,12 +90,12 @@ Page {
         id: clockTick
         function refresh() {
             stop()
-            if (!page.inGame || !page.duration)
+            if (!page.inGame)
                 return
             const ms = Math.max(0, page.deadline - Date.now())
             page.remaining = Math.ceil(ms / 1000)
             if (!ms)
-                page.expire()
+                page.finish()
             else if (Qt.application.state !== Qt.ApplicationSuspended) {
                 interval = (ms % 1000) || 1000
                 start()
@@ -152,9 +111,7 @@ Page {
     Keys.onPressed: event => {
         if (!page.inGame || event.isAutoRepeat)
             return
-        if (!page.showChoices && (event.key === Qt.Key_Space || event.key === Qt.Key_Return))
-            page.revealed = true
-        else if (event.key >= Qt.Key_1 && event.key <= Qt.Key_4)
+        if (event.key >= Qt.Key_1 && event.key <= Qt.Key_4)
             page.submit(event.key - Qt.Key_1)
         else if (event.key === Qt.Key_Tab)
             page.submit(-1)
@@ -175,25 +132,16 @@ Page {
             GameHeader {
                 gameKey: page.mode
                 statsKey: page.mode
-                format: v => v.toFixed(page.mixed ? 1 : 0) + " / 10"
-                description: page.formatText + ". One point per correct answer."
-                             + (page.mixed ? " History is scaled to 10." : " Review every solution at the end.")
+                format: v => v.toFixed(0) + " / 10"
+                description: page.count + " questions in " + Theme.clock(page.duration)
+                             + ". One point per correct answer. Review every solution at the end."
             }
             SectionCard {
-                title: !page.mixed ? "How to solve it" : page.plan.discussion ? "Think aloud" : "Practice format"
+                title: "How to solve it"
                 Label {
                     Layout.fillWidth: true
-                    text: page.mixed ? page.game.guidance
-                                     : page.instructions[page.mode] || ""
+                    text: page.instructions[page.mode] || ""
                     color: Theme.text
-                    wrapMode: Text.WordWrap
-                }
-                Label {
-                    Layout.fillWidth: true
-                    visible: page.mixed
-                    text: (page.plan.discussion ? "Solve first, then reveal the choices to check your answer. " : "")
-                          + "Unofficial practice. Formats vary by role and year. Scores do not predict a hiring result."
-                    color: Theme.textMuted
                     wrapMode: Text.WordWrap
                 }
             }
@@ -206,12 +154,12 @@ Page {
                 height: parent.height - Theme.gutter
                 spacing: page.compact ? 4 : 10
                 PlayHeader {
-                    progressText: "Q" + Math.min(page.answers.length + 1, page.plan.count) + "/" + page.plan.count
-                    progress: page.answers.length / page.plan.count
+                    progressText: "Q" + Math.min(page.answers.length + 1, page.count) + "/" + page.count
+                    progress: page.answers.length / page.count
                     timeTotal: page.duration
                     timeLeft: page.remaining
-                    scoreLabel: page.mixed || page.compact || page.width < 360 ? "" : "Right"
-                    scoreText: page.mixed ? "" : String(page.score)
+                    scoreLabel: page.compact || page.width < 360 ? "" : "Right"
+                    scoreText: String(page.score)
                     onEndClicked: page.finish()
                     AccentButton {
                         visible: page.compact
@@ -233,16 +181,14 @@ Page {
                         font.bold: true
                         font.pixelSize: Theme.fontBody
                         color: page.accent
-                        text: !page.question ? "" : (page.separate ? (page.answers.length < page.plan.split ? "1/2  " : "2/2  ") : "")
-                              + (page.mixed ? page.question.kind + "  ·  " : "") + page.question.level
+                        text: page.question ? page.question.level : ""
                         elide: Text.ElideRight
                     }
-                    // Marks distinguish skips without giving away the mock's answers.
+                    // Marks distinguish answers from skips.
                     Row {
-                        visible: page.plan.count <= 10
                         spacing: 4
                         Repeater {
-                            model: parent.visible ? page.plan.count : 0
+                            model: page.count
                             Rectangle {
                                 required property int index
                                 width: page.width < 390 ? 5 : 10
@@ -290,14 +236,7 @@ Page {
                         }
                     }
                 }
-                AccentButton {
-                    visible: !page.showChoices
-                    focusPolicy: Qt.NoFocus
-                    text: "Reveal choices"
-                    onClicked: page.revealed = true
-                }
                 GridLayout {
-                    visible: page.showChoices
                     columns: page.height < 390 && page.width >= 540 ? 4 : 2
                     Layout.fillWidth: true
                     uniformCellWidths: true
@@ -348,9 +287,6 @@ Page {
         Loader {
             active: page.phase === 2
             sourceComponent: ActionScaffold {
-                id: recap
-                property int first: 0
-                readonly property int end: Math.min(first + 10, page.paper.length)
                 primaryText: "Play again"
                 secondaryText: "Back to set-up"
                 onPrimaryClicked: page.begin()
@@ -365,45 +301,23 @@ Page {
                     Layout.fillWidth: true
                     spacing: 8
                     Repeater {
-                        model: page.mixed ? (page.plan.split < page.plan.count ? [0, 1] : []) : ["Warm-up", "Core", "Stretch"]
+                        model: ["Warm-up", "Core", "Stretch"]
                         StatTile {
                             required property var modelData
-                            label: page.mixed ? page.game.topics[modelData] : modelData
-                            value: page.mixed ? page.roundScore(modelData) : page.levelScore(modelData)
+                            label: modelData
+                            value: page.levelScore(modelData)
                             valueColor: Theme.accent
                         }
                     }
                 }
-                RowLayout {
-                    visible: page.paper.length > 10
-                    Layout.fillWidth: true
-                    AccentButton {
-                        variant: "text"
-                        text: "Previous"
-                        enabled: recap.first > 0
-                        onClicked: recap.first -= 10
-                    }
-                    Label {
-                        text: (recap.first + 1) + "–" + recap.end
-                        horizontalAlignment: Text.AlignHCenter
-                        Layout.fillWidth: true
-                    }
-                    AccentButton {
-                        variant: "text"
-                        text: "Next"
-                        enabled: recap.end < page.paper.length
-                        onClicked: recap.first += 10
-                    }
-                }
                 Repeater {
-                    model: page.paper.slice(recap.first, recap.end)
+                    model: page.paper
                     SectionCard {
                         id: review
                         required property int index
                         required property var modelData
-                        readonly property int position: recap.first + index
-                        readonly property int pick: position < page.answers.length ? page.answers[position] : -2
-                        title: (position + 1) + ".  " + (page.mixed ? modelData.kind : modelData.level)
+                        readonly property int pick: index < page.answers.length ? page.answers[index] : -2
+                        title: (index + 1) + ".  " + modelData.level
                         Label {
                             Layout.fillWidth: true
                             text: review.modelData.prompt

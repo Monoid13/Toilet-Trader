@@ -16,6 +16,19 @@ Item {
     // Offers "Remove from deck" on the verdict (mistake review).
     property bool allowRemove: false
     signal removeRequested()
+    // A test keeps its verdicts for the end: no flash, no working between questions.
+    property bool showVerdicts: true
+    // Shows the working after right answers as well.
+    property bool explainAll: false
+    // The topic can give the method away, so mocks keep it back until the answer is shown.
+    property bool showTopic: true
+    property string escapeText: "end"
+    // The question's clock, in seconds; 0 hides it.
+    property int timeTotal: 0
+    property int timeLeft: 0
+    // True when the page decides what End does (endRequested) rather than ending the run.
+    property bool customEnd: false
+    signal endRequested()
 
     onRevealingChanged: verdictText.contentY = 0
 
@@ -98,6 +111,8 @@ Item {
             runner.pressKey(String(event.key - Qt.Key_0))
         else if (t === "." || t === ",")
             runner.pressKey(".")
+        else if (t === "/")
+            runner.pressKey("/")
         else if (t === "-" || t === "−")
             runner.pressKey("-")
         else if (event.key === Qt.Key_Delete
@@ -119,7 +134,9 @@ Item {
     Connections {
         target: drill.runner
         function onAnswered(grade) {
-            if (grade === "correct") {
+            if (!drill.showVerdicts)
+                return
+            if (grade === "correct" && !drill.explainAll) {
                 feedbackFlash.color = Theme.accent
                 flash.restart()
             } else {
@@ -150,7 +167,9 @@ Item {
                 progressText: drill.heading
                 progress: drill.runner.total > 0 ? drill.runner.index / drill.runner.total : 0
                 endEnabled: drill.runner.running
-                onEndClicked: drill.runner.stop()
+                timeTotal: drill.timeTotal
+                timeLeft: drill.timeLeft
+                onEndClicked: drill.customEnd ? drill.endRequested() : drill.runner.stop()
                 Label {
                     visible: drill.scoreText !== ""
                     text: drill.scoreText
@@ -182,7 +201,7 @@ Item {
                     Label {
                         Layout.fillWidth: true
                         text: drill.shown.topic || ""
-                        visible: text !== ""
+                        visible: text !== "" && (drill.showTopic || drill.revealing)
                         color: Theme.warning
                         font.pixelSize: 11
                         font.bold: true
@@ -195,7 +214,10 @@ Item {
                         verticalAlignment: Text.AlignVCenter
                         text: drill.shown.prompt || ""
                         wrapMode: Text.WordWrap
-                        font.pixelSize: drill.shown.prompt && drill.shown.prompt.length < 30
+                        // A row of numbers can be larger than a sentence.
+                        readonly property bool numbers: /^[0-9−,?\s]+$/.test(drill.shown.prompt || "x")
+                        font.pixelSize: numbers ? Math.max(19, Math.min(28, drill.width * 0.054))
+                                        : drill.shown.prompt && drill.shown.prompt.length < 30
                                         ? Math.max(20, Math.min(32, drill.width * 0.065))
                                         : Math.max(15, Math.min(19, drill.width * 0.045))
                         font.bold: drill.shown.prompt !== undefined && drill.shown.prompt.length < 30
@@ -234,10 +256,10 @@ Item {
                     spacing: 3
                     Label {
                         id: answerText
-                        text: drill.runner.input === "" ? (drill.runner.percent ? "Answer in %" : Theme.usesOnScreenKeypad ? "Answer" : "Type your answer")
-                                                        : drill.runner.input + (drill.runner.percent ? " %" : "")
+                        text: drill.runner.input === "" ? (drill.runner.percent ? "Answer in % or as a fraction" : Theme.usesOnScreenKeypad ? "Answer" : "Type your answer")
+                                                        : drill.runner.input + (drill.runner.percent && drill.runner.input.indexOf("/") < 0 ? " %" : "")
                         color: drill.runner.input === "" ? Theme.textMuted : Theme.text
-                        font.pixelSize: Math.min(26, answerBox.height * 0.5)
+                        font.pixelSize: drill.runner.input === "" ? Math.min(20, answerBox.height * 0.4) : Math.min(26, answerBox.height * 0.5)
                         font.bold: drill.runner.input !== ""
                     }
                     TypingCaret {
@@ -346,11 +368,13 @@ Item {
                 id: keyHints
                 anchors.fill: parent
                 visible: drill.typedOnKeyboard
+                keys: [["Enter", "submit"], ["Tab", "skip"], ["Del", "clear"], ["Esc", drill.escapeText]]
             }
 
             AnswerKeypad {
                 anchors.fill: parent
                 visible: !drill.isChoice && !drill.revealing && Theme.usesOnScreenKeypad
+                fractions: drill.shown.kind === "estimate"
                 rowSpacing: drill.height < 420 ? 6 : 8
                 columnSpacing: rowSpacing
                 onKeyTapped: (key) => { if (!drill.revealing) drill.runner.pressKey(key) }
@@ -374,7 +398,8 @@ Item {
 
                     Label {
                         Layout.fillWidth: true
-                        text: drill.runner.last.grade === "close" ? "≈ Close"
+                        text: drill.runner.last.grade === "correct" ? "✓ Right"
+                              : drill.runner.last.grade === "close" ? "≈ Close"
                               : drill.runner.last.grade === "skipped" ? "Skipped" : "✕ Not quite"
                         color: drill.gradeColor(drill.runner.last.grade)
                         font.pixelSize: 16

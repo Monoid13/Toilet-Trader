@@ -34,6 +34,8 @@
 #include "quantcore/switching.hpp"
 #include "quantcore/wholenumbers.hpp"
 #include "quantcore/fairprice.hpp"
+#include "quantcore/quantmaths.hpp"
+#include "quantcore/mock.hpp"
 
 #include <algorithm>
 #include <array>
@@ -46,6 +48,7 @@
 #include <cstring>
 #include <functional>
 #include <iostream>
+#include <map>
 #include <numeric>
 #include <optional>
 #include <set>
@@ -5633,65 +5636,6 @@ std::string solveAlgorithms(const qp::ChallengeQuestion& q)
     return std::to_string(result);
 }
 
-std::string solveInference(const qp::ChallengeQuestion& q)
-{
-    const char* prompt = q.prompt.c_str();
-    int x, y, a, b;
-    int hits = 0, total = 0;
-    if (std::sscanf(prompt, "Each of %d requests has a %d%% chance of a reply.", &x, &a) == 2) {
-        // Sum individual expectations in hundredths, including non-independent requests.
-        for (int i = 0; i < x; ++i)
-            hits += a;
-        return hits % 100 == 0 ? std::to_string(hits / 100) : "";
-    }
-    if (std::sscanf(prompt, "Group A has %d students and group B has %d. In A, %d%% passed. In B, %d%% passed.",
-                    &x, &y, &a, &b) == 4) {
-        // Recover integer counts from each displayed percentage by searching the feasible groups.
-        for (int group : {0, 1}) {
-            const int size = group ? y : x, rate = group ? b : a;
-            int passed = 0;
-            while (passed <= size && 100 * passed != rate * size)
-                ++passed;
-            if (passed > size)
-                return "";
-            hits += passed;
-            total += size;
-        }
-    } else if (std::sscanf(prompt, "Two independent sensors trigger with probabilities %d%% and %d%%.", &a, &b) == 2) {
-        const bool one = q.prompt.find("exactly one triggers?") != std::string::npos;
-        if (!one && q.prompt.find("at least one triggers?") == std::string::npos)
-            return "";
-        for (int i = 0; i < 100; i += 10)
-            for (int j = 0; j < 100; j += 10) {
-                const int triggers = (i < a) + (j < b);
-                hits += one ? triggers == 1 : triggers > 0;
-                ++total;
-            }
-    } else if (std::sscanf(prompt, "%d%% of messages are spam. A filter flags %d%% of spam and %d%% of other messages.",
-                           &x, &a, &b) == 3) {
-        // Enumerate equally likely triples (class draw, first draw, second draw).
-        const bool twice = q.prompt.find("Two such filters") != std::string::npos;
-        const bool flag = q.prompt.find(twice ? "given two flags?" : "given a flag?") != std::string::npos;
-        if (!flag && q.prompt.find(twice ? "given a flag then no flag?" : "given no flag?") == std::string::npos)
-            return "";
-        for (int i = 0; i < 100; i += 10) {
-            const bool spam = i < x;
-            const int threshold = spam ? a : b;
-            for (int j = 0; j < 100; j += 10)
-                for (int k = 0; k < 100; k += 10) {
-                    if ((twice && j >= threshold) || (k < threshold) != flag)
-                        continue;
-                    ++total;
-                    hits += spam;
-                }
-        }
-    }
-    if (total <= 0 || hits <= 0 || hits >= total)
-        return "";
-    const int g = std::gcd(hits, total);
-    return std::to_string(hits / g) + "/" + std::to_string(total / g);
-}
-
 // Compare each displayed estimate with the unrounded answer. The runner-up
 // must be at least twice as far from the truth, even on a stretch item.
 std::string closestChoice(const qp::ChallengeQuestion& q, int total, int count, int low, int high, bool percent)
@@ -5721,8 +5665,6 @@ std::string solveChallenge(const qp::ChallengeQuestion& q)
 {
     if (q.kind == "Algorithms")
         return solveAlgorithms(q);
-    if (q.kind == "Inference")
-        return solveInference(q);
     if (q.kind == "Exact Maths") {
         std::istringstream input(q.prompt);
         int a, b, delta;
@@ -5983,71 +5925,41 @@ void testChallenges()
     qp::Random rng(971);
     check(qp::challengePaper(rng, "unknown").empty(), "no paper for an unknown mode");
     const std::set<std::string> single{"routes", "logic", "samples", "maths", "pattern", "trace", "shift"};
-    struct Spec {
-        std::string mode;
-        int count, first, seconds;
-    };
-    for (const Spec& spec : std::vector<Spec>{
-             {"routes", 10, 10, 180}, {"logic", 10, 10, 180}, {"samples", 10, 10, 180},
-             {"maths", 10, 10, 180}, {"pattern", 10, 10, 180}, {"trace", 10, 10, 180}, {"shift", 10, 10, 180},
-             {"imc", 15, 8, 900}, {"sig", 17, 10, 3600}, {"drw", 6, 3, 2700}, {"optiver", 26, 26, 1500},
-             {"jane", 8, 4, 0}, {"citadel", 10, 5, 2700}, {"hrt", 10, 5, 0}, {"jump", 8, 4, 0},
-             {"twosigma", 10, 5, 0}, {"akuna", 60, 30, 1680}, {"flow", 75, 75, 600}, {"maven", 70, 50, 300},
-             {"xtx", 10, 5, 0}, {"fiverings", 10, 5, 300}, {"deshaw", 8, 4, 0}}) {
-        const auto& mode = spec.mode;
-        const auto plan = qp::challengePlan(mode);
-        check(plan.size() == spec.count && plan.firstCount == spec.first && plan.seconds == spec.seconds
-              && plan.secondSeconds == (mode == "maven" ? 600 : 0), mode + ": practice format");
+    check(qp::challengePaper(rng, "optiver").empty(), "the firm papers live in mock.hpp");
+    for (const auto& mode : single) {
         bool ok = true;
-        const bool drill = single.count(mode) != 0;
         std::set<int> positions;
         for (int trial = 0; trial < 75; ++trial) {
-            // Recreate the source papers before any choice shuffles. Their
-            // templates have independent evaluators in the tests above.
-            auto source = rng;
-            std::vector<qp::SequencePuzzle> series;
-            std::vector<qp::EightyQuestion> speed;
-            if (mode == "optiver" || mode == "akuna")
-                series = qp::generateSequenceSet(source, spec.first);
-            if (mode == "flow" || mode == "maven")
-                speed = qp::generateEightyPaper(source, spec.first);
             const auto paper = qp::challengePaper(rng, mode);
             std::set<std::string> prompts;
             int estimates = 0;
             for (std::size_t i = 0; i < paper.size(); ++i) {
                 const auto& q = paper[i];
-                if (drill)
-                    ok = ok && q.level == (i < 2 ? "Warm-up" : i < 6 ? "Core" : "Stretch");
+                ok = ok && q.level == (i < 2 ? "Warm-up" : i < 6 ? "Core" : "Stretch");
                 estimates += q.prompt.find("closest") != std::string::npos;
                 prompts.insert(q.prompt);
                 positions.insert(q.correct);
-                std::string expected;
-                if (i < speed.size()) {
-                    const auto result = eightyExpected(speed[i]);
-                    if (result && q.prompt == speed[i].text && q.kind == "Arithmetic")
-                        expected = qp::formatEightyNumber(*result);
-                } else if (i < series.size()) {
-                    std::string text;
-                    for (auto v : series[i].shown)
-                        text += std::to_string(v) + ", ";
-                    if (q.prompt == text + "?" && q.kind == "Sequences" && q.working == series[i].rule)
-                        expected = std::to_string(series[i].answer);
-                } else
-                    expected = solveChallenge(q);
                 std::set<std::string> options(q.choices.begin(), q.choices.end());
                 const bool valid = options.size() == 4 && !options.count("") && q.choices.size() == 4
                                    && q.correct >= 0 && q.correct < 4 && !q.working.empty()
-                                   && !q.prompt.empty() && !q.level.empty() && q.choices[q.correct] == expected;
+                                   && !q.prompt.empty() && q.choices[q.correct] == solveChallenge(q);
                 if (ok && !valid)
                     std::cerr << mode << " question " << i + 1 << ": " << q.prompt << '\n';
                 ok = ok && valid;
             }
-            ok = ok && static_cast<int>(paper.size()) == spec.count && prompts.size() == paper.size()
-                 && estimates == (mode == "fiverings" ? 5 : mode == "samples" || mode == "shift" ? 2 : 0);
+            ok = ok && static_cast<int>(paper.size()) == qp::kChallengeQuestions && prompts.size() == paper.size()
+                 && estimates == (mode == "samples" || mode == "shift" ? 2 : 0);
         }
         check(ok, mode + ": unique prompts, level progression, distinct choices and independently verified answers");
         check(positions.size() == 4, mode + ": every answer position is used");
     }
+    // The skill only the mock assessments use.
+    bool algorithmsOk = true;
+    for (int i = 0; i < 1500; ++i) {
+        const auto q = qp::challengeQuestion(rng, "algorithms", i % 5);
+        algorithmsOk = algorithmsOk && q.choices[q.correct] == solveChallenge(q);
+    }
+    check(algorithmsOk, "algorithm questions match brute force");
 
     // A shuffled list alone can hide a giveaway: for example, always choosing
     // the largest fraction used to solve most complement questions.
@@ -6097,6 +6009,443 @@ void testChallenges()
             }
         }
     }
+}
+
+// ---- Quant Maths ----
+// Each kind worked out a second way: enumeration, numerical integration, a search or explicit matrices.
+
+double simpson(const std::function<double(double)>& f, double lo, double hi, int steps = 20000)
+{
+    const double h = (hi - lo) / steps;
+    double sum = f(lo) + f(hi);
+    for (int i = 1; i < steps; ++i)
+        sum += f(lo + i * h) * (i % 2 ? 4 : 2);
+    return sum * h / 3;
+}
+
+double leibniz(const std::vector<double>& m, int n)
+{
+    std::vector<int> order(n);
+    std::iota(order.begin(), order.end(), 0);
+    double total = 0;
+    do {
+        double term = 1;
+        for (int i = 0; i < n; ++i) {
+            term *= m[i * n + order[i]];
+            for (int j = i + 1; j < n; ++j)
+                if (order[j] < order[i])
+                    term = -term;
+        }
+        total += term;
+    } while (std::next_permutation(order.begin(), order.end()));
+    return total;
+}
+
+// The lowest value of a one-dip function on an interval.
+double lowest(const std::function<double(double)>& f, double lo, double hi)
+{
+    for (int i = 0; i < 100; ++i) {
+        const double a = lo + (hi - lo) / 3, b = hi - (hi - lo) / 3;
+        if (f(a) < f(b))
+            hi = b;
+        else
+            lo = a;
+    }
+    return f((lo + hi) / 2);
+}
+
+// Slope, and correlation, of equally likely points.
+struct Fit { double slope, correlation; };
+Fit fit(const std::vector<std::pair<double, double>>& points)
+{
+    double mx = 0, my = 0, xx = 0, yy = 0, xy = 0;
+    for (const auto& p : points) {
+        mx += p.first / points.size();
+        my += p.second / points.size();
+    }
+    for (const auto& p : points) {
+        xx += (p.first - mx) * (p.first - mx);
+        yy += (p.second - my) * (p.second - my);
+        xy += (p.first - mx) * (p.second - my);
+    }
+    return {xy / xx, xy / std::sqrt(xx * yy)};
+}
+
+double variance(const std::vector<std::pair<double, double>>& valueAndChance)
+{
+    double m = 0, s = 0;
+    for (const auto& v : valueAndChance) {
+        m += v.first * v.second;
+        s += v.first * v.first * v.second;
+    }
+    return s - m * m;
+}
+
+// Can n variables with this shared correlation exist? Elimination on the matrix meets no negative pivot.
+bool possibleCorrelation(int n, double rho)
+{
+    std::vector<std::vector<double>> m(n, std::vector<double>(n, rho));
+    for (int i = 0; i < n; ++i)
+        m[i][i] = 1;
+    for (int i = 0; i < n; ++i) {
+        if (m[i][i] < 0)
+            return false;
+        for (int j = i + 1; j < n; ++j) {
+            const double k = m[j][i] / m[i][i];
+            for (int c = i; c < n; ++c)
+                m[j][c] -= k * m[i][c];
+        }
+    }
+    return true;
+}
+
+double quantExpected(const qp::QuantQuestion& q)
+{
+    using K = qp::QuantKind;
+    const auto& p = q.params;
+    const double kNone = 1e18;
+    switch (q.kind) {
+    case K::TwoSlopes: {
+        // Points with x-variance 1 and exactly these two slopes, then their correlation.
+        const double sy = std::sqrt(p[0] / p[1]), noise = std::sqrt(std::max(0.0, sy * sy - p[0] * p[0]));
+        const Fit both = fit({{1, p[0] + noise}, {1, p[0] - noise}, {-1, -p[0] + noise}, {-1, -p[0] - noise}});
+        return std::abs(both.slope - p[0]) < 1e-9 ? both.correlation : kNone;
+    }
+    case K::CopiedData: {
+        // Run a real regression before and after the copying and scale the reported t-statistic.
+        const auto tStat = [](int copies) {
+            const int n = 4000;
+            std::vector<std::pair<double, double>> points;
+            for (int c = 0; c < copies; ++c)
+                for (int i = 0; i < n; ++i)
+                    points.push_back({i % 40, 0.01 * (i % 40) + ((i * 7919) % 101 - 50) / 10.0});
+            const Fit line = fit(points);
+            double mx = 0, my = 0, sxx = 0, rss = 0;
+            for (const auto& a : points) {
+                mx += a.first / points.size();
+                my += a.second / points.size();
+            }
+            for (const auto& a : points) {
+                sxx += (a.first - mx) * (a.first - mx);
+                const double e = a.second - my - line.slope * (a.first - mx);
+                rss += e * e;
+            }
+            return line.slope / std::sqrt(rss / (points.size() - 2) / sxx);
+        };
+        static std::map<int, double> ratio;
+        const int k = static_cast<int>(p[1]);
+        if (!ratio.count(k))
+            ratio[k] = tStat(k) / tStat(1);
+        return p[0] * ratio[k];
+    }
+    case K::LowestCorrelation:
+        for (double c = -1; c <= 1; c += 1e-5)
+            if (leibniz({1, p[0], c, p[0], 1, p[1], c, p[1], 1}, 3) >= -1e-12)
+                return c;
+        return kNone;
+    case K::SumAndDifference: {
+        const double s = p[0], t = p[1];
+        return fit({{s + t, s - t}, {s - t, s + t}, {-s + t, -s - t}, {-s - t, -s + t}}).correlation;
+    }
+    case K::LeastVariance: {
+        double best = 1e18, weight = 0;
+        for (int i = 0; i <= 100000; ++i) {
+            const double w = i / 100000.0, a = w * p[0], b = (1 - w) * p[1], v = a * a + b * b + 2 * p[2] * a * b;
+            if (v < best) {
+                best = v;
+                weight = w;
+            }
+        }
+        return 100 * weight;
+    }
+    case K::NoisyInput: {
+        std::vector<std::pair<double, double>> points;
+        for (double x : {-p[1], p[1]})
+            for (double e : {-p[2], p[2]})
+                points.push_back({x + e, p[0] * x});
+        return fit(points).slope;
+    }
+    case K::UniformOrder: {
+        const int n = static_cast<int>(p[0]), k = static_cast<int>(p[2]);
+        // E = the integral of P(fewer than k of the points are below x).
+        return p[1] * simpson([&](double x) {
+            double fewer = 0;
+            for (int j = 0; j < k; ++j) {
+                double ways = 1;
+                for (int i = 0; i < j; ++i)
+                    ways = ways * (n - i) / (i + 1);
+                fewer += ways * std::pow(x, j) * std::pow(1 - x, n - j);
+            }
+            return fewer;
+        }, 0, 1, 400);
+    }
+    case K::BestGuessNormal: {
+        const double z = (p[5] - p[2]) / p[3], r = p[4];
+        const auto density = [&](double x) { return std::exp(-(x * x - 2 * r * x * z + z * z) / (2 * (1 - r * r))); };
+        return p[0] + p[1] * simpson([&](double x) { return x * density(x); }, -9, 9, 2000) / simpson(density, -9, 9, 2000);
+    }
+    case K::RandomSum: {
+        const int s = static_cast<int>(p[0]);
+        std::vector<std::pair<double, double>> heads;
+        for (int n = 1; n <= s; ++n) {
+            double chance = std::pow(0.5, n) / s;
+            for (int h = 0; h <= n; ++h) {
+                heads.push_back({h, chance});
+                chance = chance * (n - h) / (h + 1);
+            }
+        }
+        return variance(heads);
+    }
+    case K::HighestSerial: {
+        // The rule m·a − 1 is unbiased for one a only; find it from the exact spread of the highest of k out of 40.
+        const int k = static_cast<int>(p[0]), total = 40;
+        const auto choose = [](int n, int r) {
+            double c = 1;
+            for (int i = 0; i < r; ++i)
+                c = c * (n - i) / (i + 1);
+            return n < r ? 0.0 : c;
+        };
+        double mean = 0;
+        for (int m = k; m <= total; ++m)
+            mean += m * choose(m - 1, k - 1) / choose(total, k);
+        return p[1] * (total + 1) / mean - 1;
+    }
+    case K::TwoStreams: {
+        const double a = p[0], b = p[1];
+        const double first = simpson([&](double t) { return a * std::exp(-a * t) * std::exp(-b * t); }, 0, 12, 20000);
+        return 100 * std::pow(first, p[2]);
+    }
+    case K::ProductVariance: {
+        std::vector<std::pair<double, double>> products;
+        for (double x : {p[0] - p[1], p[0] + p[1]})
+            for (double y : {p[2] - p[3], p[2] + p[3]})
+                products.push_back({x * y, 0.25});
+        return variance(products);
+    }
+    case K::FirstFailure:
+        return simpson([&](double t) { return std::exp(-t / p[0]) * std::exp(-t / p[1]); }, 0, 500, 20000);
+    case K::ManyAssets: {
+        const int n = static_cast<int>(p[0]);
+        double v = 0;
+        for (int i = 0; i < n; ++i)
+            for (int j = 0; j < n; ++j)
+                v += p[1] / n * p[1] / n * (i == j ? 1 : p[2]);
+        return std::sqrt(v);
+    }
+    case K::Determinant:
+        return leibniz(p, 3);
+    case K::LargestEigenvalue: {
+        double largest = kNone;
+        for (int l = -30; l <= 30; ++l)
+            if (std::abs(leibniz({p[0] - l, p[1], p[2], p[3] - l}, 2)) < 1e-9)
+                largest = l;
+        return largest;
+    }
+    case K::FromEigenvalues: {
+        // Any matrix with these eigenvalues will do: a triangular one.
+        const std::vector<double> a{p[0], 3, -2, 0, p[1], 5, 0, 0, p[2]};
+        if (p[3] == 0) {
+            std::vector<double> twice = a;
+            for (double& x : twice)
+                x *= 2;
+            return leibniz(twice, 3);
+        }
+        double trace = 0;
+        for (int i = 0; i < 3; ++i)
+            for (int j = 0; j < 3; ++j)
+                trace += a[i * 3 + j] * a[j * 3 + i];
+        return trace;
+    }
+    case K::SharedCorrelation: {
+        double lo = -1, hi = 0.5;
+        for (int i = 0; i < 50; ++i) {
+            const double mid = (lo + hi) / 2;
+            (possibleCorrelation(static_cast<int>(p[0]), mid) ? hi : lo) = mid;
+        }
+        return hi;
+    }
+    case K::Projection: {
+        // The point of the line nearest to the vector, by search.
+        const auto away = [&](double t) {
+            double d = 0;
+            for (int i = 0; i < 3; ++i)
+                d += (p[i] - t * p[3 + i]) * (p[i] - t * p[3 + i]);
+            return d;
+        };
+        return std::sqrt(p[0] * p[0] + p[1] * p[1] + p[2] * p[2] - lowest(away, 0, 40));
+    }
+    case K::PlaneDistance: {
+        const int solve = p[0] != 0 ? 0 : 1, u = solve == 0 ? 1 : 0, v = 2;
+        return std::sqrt(lowest([&](double y) {
+            return lowest([&](double z) {
+                const double x = (p[3] - p[u] * y - p[v] * z) / p[solve];
+                return x * x + y * y + z * z;
+            }, -80, 80);
+        }, -80, 80));
+    }
+    case K::LargestValue:
+        return -lowest([&](double x) { return -x * x * (p[0] - x); }, p[0] / 100, p[0]);
+    case K::GammaIntegral:
+        return simpson([&](double x) { return std::pow(x, p[0]) * std::exp(-p[1] * x); }, 0, 60, 6000);
+    case K::WeightedSeries: {
+        double sum = 0;
+        for (int k = 1; k < 200; ++k)
+            sum += k * std::pow(p[0], -k);
+        return sum;
+    }
+    case K::SecondDerivative: {
+        const auto f = [&](double x) { return (p[1] * x + p[2]) * std::exp(p[0] * x); };
+        const double h = 1e-4;
+        return (f(h) - 2 * f(0) + f(-h)) / (h * h);
+    }
+    case K::AverageValue:
+        return simpson([&](double x) { return std::pow(x, p[1]); }, 0, p[0], 200) / p[0];
+    }
+    return kNone;
+}
+
+void testQuantMaths()
+{
+    qp::Random rng(4242);
+    for (int k = 0; k < qp::kQuantKinds; ++k) {
+        const auto kind = static_cast<qp::QuantKind>(k);
+        std::string wrong;
+        std::set<std::string> prompts;
+        for (int trial = 0; trial < 60 && wrong.empty(); ++trial) {
+            const auto q = qp::generateQuantQuestion(rng, kind);
+            prompts.insert(q.prompt);
+            const double expected = quantExpected(q);
+            // A tenth of the full-marks margin: the search methods are not exact to the last digit.
+            if (std::abs(expected - q.answer) > std::max(0.1 * q.tight, 0.0003 * std::abs(q.answer)))
+                wrong = q.prompt + " says " + std::to_string(q.answer) + ", expected " + std::to_string(expected);
+            // The question must show the numbers its answer is checked against.
+            for (std::size_t i = 0; i < q.params.size(); ++i) {
+                if ((kind == qp::QuantKind::FromEigenvalues && i == 3) || (kind == qp::QuantKind::UniformOrder && i == 2)
+                    || (kind == qp::QuantKind::TwoStreams && i == 2) || kind == qp::QuantKind::PlaneDistance
+                    || (kind == qp::QuantKind::GammaIntegral) || (kind == qp::QuantKind::SecondDerivative && i == 1)
+                    || (kind == qp::QuantKind::AverageValue && i == 1))
+                    continue;
+                if (q.prompt.find(qp::formatDrillNumber(q.params[i])) == std::string::npos)
+                    wrong = q.prompt + " hides a number";
+            }
+            const auto item = qp::drillFromQuant(q);
+            if (q.working.empty() || q.prompt.find('^') != std::string::npos || q.working.find('^') != std::string::npos
+                || q.tight <= 0 || q.loose < q.tight || qp::gradeTyped(item, item.answer) != qp::DrillGrade::Correct)
+                wrong = q.prompt + " is badly formed: " + item.answer;
+        }
+        check(wrong.empty(), "quant maths kind " + std::to_string(k) + ": " + wrong);
+        check(prompts.size() >= (kind == qp::QuantKind::RandomSum ? 6u : 8u), "quant maths kind " + std::to_string(k) + " varies");
+    }
+    const auto set = qp::generateQuantSet(rng, qp::quantKindsOf(qp::QuantArea::Statistics), 14);
+    std::set<int> kinds;
+    for (const auto& q : set)
+        kinds.insert(static_cast<int>(q.kind));
+    check(kinds.size() == 14, "a quant set uses every kind before repeating one");
+}
+
+// ---- Mock assessments ----
+
+void testMocks()
+{
+    // The shape of every paper, written out again: name, questions, seconds, own clock per question, minus points.
+    struct Section { std::string name; int count, seconds; bool each, minus; };
+    struct Exam { std::string key; bool interview; std::vector<Section> sections; };
+    const std::vector<Exam> expected{
+        {"optiver", false, {{"Beat the Odds", 15, 1350, true, true}, {"Number Logic", 26, 1500, false, true}, {"80 in 8", 80, 480, false, true}}},
+        {"sig", false, {{"Maths test", 17, 3600, false, false}}},
+        {"imc", false, {{"Maths and patterns", 15, 1800, false, false}}},
+        {"akuna", false, {{"Sequences", 30, 1680, false, false}, {"Bets", 30, 0, false, false}}},
+        {"flow", false, {{"Arithmetic", 75, 600, false, true}, {"Sequences", 26, 1500, false, true}}},
+        {"maven", false, {{"Probability", 20, 600, false, false}, {"Mental maths", 50, 300, false, false}, {"Sequences", 30, 360, false, false}}},
+        {"fiverings", false, {{"Speed maths", 17, 1020, true, false}}},
+        {"drw", false, {{"Maths challenge", 6, 2700, false, false}}},
+        {"citadel", false, {{"Probability and statistics", 15, 1800, false, false}}},
+        {"xtx", false, {{"Maths test", 20, 3600, false, false}}},
+        {"twosigma", false, {{"Statistics", 8, 2400, false, false}, {"Probability", 5, 1200, false, false}}},
+        {"jane", true, {{"Trading interview", 5, 2700, false, false}}},
+        {"hrt", true, {{"Probability", 5, 1500, false, false}, {"Algorithms", 5, 1200, false, false}}},
+        {"jump", true, {{"Technical interview", 7, 2700, false, false}}},
+        {"deshaw", true, {{"Technical interview", 6, 2700, false, false}}},
+        {"quantmaths", true, {{"Statistics", 4, 0, false, false}, {"Linear algebra", 3, 0, false, false}, {"Calculus", 3, 0, false, false}}},
+    };
+    check(qp::mockExams().size() == expected.size(), "fifteen firms and Quant Maths");
+    check(!qp::findMockExam("nobody"), "no exam for an unknown firm");
+    qp::Random rng(2718);
+    check(qp::mockPaper(rng, "nobody").empty() && qp::mockSectionPaper(rng, "sig", 1).empty(), "no paper for an unknown exam or section");
+    for (const Exam& e : expected) {
+        const auto* exam = qp::findMockExam(e.key);
+        check(exam != nullptr, e.key + " exists");
+        if (!exam)
+            continue;
+        bool shape = exam->interview == e.interview && exam->sections.size() == e.sections.size();
+        for (std::size_t s = 0; shape && s < e.sections.size(); ++s) {
+            const auto& got = exam->sections[s];
+            const auto& want = e.sections[s];
+            shape = got.name == want.name && got.count == want.count && got.seconds == want.seconds
+                    && got.perQuestion == want.each && got.negative == want.minus;
+        }
+        check(shape, e.key + ": sections, counts and clocks");
+        std::string wrong;
+        for (int trial = 0; trial < 30 && wrong.empty(); ++trial) {
+            int total = 0;
+            for (std::size_t s = 0; s < e.sections.size(); ++s) {
+                const auto paper = qp::mockSectionPaper(rng, e.key, static_cast<int>(s));
+                total += e.sections[s].count;
+                std::set<std::string> prompts;
+                if (static_cast<int>(paper.size()) != e.sections[s].count)
+                    wrong = "question count";
+                for (const auto& d : paper) {
+                    prompts.insert(d.prompt);
+                    if (d.prompt.empty() || d.answer.empty() || d.game.empty() || d.topic.empty()
+                        || (d.explanation.empty() && d.game != "eighty"))
+                        wrong = "an empty field in: " + d.prompt;
+                    // The answer shown must be the answer that scores.
+                    if (d.kind == qp::DrillKind::Choice) {
+                        const std::set<std::string> options(d.choices.begin(), d.choices.end());
+                        if (options.size() != d.choices.size() || d.choices.size() < 4 || d.choices.size() > 5
+                            || d.correct < 0 || d.correct >= static_cast<int>(d.choices.size())
+                            || d.choices[d.correct] != d.answer)
+                            wrong = "choices of: " + d.prompt;
+                    } else if (!d.choices.empty() || qp::gradeTyped(d, d.answer) != qp::DrillGrade::Correct) {
+                        wrong = "typing \"" + d.answer + "\" fails: " + d.prompt;
+                    }
+                }
+                if (prompts.size() != paper.size())
+                    wrong = "a repeated question";
+            }
+            if (static_cast<int>(qp::mockPaper(rng, e.key).size()) != total)
+                wrong = "paper size";
+        }
+        check(wrong.empty(), e.key + ": " + wrong);
+    }
+
+    // Typed sums must be exact, and agree with the sum worked out from its text.
+    bool typedOk = true;
+    for (int i = 0; i < 20; ++i)
+        for (const auto& q : qp::generateEightyPaper(rng)) {
+            const auto item = qp::drillTyped(q);
+            const auto expectedValue = eightyExpected(q);
+            typedOk = typedOk && expectedValue && item.kind != qp::DrillKind::Choice
+                      && qp::gradeTyped(item, qp::formatEightyNumber(*expectedValue)) == qp::DrillGrade::Correct
+                      && qp::gradeTyped(item, qp::formatEightyNumber(*expectedValue + qp::Rational(1, 1000))) == qp::DrillGrade::Wrong;
+        }
+    check(typedOk, "typed sums take the exact answer only");
+
+    // Fractions: 5/18 is 27.8%, and still 0.2778 where the answer is not a percentage.
+    qp::DrillItem item;
+    item.kind = qp::DrillKind::Estimate;
+    item.percent = true;
+    item.value = 500.0 / 18;
+    item.tight = item.loose = 0.1;
+    check(qp::gradeTyped(item, "5/18") == qp::DrillGrade::Correct && qp::gradeTyped(item, "27.8") == qp::DrillGrade::Correct
+              && qp::gradeTyped(item, "27.8%") == qp::DrillGrade::Correct && qp::gradeTyped(item, "0.278") == qp::DrillGrade::Wrong,
+          "a percentage can be typed as a fraction");
+    item.percent = false;
+    item.value = 5.0 / 18;
+    item.tight = item.loose = 0.001;
+    check(qp::gradeTyped(item, "5/18") == qp::DrillGrade::Correct && qp::gradeTyped(item, "−5/18") == qp::DrillGrade::Wrong
+              && qp::gradeTyped(item, "5/") == qp::DrillGrade::Wrong && qp::gradeTyped(item, "5/0") == qp::DrillGrade::Wrong,
+          "fractions are read exactly");
 }
 
 } // namespace
@@ -6151,6 +6500,8 @@ int main()
     testSwitching();
     testLookBack();
     testChallenges();
+    testQuantMaths();
+    testMocks();
     std::cout << checks - failures << "/" << checks << " checks passed\n";
     return failures == 0 ? 0 : 1;
 }

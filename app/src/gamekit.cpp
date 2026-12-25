@@ -2,6 +2,7 @@
 
 #include "quantcore/battery.hpp"
 #include "quantcore/challenge.hpp"
+#include "quantcore/mock.hpp"
 #include "quantcore/fairprice.hpp"
 #include "quantcore/fermi.hpp"
 #include "quantcore/intervals.hpp"
@@ -39,11 +40,15 @@ QString text(const std::string& s)
 
 } // namespace
 
-QVariantMap GameKit::challengePlan(const QString& mode) const
+QVariantMap GameKit::mockPlan(const QString& key) const
 {
-    const auto plan = qp::challengePlan(mode.toStdString());
-    return {{"count", plan.size()}, {"split", plan.firstCount}, {"seconds", plan.seconds},
-            {"secondSeconds", plan.secondSeconds}, {"discussion", plan.discussion}};
+    const qp::MockExam* exam = qp::findMockExam(key.toStdString());
+    if (!exam)
+        return {};
+    QStringList names;
+    for (const auto& s : exam->sections)
+        names << text(s.name);
+    return {{"count", exam->count()}, {"seconds", exam->seconds()}, {"sections", names}, {"interview", exam->interview}};
 }
 
 QVariantList GameKit::challengePaper(const QString& mode)

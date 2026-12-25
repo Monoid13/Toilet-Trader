@@ -170,6 +170,12 @@ int threeDiceWays(int k)
     return ways;
 }
 
+// "a 6", "an 8".
+std::string aNumber(long long v)
+{
+    return (v == 8 || v == 11 || v == 18 ? "an " : "a ") + n2s(v);
+}
+
 std::string frac(long long num, long long den)
 {
     return n2s(num) + "/" + n2s(den);
@@ -318,8 +324,8 @@ ProbabilityQuestion exactQuestion(Random& rng, int kind)
     case 9: { // first to roll the top face
         const int sides = rng.pick(std::vector<int>{2, 4, 6, 8, 10});
         const double p = static_cast<double>(sides) / (2 * sides - 1);
-        return exactPercent("You and a friend take turns rolling a fair " + n2s(sides) + "-sided die; the first to roll a "
-                            + n2s(sides) + " wins. You go first. Chance you win?",
+        return exactPercent("You and a friend take turns rolling a fair " + n2s(sides) + "-sided die; the first to roll "
+                            + aNumber(sides) + " wins. You go first. Chance you win?",
                             p, "Win now with chance 1/" + n2s(sides) + ". Miss, and your friend is in the seat you were in: p = 1/" + n2s(sides) + " + ("
                                + frac(sides - 1, sides) + ")(1 " + kMinus + " p), so p = " + n2s(sides) + "/" + n2s(2 * sides - 1) + " = " + pct(p), "Games");
     }
@@ -549,8 +555,8 @@ ProbabilityQuestion interviewQuestion(Random& rng, int kind)
     case 7: { // the wait for the top face, given only even rolls
         const int s = rng.pick(std::vector<int>{4, 6, 8, 10, 12, 20});
         const double v = s / (s / 2.0 + 1.0);
-        return exactValue("Roll a fair " + n2s(s) + "-sided die until you get a " + n2s(s) + ". Given that every roll was even, expected number of rolls?", v,
-                          "Not " + n2s(s / 2) + ": all-even runs tend to be short ones. Read it as rolling until a " + n2s(s) + " or an odd face stops you, "
+        return exactValue("Roll a fair " + n2s(s) + "-sided die until you get " + aNumber(s) + ". Given that every roll was even, expected number of rolls?", v,
+                          "Not " + n2s(s / 2) + ": all-even runs tend to be short ones. Read it as rolling until " + aNumber(s) + " or an odd face stops you, "
                               "chance " + frac(s / 2 + 1, s) + " a roll. The wait is " + frac(s, s / 2 + 1) + " = " + fmt(v, 3), "Expectation");
     }
     case 8: { // the airplane seats

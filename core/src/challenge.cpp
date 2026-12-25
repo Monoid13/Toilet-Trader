@@ -1,8 +1,5 @@
 #include "quantcore/challenge.hpp"
 
-#include "quantcore/eighty.hpp"
-#include "quantcore/sequences.hpp"
-
 #include <algorithm>
 #include <numeric>
 #include <set>
@@ -665,217 +662,40 @@ ChallengeQuestion algorithms(Random& rng, int slot)
     }
 }
 
-ChallengeQuestion inference(Random& rng, int slot)
-{
-    ChallengeQuestion q;
-    q.kind = "Inference";
-    // Use tenths so every percentage converts to a small whole-number count.
-    const auto pct = [](int n) { return to_string(10 * n) + "%"; };
-    const int a = rng.uniformInt(6, 9), b = rng.uniformInt(1, 4);
-    if (slot == 0) {
-        const int batches = rng.uniformInt(3, 24), rate = rng.chance(0.5) ? a : b;
-        const int expected = batches * rate;
-        q.prompt = "Each of " + to_string(10 * batches) + " requests has a " + pct(rate)
-                   + " chance of a reply. How many replies do you expect?";
-        q.working = "Expect " + to_string(rate) + " replies per ten requests. Multiply by "
-                    + to_string(batches) + " to get " + to_string(expected) + ".";
-        choices(rng, q, expected, 10 * batches, false, {expected - rate, expected + rate, 10 * batches - expected});
-    } else if (slot == 1) {
-        const int x = rng.uniformInt(2, 8), y = rng.uniformInt(9, 16);
-        const int passed = x * a + y * b, total = 10 * (x + y);
-        q.prompt = "Group A has " + to_string(10 * x) + " students and group B has " + to_string(10 * y)
-                   + ". In A, " + pct(a) + " passed. In B, " + pct(b) + " passed. What fraction of all students passed?";
-        q.working = "Pool the counts: " + to_string(x * a) + " from A plus " + to_string(y * b)
-                    + " from B out of " + to_string(total) + " students gives " + fraction(passed, total) + ".";
-        choices(rng, q, passed, total, true, {x * a, y * b, y * a + x * b, total - passed});
-    } else if (slot == 2) {
-        const bool one = rng.chance(0.5);
-        const int onlyA = a * (10 - b), onlyB = b * (10 - a), both = a * b;
-        const int answer = onlyA + onlyB + (one ? 0 : both);
-        q.prompt = "Two independent sensors trigger with probabilities " + pct(a) + " and " + pct(b)
-                   + ". What is the probability that " + (one ? "exactly one triggers?" : "at least one triggers?");
-        q.working = "Per 100 trials, expect " + to_string(onlyA) + " with only A, " + to_string(onlyB)
-                    + " with only B and " + to_string(both) + " with both. "
-                    + (one ? "Exclude" : "Include") + " the overlap to get " + fraction(answer, 100) + ".";
-        choices(rng, q, answer, 100, true, {both, onlyA, onlyB, onlyA + onlyB, onlyA + onlyB + both, 100 - answer});
-    } else {
-        const int prior = rng.uniformInt(1, 6);
-        const bool twice = slot == 4;
-        const bool flag = rng.chance(0.5);
-        q.prompt = pct(prior) + " of messages are spam. A filter flags " + pct(a) + " of spam and " + pct(b)
-                   + " of other messages. ";
-        if (twice)
-            q.prompt += "Two such filters act independently given the true class. ";
-        q.prompt += std::string("What is the probability of spam given ")
-                    + (twice ? (flag ? "two flags?" : "a flag then no flag?") : (flag ? "a flag?" : "no flag?"));
-        const int spam = prior * (twice ? a : 1);
-        const int other = (10 - prior) * (twice ? b : 1);
-        const int hit = spam * (flag ? a : 10 - a), miss = other * (flag ? b : 10 - b);
-        q.working = "Start with " + to_string(10 * prior) + " spam and " + to_string(100 - 10 * prior) + " other messages per 100. ";
-        if (twice)
-            q.working += "The first flag leaves " + to_string(spam) + " spam and " + to_string(other) + " others on average. ";
-        q.working += "Weight these groups by " + pct(flag ? a : 10 - a) + " and " + pct(flag ? b : 10 - b)
-                     + ". The resulting ratio is " + to_string(hit) + " to " + to_string(miss)
-                     + ", so the spam share is " + fraction(hit, hit + miss) + ".";
-        choices(rng, q, hit, hit + miss, true, {miss, prior * a, (10 - prior) * b});
-    }
-    return q;
-}
-
-enum class Skill { Routes, Draw, Logic, Maths, Pattern, Trace, Shift, Probability,
-                   Algorithms, Inference, Arithmetic, Sequences, Estimates, None };
-
-struct Paper {
-    const char* key;
-    ChallengePlan plan;
-    Skill first, second = Skill::None;
-};
-
-// Counts and clocks describe the practice formats documented in the README.
-// Keep the catalogue, the question generator and the UI on the same plan.
-const Paper* findPaper(const std::string& mode)
-{
-    using S = Skill;
-    static constexpr Paper papers[] = {
-        {"routes", {10, 0, 180}, S::Routes}, {"samples", {10, 0, 180}, S::Draw},
-        {"logic", {10, 0, 180}, S::Logic}, {"maths", {10, 0, 180}, S::Maths},
-        {"pattern", {10, 0, 180}, S::Pattern}, {"trace", {10, 0, 180}, S::Trace},
-        {"shift", {10, 0, 180}, S::Shift},
-        {"imc", {8, 7, 900}, S::Logic, S::Maths},
-        {"sig", {10, 7, 3600, 0, true}, S::Probability, S::Routes},
-        {"drw", {3, 3, 2700, 0, true}, S::Logic, S::Probability},
-        {"optiver", {26, 0, 1500}, S::Sequences},
-        {"jane", {4, 4, 0, 0, true}, S::Probability, S::Logic},
-        {"citadel", {5, 5, 2700, 0, true}, S::Probability, S::Shift},
-        {"hrt", {5, 5, 0, 0, true}, S::Algorithms, S::Trace},
-        {"jump", {4, 4, 0, 0, true}, S::Inference, S::Algorithms},
-        {"twosigma", {5, 5, 0, 0, true}, S::Shift, S::Algorithms},
-        {"akuna", {30, 30, 1680}, S::Sequences, S::Probability},
-        {"flow", {75, 0, 600}, S::Arithmetic},
-        {"maven", {50, 20, 300, 600}, S::Arithmetic, S::Probability},
-        {"xtx", {5, 5, 0, 0, true}, S::Shift, S::Inference},
-        {"fiverings", {5, 5, 300, 0, true}, S::Estimates, S::Maths},
-        {"deshaw", {4, 4, 0, 0, true}, S::Logic, S::Inference}
-    };
-    for (const auto& p : papers)
-        if (p.key == mode)
-            return &p;
-    return nullptr;
-}
-
-ChallengeQuestion arithmeticItem(Random& rng, const EightyQuestion& item)
-{
-    ChallengeQuestion q;
-    q.kind = "Arithmetic";
-    q.prompt = item.text;
-    q.level = eightyCategoryName(item.category);
-    int omit = rng.uniformInt(0, 3);
-    if (omit >= item.correct)
-        ++omit;
-    for (int j = 0; j < 5; ++j) {
-        if (j == omit)
-            continue;
-        if (j == item.correct)
-            q.correct = static_cast<int>(q.choices.size());
-        q.choices.push_back(formatEightyNumber(item.choices[j]));
-    }
-    q.working = item.text + " = " + formatEightyNumber(item.answer);
-    return q;
-}
-
-ChallengeQuestion sequenceItem(Random& rng, const SequencePuzzle& item)
-{
-    ChallengeQuestion q;
-    q.kind = "Sequences";
-    q.level = item.difficulty == 1 ? "Core" : "Stretch";
-    for (auto n : item.shown)
-        q.prompt += to_string(n) + ", ";
-    q.prompt += "?";
-    q.working = item.rule;
-    // Include negative terms and zero. Use the last step and nearby offsets.
-    const auto lastStep = std::abs(item.shown.back() - item.shown[item.shown.size() - 2]);
-    std::vector<long long> gaps{1, 2, 3, 5, 7, 10, std::max(4LL, lastStep)};
-    rng.shuffle(gaps.begin(), gaps.end());
-    q.correct = rng.uniformInt(0, 3);
-    const int below = rng.uniformInt(0, 3);
-    std::set<long long> used{item.answer};
-    int i = 0;
-    for (auto gap : gaps) {
-        const auto value = item.answer + (i < below ? -gap : gap);
-        if (used.insert(value).second) {
-            q.choices.push_back(to_string(value));
-            if (++i == 3)
-                break;
-        }
-    }
-    rng.shuffle(q.choices.begin(), q.choices.end());
-    q.choices.insert(q.choices.begin() + q.correct, to_string(item.answer));
-    return q;
-}
-
-ChallengeQuestion reason(Random& rng, Skill skill, int slot, int index, bool drill)
-{
-    const bool estimate = drill && (index == 5 || index == 8);
-    switch (skill) {
-    case Skill::Routes: return routes(rng, slot);
-    case Skill::Draw: return estimate ? estimateDraw(rng, slot) : samples(rng, slot);
-    case Skill::Logic: return logic(rng, slot);
-    case Skill::Maths: return maths(rng, slot);
-    case Skill::Pattern: return pattern(rng, slot);
-    case Skill::Trace: return trace(rng, slot);
-    case Skill::Shift: return estimate ? estimateMean(rng, slot) : shift(rng, slot);
-    case Skill::Probability: return index % 2 ? inference(rng, slot) : samples(rng, slot);
-    case Skill::Algorithms: return algorithms(rng, slot);
-    case Skill::Inference: return inference(rng, slot);
-    case Skill::Estimates: return index % 2 ? estimateDraw(rng, slot >= 3 ? 3 : 2) : estimateMean(rng, slot >= 3 ? 3 : 2);
-    default: throw std::logic_error("Unexpected reasoning skill");
-    }
-}
-
 } // namespace
 
-ChallengePlan challengePlan(const std::string& mode)
+ChallengeQuestion challengeQuestion(Random& rng, const std::string& skill, int slot)
 {
-    const auto* paper = findPaper(mode);
-    return paper ? paper->plan : ChallengePlan{};
+    if (skill == "routes") return routes(rng, slot);
+    if (skill == "samples") return samples(rng, slot);
+    if (skill == "logic") return logic(rng, slot);
+    if (skill == "maths") return maths(rng, slot);
+    if (skill == "pattern") return pattern(rng, slot);
+    if (skill == "trace") return trace(rng, slot);
+    if (skill == "shift") return shift(rng, slot);
+    if (skill == "algorithms") return algorithms(rng, slot);
+    throw std::invalid_argument("Unknown reasoning skill: " + skill);
 }
 
 std::vector<ChallengeQuestion> challengePaper(Random& rng, const std::string& mode)
 {
-    const auto* spec = findPaper(mode);
-    if (!spec)
+    static const std::set<std::string> drills{"routes", "samples", "logic", "maths", "pattern", "trace", "shift"};
+    if (!drills.count(mode))
         return {};
-    const auto plan = spec->plan;
     std::vector<ChallengeQuestion> paper;
-    paper.reserve(plan.size());
     std::set<std::string> seen;
-    const bool drill = spec->second == Skill::None && plan.firstCount == 10;
-    constexpr int drillSlots[] = {0, 0, 1, 2, 1, 2, 3, 4, 3, 4};
-    for (int section = 0; section < 2; ++section) {
-        const int count = section ? plan.secondCount : plan.firstCount;
-        const auto skill = section ? spec->second : spec->first;
-        if (skill == Skill::Arithmetic) {
-            for (auto item : generateEightyPaper(rng, count)) {
-                while (!seen.insert(item.text).second)
-                    item = generateEightyQuestion(rng, item.category);
-                paper.push_back(arithmeticItem(rng, item));
-            }
-        } else if (skill == Skill::Sequences) {
-            for (const auto& item : generateSequenceSet(rng, count))
-                paper.push_back(sequenceItem(rng, item));
-        } else {
-            for (int i = 0; i < count; ++i) {
-                // Longer screens spread questions across all five templates.
-                // Short interview sets move directly into multi-step work.
-                const int slot = drill ? drillSlots[i] : count < 5 ? 5 - count + i : i * 5 / count;
-                ChallengeQuestion q;
-                do {
-                    q = reason(rng, skill, slot, i, drill);
-                } while (!seen.insert(q.prompt).second);
-                q.level = slot == 0 ? "Warm-up" : slot < 3 ? "Core" : "Stretch";
-                paper.push_back(std::move(q));
-            }
-        }
+    constexpr int slots[kChallengeQuestions] = {0, 0, 1, 2, 1, 2, 3, 4, 3, 4};
+    for (int i = 0; i < kChallengeQuestions; ++i) {
+        const int slot = slots[i];
+        const bool estimate = i == 5 || i == 8;
+        ChallengeQuestion q;
+        do {
+            q = estimate && mode == "samples" ? estimateDraw(rng, slot)
+                : estimate && mode == "shift" ? estimateMean(rng, slot)
+                                              : challengeQuestion(rng, mode, slot);
+        } while (!seen.insert(q.prompt).second);
+        q.level = slot == 0 ? "Warm-up" : slot < 3 ? "Core" : "Stretch";
+        paper.push_back(std::move(q));
     }
     return paper;
 }
